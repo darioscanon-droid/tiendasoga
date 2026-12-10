@@ -151,6 +151,8 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Lámpara Solar LED Compacta SOGA' },
       { id: 2, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar LED Doble Fila SOGA' },
       { id: 3, src: '/images/lampara-esl-96.jpg', alt: 'Lámpara Solar LED ESL-96 SOGA' },
+      { id: 4, src: '/images/lampara-esl-37.png', alt: 'Lámpara Solar LED ESL-37 SOGA' },
+      { id: 5, src: '/images/lampara-esl-37-2.jpg', alt: 'Lámpara Solar LED ESL-37 Vista Compacta SOGA' },
     ],
     configs: [
       {
@@ -171,6 +173,16 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'All-in-One LED de Alta Eficiencia + Panel Solar Integrado',
         almacenamiento: 'Batería LiFePO4 Integrada de Ciclo Profundo',
         image: '/images/lampara-esl-96.jpg',
+      },
+      {
+        id: 'esl-37',
+        label: 'LAMPARA ESL-37',
+        price: 'Cotizar',
+        badge: 'Alumbrado Público',
+        uso: 'Vías, parques, senderos, parqueaderos y zonas rurales',
+        sistema: 'All-in-One LED Multióptica + Panel Solar Integrado',
+        almacenamiento: 'Batería LiFePO4 Integrada de Ciclo Profundo',
+        image: '/images/lampara-esl-37.png',
       },
       {
         id: '100w',
