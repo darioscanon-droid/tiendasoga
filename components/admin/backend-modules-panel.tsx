@@ -338,14 +338,26 @@ export function BackendModulesPanel({ accessToken }: Props) {
       { title: '', desc: '', image: '' },
     ];
     setEditBlocks(emptyBlocks);
-    if (subModule === 'services' && accessToken && item.slug) {
+    if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
+      const catRouteMap: Record<string, string> = {
+        'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+        'kit-solar': 'kits-solares-autonomos-hibridos',
+        'paneles-solares': 'energia-solar-paneles-kits',
+        'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+        'linea-contencion-ambiental': 'contencion',
+        'gabinetes-de-seguridad': 'gabinetes-seguridad',
+        'absorbente-para-derrames': 'absorbentes-para-derrames',
+        'reciclaje': 'reciclaje-bioingenieria',
+        'puntos-ecologicos': 'canecas-inoxidables',
+      };
       fetch('/api/settings', { headers: { Authorization: `Bearer ${accessToken}` } })
         .then((r) => r.json())
         .then((j) => {
           const entry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'service_blocks')
             : null;
-          const saved = entry?.value?.[String(item.slug)];
+          const rawSlug = String(item.slug);
+          const saved = entry?.value?.[rawSlug] || entry?.value?.[catRouteMap[rawSlug]];
           if (Array.isArray(saved)) {
             setEditBlocks(
               [0, 1, 2].map((i) => ({
@@ -475,7 +487,18 @@ export function BackendModulesPanel({ accessToken }: Props) {
           // Non-blocking
         }
       }
-      if (subModule === 'services' && editBlocks.some((b) => b.title || b.desc || b.image)) {
+      if ((subModule === 'services' || subModule === 'categories') && editBlocks.some((b) => b.title || b.desc || b.image)) {
+        const slugToRouteSlug: Record<string, string> = {
+          'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+          'kit-solar': 'kits-solares-autonomos-hibridos',
+          'paneles-solares': 'energia-solar-paneles-kits',
+          'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+          'linea-contencion-ambiental': 'contencion',
+          'gabinetes-de-seguridad': 'gabinetes-seguridad',
+          'absorbente-para-derrames': 'absorbentes-para-derrames',
+          'reciclaje': 'reciclaje-bioingenieria',
+          'puntos-ecologicos': 'canecas-inoxidables',
+        };
         try {
           const sRes = await fetch('/api/settings', {
             headers: { Authorization: `Bearer ${accessToken}` },
@@ -495,8 +518,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
               },
               body: JSON.stringify({
                 key: 'service_blocks',
-                value: { ...currentBlocks, [slugKey]: editBlocks },
-                description: '3 bloques editables por servicio en /servicios/[slug]',
+                value: {
+                  ...currentBlocks,
+                  [slugKey]: editBlocks,
+                  ...(slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: editBlocks } : {}),
+                },
+                description: '3 bloques editables por servicio/categoría',
                 is_public: true,
               }),
             });
@@ -1037,9 +1064,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     />
                   </div>
                 )}
-                {subModule === 'services' && (
+                {(subModule === 'services' || subModule === 'categories') && (
                   <div className="space-y-3 pt-2 border-t border-gray-100">
-                    <p className="font-bold text-gray-800">3 Bloques del Servicio (Tarjetas Interactivas)</p>
+                    <p className="font-bold text-gray-800">3 Bloques (Tarjetas Interactivas)</p>
                     {[0, 1, 2].map((bIdx) => (
                       <div key={bIdx} className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
                         <span className="font-bold text-brand-forest block">Bloque {bIdx + 1}</span>
@@ -1089,7 +1116,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                                 try {
                                   const fd = new FormData();
                                   fd.append('file', file);
-                                  fd.append('folder', 'services');
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
                                   const r = await fetch('/api/storage/upload', {
                                     method: 'POST',
                                     headers: { Authorization: `Bearer ${accessToken}` },
