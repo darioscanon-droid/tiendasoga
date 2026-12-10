@@ -169,6 +169,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
     gallery: [
       { id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Lámpara Solar LED Compacta SOGA' },
       { id: 2, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar LED Doble Fila SOGA' },
+      { id: 3, src: '/images/lampara-esl-96.jpg', alt: 'Lámpara Solar LED ESL-96 SOGA' },
     ],
     configs: [
       {
@@ -179,6 +180,16 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Senderos peatonales, parques y zonas comunes',
         sistema: 'All-in-One LED + Panel Solar',
         almacenamiento: 'Batería LiFePO4 Integrada (12h+)',
+      },
+      {
+        id: 'esl-96',
+        label: 'LAMPARA ESL-96',
+        price: 'Cotizar',
+        badge: 'Alumbrado Público',
+        uso: 'Vías, parques, parqueaderos, conjuntos residenciales y perímetros',
+        sistema: 'All-in-One LED de Alta Eficiencia + Panel Solar Integrado',
+        almacenamiento: 'Batería LiFePO4 Integrada de Ciclo Profundo',
+        image: '/images/lampara-esl-96.jpg',
       },
       {
         id: '100w',
