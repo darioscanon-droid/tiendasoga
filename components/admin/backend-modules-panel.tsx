@@ -227,10 +227,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
 
     if (subModule === 'products') {
       url = '/api/products';
+      const selectedCat = categoriesList.find((c) => String(c.id) === f3);
       payload = {
         title: f1,
         slug: f2 ? slugify(f2) : slugify(f1),
-        category: f3 || 'Lámparas Solares',
+        category: selectedCat ? String(selectedCat.name) : f3 || 'Lámparas Solares',
+        category_id: selectedCat ? String(selectedCat.id) : null,
         sku: f4 || undefined,
         short_desc: f1,
         full_desc: `${f1} — Catálogo oficial Tienda SOGA`,
@@ -552,14 +554,34 @@ export function BackendModulesPanel({ accessToken }: Props) {
             </div>
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                {subModule === 'customers' ? 'Teléfono' : 'Categoría / Desc'}
+                {subModule === 'customers'
+                  ? 'Teléfono'
+                  : subModule === 'products'
+                  ? 'Categoría *'
+                  : 'Categoría / Desc'}
               </label>
-              <input
-                value={f3}
-                onChange={(e) => setF3(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                placeholder={subModule === 'customers' ? '+57 300...' : 'Lámparas Solares'}
-              />
+              {subModule === 'products' ? (
+                <select
+                  required
+                  value={f3}
+                  onChange={(e) => setF3(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs bg-white"
+                >
+                  <option value="">Seleccione categoría...</option>
+                  {categoriesList.map((c) => (
+                    <option key={String(c.id)} value={String(c.id)}>
+                      {String(c.name)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={f3}
+                  onChange={(e) => setF3(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                  placeholder={subModule === 'customers' ? '+57 300...' : 'Lámparas Solares'}
+                />
+              )}
             </div>
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
