@@ -107,6 +107,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { title: 'Resultados confiables', subtitle: 'Un método simple para resultados confiables', image: '' },
     { title: 'Eficiencia y cumplimiento', subtitle: 'Eficiencia y cumplimiento', image: '' },
   ]);
+  const [editContactModuleEnabled, setEditContactModuleEnabled] = useState(false);
 
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
@@ -374,6 +375,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       { title: 'Resultados confiables', subtitle: 'Un método simple para resultados confiables', image: '' },
       { title: 'Eficiencia y cumplimiento', subtitle: 'Eficiencia y cumplimiento', image: '' },
     ]);
+    setEditContactModuleEnabled(false);
     if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
       const catRouteMap: Record<string, string> = {
         'lamparas-solares': 'lamparas-solares-alumbrado-publico',
@@ -482,6 +484,14 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 }))
               );
             }
+          }
+
+          const cmEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_contact_module')
+            : null;
+          const savedCm = cmEntry?.value?.[rawSlug] || cmEntry?.value?.[catRouteMap[rawSlug]];
+          if (savedCm) {
+            setEditContactModuleEnabled(Boolean(savedCm.enabled));
           }
         })
         .catch(() => {});
@@ -800,6 +810,29 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: wpValue } : {}),
                 },
                 description: 'Bloque Consultoría 4 pasos por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const cmCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_contact_module')?.value
+                : null) || {};
+            const cmValue = { enabled: editContactModuleEnabled };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_contact_module',
+                value: {
+                  ...cmCurrent,
+                  [slugKey]: cmValue,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: cmValue } : {}),
+                },
+                description: 'Módulo Asesoría especializada (Contacto) por servicio/categoría',
                 is_public: true,
               }),
             });
@@ -1948,6 +1981,20 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         ))}
                       </div>
                     )}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="pt-2 border-t border-gray-100">
+                    <label className="flex items-center gap-2 font-bold text-gray-800">
+                      <input
+                        type="checkbox"
+                        checked={editContactModuleEnabled}
+                        onChange={(e) => setEditContactModuleEnabled(e.target.checked)}
+                      />
+                      <span>
+                        Activar módulo &quot;Asesoría especializada con nuestros profesionales&quot;
+                      </span>
+                    </label>
                   </div>
                 )}
                 <label className="flex items-center gap-2 font-semibold">
