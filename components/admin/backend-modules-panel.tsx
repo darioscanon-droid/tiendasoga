@@ -366,7 +366,14 @@ export function BackendModulesPanel({ accessToken }: Props) {
       };
     } else if (subModule === 'services') {
       url = `/api/services/${editingItem.id}`;
-      body = { title: editTitle, base_price: Number(editPrice) || 0, is_active: editActive };
+      body = {
+        title: editTitle,
+        ...(editSlug ? { slug: editSlug } : {}),
+        ...(editDesc ? { short_desc: editDesc } : {}),
+        ...(editImageUrl ? { image_url: editImageUrl } : {}),
+        base_price: Number(editPrice) || 0,
+        is_active: editActive,
+      };
     } else if (subModule === 'customers') {
       url = `/api/customers/${editingItem.id}`;
       body = { full_name: editTitle, is_active: editActive };
@@ -392,8 +399,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      // Sync category banner image into public site_settings.category_banners
-      if (subModule === 'categories' && editImageUrl) {
+      // Sync category/service banner image into public site_settings.category_banners
+      if ((subModule === 'categories' || subModule === 'services') && editImageUrl) {
         const slugToRouteSlug: Record<string, string> = {
           'lamparas-solares': 'lamparas-solares-alumbrado-publico',
           'kit-solar': 'kits-solares-autonomos-hibridos',
@@ -880,7 +887,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     className="w-full px-3 py-2 rounded-lg border border-gray-200"
                   />
                 </div>
-                {(subModule === 'categories' || subModule === 'products') && (
+                {(subModule === 'categories' || subModule === 'products' || subModule === 'services') && (
                   <div>
                     <label className="font-bold text-gray-700 block mb-1">Slug URL</label>
                     <input
@@ -890,7 +897,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     />
                   </div>
                 )}
-                {subModule === 'categories' && (
+                {(subModule === 'categories' || subModule === 'services') && (
                   <>
                     <div>
                       <label className="font-bold text-gray-700 block mb-1">Descripción</label>
@@ -901,17 +908,19 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         className="w-full px-3 py-2 rounded-lg border border-gray-200"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="font-bold text-gray-700 block mb-1">Orden</label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={editSortOrder}
-                          onChange={(e) => setEditSortOrder(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-gray-200"
-                        />
-                      </div>
+                    <div className={subModule === 'categories' ? 'grid grid-cols-2 gap-3' : ''}>
+                      {subModule === 'categories' && (
+                        <div>
+                          <label className="font-bold text-gray-700 block mb-1">Orden</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={editSortOrder}
+                            onChange={(e) => setEditSortOrder(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                          />
+                        </div>
+                      )}
                       <div>
                         <label className="font-bold text-gray-700 block mb-1">Banner Principal (URL o subir imagen)</label>
                         <div className="flex gap-2">
@@ -935,7 +944,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                                 try {
                                   const fd = new FormData();
                                   fd.append('file', file);
-                                  fd.append('folder', 'categories');
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
                                   const r = await fetch('/api/storage/upload', {
                                     method: 'POST',
                                     headers: { Authorization: `Bearer ${accessToken}` },
