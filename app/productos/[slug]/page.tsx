@@ -32,6 +32,7 @@ import { LamparasSolaresCarouselSection } from '@/components/sections/lamparas-s
 import { KitsSolaresCarouselSection } from '@/components/sections/kits-solares-carousel-section';
 import { DynamicServiceHero, ServiceSlide } from '@/components/sections/dynamic-service-hero';
 import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
+import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
 
 const LAMPARAS_HERO_SLIDES: ServiceSlide[] = [
   {
@@ -1195,6 +1196,7 @@ export default function ProductDetailPage({ params }: Props) {
 
       {/* Bloques dinámicos Asesoría TIENDA SOGA configurados desde Supabase */}
       <DynamicAsesoriaBlocks />
+      <DynamicNuestrosServicios />
 
       {/* Embedded Contact Section */}
       <ContactSection />
