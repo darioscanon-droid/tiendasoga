@@ -87,6 +87,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editAsesoriaBlocks, setEditAsesoriaBlocks] = useState<
     { eyebrow: string; title: string; description: string; image: string; bulletsText: string }[]
   >([]);
+  const [editNuestrosSubheading, setEditNuestrosSubheading] = useState(
+    'Servicios de Asesoría a nuestros clientes'
+  );
+  const [editNuestrosCards, setEditNuestrosCards] = useState<
+    { title: string; description: string; image: string; detailsText: string }[]
+  >([]);
 
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
@@ -342,6 +348,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
     ];
     setEditBlocks(emptyBlocks);
     setEditAsesoriaBlocks([]);
+    setEditNuestrosSubheading('Servicios de Asesoría a nuestros clientes');
+    setEditNuestrosCards([]);
     if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
       const catRouteMap: Record<string, string> = {
         'lamparas-solares': 'lamparas-solares-alumbrado-publico',
@@ -386,6 +394,26 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 image: String(b.image || ''),
                 bulletsText: Array.isArray(b.bullets) ? b.bullets.join('\n') : '',
               }))
+            );
+          }
+
+          const nsEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')
+            : null;
+          const savedNs = nsEntry?.value?.[rawSlug] || nsEntry?.value?.[catRouteMap[rawSlug]];
+          if (savedNs && Array.isArray(savedNs.cards)) {
+            setEditNuestrosSubheading(
+              String(savedNs.subheading || 'Servicios de Asesoría a nuestros clientes')
+            );
+            setEditNuestrosCards(
+              savedNs.cards.map(
+                (c: { title?: string; description?: string; image?: string; details?: string[] }) => ({
+                  title: String(c.title || ''),
+                  description: String(c.description || ''),
+                  image: String(c.image || ''),
+                  detailsText: Array.isArray(c.details) ? c.details.join('\n') : '',
+                })
+              )
             );
           }
         })
@@ -602,6 +630,44 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: formatted } : {}),
                 },
                 description: 'Bloques narrativos Asesoría TIENDA SOGA (múltiples por servicio/categoría)',
+                is_public: true,
+              }),
+            });
+
+            const nsCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')?.value
+                : null) || {};
+            const nsCardsFormatted = editNuestrosCards
+              .filter((c) => c.title.trim())
+              .map((c) => ({
+                title: c.title.trim(),
+                description: c.description.trim(),
+                image: c.image.trim() || '/images/asesoria-service-1.png',
+                details: c.detailsText
+                  .split('\n')
+                  .map((l) => l.trim())
+                  .filter(Boolean),
+              }));
+            const nsValue = {
+              heading: 'Nuestros servicios',
+              subheading: editNuestrosSubheading.trim() || 'Servicios de Asesoría a nuestros clientes',
+              cards: nsCardsFormatted,
+            };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_nuestros_servicios',
+                value: {
+                  ...nsCurrent,
+                  [slugKey]: nsValue,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: nsValue } : {}),
+                },
+                description: 'Tarjetas Nuestros Servicios por servicio/categoría',
                 is_public: true,
               }),
             });
@@ -1337,6 +1403,128 @@ export function BackendModulesPanel({ accessToken }: Props) {
                                     const next = [...editAsesoriaBlocks];
                                     next[aIdx] = { ...next[aIdx], image: j.data.publicUrl };
                                     setEditAsesoriaBlocks(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloque Nuestros Servicios (Múltiples Tarjetas)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditNuestrosCards((prev) => [
+                            ...prev,
+                            { title: '', description: '', image: '', detailsText: '' },
+                          ])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Tarjeta</span>
+                      </Button>
+                    </div>
+                    <input
+                      value={editNuestrosSubheading}
+                      onChange={(e) => setEditNuestrosSubheading(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                      placeholder="Subtítulo (ej: Servicios de Asesoría a nuestros clientes)"
+                    />
+                    {editNuestrosCards.map((nc, nIdx) => (
+                      <div key={nIdx} className="p-3 rounded-xl bg-sky-50/50 border border-sky-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-sky-900">Tarjeta Servicio #{nIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditNuestrosCards((prev) => prev.filter((_, i) => i !== nIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={nc.title}
+                          onChange={(e) => {
+                            const next = [...editNuestrosCards];
+                            next[nIdx] = { ...next[nIdx], title: e.target.value };
+                            setEditNuestrosCards(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Título de la tarjeta (ej: Elaboración de PGIRS)"
+                        />
+                        <textarea
+                          rows={2}
+                          value={nc.description}
+                          onChange={(e) => {
+                            const next = [...editNuestrosCards];
+                            next[nIdx] = { ...next[nIdx], description: e.target.value };
+                            setEditNuestrosCards(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Descripción breve de la tarjeta"
+                        />
+                        <textarea
+                          rows={2}
+                          value={nc.detailsText}
+                          onChange={(e) => {
+                            const next = [...editNuestrosCards];
+                            next[nIdx] = { ...next[nIdx], detailsText: e.target.value };
+                            setEditNuestrosCards(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Detalles técnicos (uno por línea, opcional)"
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            value={nc.image}
+                            onChange={(e) => {
+                              const next = [...editNuestrosCards];
+                              next[nIdx] = { ...next[nIdx], image: e.target.value };
+                              setEditNuestrosCards(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL imagen de tarjeta"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editNuestrosCards];
+                                    next[nIdx] = { ...next[nIdx], image: j.data.publicUrl };
+                                    setEditNuestrosCards(next);
                                   }
                                 } finally {
                                   setUploading(false);
