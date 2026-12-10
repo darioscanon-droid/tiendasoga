@@ -43,6 +43,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [subModule, setSubModule] = useState<SubModule>('products');
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
   const [customersList, setCustomersList] = useState<Record<string, unknown>[]>([]);
+  const [categoriesList, setCategoriesList] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -67,6 +68,13 @@ export function BackendModulesPanel({ accessToken }: Props) {
   // Edit modal
   const [editingItem, setEditingItem] = useState<Record<string, unknown> | null>(null);
   const [editTitle, setEditTitle] = useState('');
+  const [editSlug, setEditSlug] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editSku, setEditSku] = useState('');
+  const [editCategoryId, setEditCategoryId] = useState('');
+  const [editSortOrder, setEditSortOrder] = useState('0');
+  const [editImageUrl, setEditImageUrl] = useState('');
+  const [editFeatured, setEditFeatured] = useState(false);
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
   const [editActive, setEditActive] = useState(true);
@@ -110,6 +118,16 @@ export function BackendModulesPanel({ accessToken }: Props) {
         setItems([]);
       } else {
         setItems(Array.isArray(json.data) ? json.data : []);
+      }
+
+      if (subModule === 'products') {
+        const catRes = await fetch('/api/categories?includeInactive=true&limit=100', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const catJson = await catRes.json();
+        if (catRes.ok && catJson.success && Array.isArray(catJson.data)) {
+          setCategoriesList(catJson.data);
+        }
       }
 
       if (subModule === 'quotations') {
@@ -296,6 +314,13 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const openEdit = (item: Record<string, unknown>) => {
     setEditingItem(item);
     setEditTitle(String(item.title || item.name || item.full_name || item.key || ''));
+    setEditSlug(String(item.slug || ''));
+    setEditDesc(String(item.description || item.short_desc || ''));
+    setEditSku(String(item.sku || ''));
+    setEditCategoryId(String(item.category_id || ''));
+    setEditSortOrder(String(item.sort_order ?? '0'));
+    setEditImageUrl(String(item.image_url || ''));
+    setEditFeatured(Boolean(item.is_featured));
     setEditPrice(String(item.base_price ?? '0'));
     setEditStock(String(item.stock ?? '0'));
     setEditActive(item.is_active !== false);
@@ -310,15 +335,33 @@ export function BackendModulesPanel({ accessToken }: Props) {
 
     if (subModule === 'products') {
       url = `/api/products/${editingItem.id}`;
+      const matchedCat = categoriesList.find((c) => String(c.id) === editCategoryId);
       body = {
         title: editTitle,
+        ...(editSlug ? { slug: editSlug } : {}),
+        ...(editSku ? { sku: editSku } : {}),
+        ...(editCategoryId
+          ? {
+              category_id: editCategoryId,
+              category: matchedCat ? String(matchedCat.name) : String(editingItem.category || 'General'),
+            }
+          : {}),
+        ...(editImageUrl ? { image_url: editImageUrl } : {}),
         base_price: Number(editPrice) || 0,
         stock: Number(editStock) || 0,
+        is_featured: editFeatured,
         is_active: editActive,
       };
     } else if (subModule === 'categories') {
       url = `/api/categories/${editingItem.id}`;
-      body = { name: editTitle, is_active: editActive };
+      body = {
+        name: editTitle,
+        ...(editSlug ? { slug: editSlug } : {}),
+        description: editDesc,
+        sort_order: Number(editSortOrder) || 0,
+        image_url: editImageUrl || null,
+        is_active: editActive,
+      };
     } else if (subModule === 'services') {
       url = `/api/services/${editingItem.id}`;
       body = { title: editTitle, base_price: Number(editPrice) || 0, is_active: editActive };
@@ -770,6 +813,49 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     className="w-full px-3 py-2 rounded-lg border border-gray-200"
                   />
                 </div>
+                {(subModule === 'categories' || subModule === 'products') && (
+                  <div>
+                    <label className="font-bold text-gray-700 block mb-1">Slug URL</label>
+                    <input
+                      value={editSlug}
+                      onChange={(e) => setEditSlug(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                    />
+                  </div>
+                )}
+                {subModule === 'categories' && (
+                  <>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">Descripción</label>
+                      <textarea
+                        rows={3}
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">Orden</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={editSortOrder}
+                          onChange={(e) => setEditSortOrder(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                        />
+                      </div>
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">URL Imagen</label>
+                        <input
+                          value={editImageUrl}
+                          onChange={(e) => setEditImageUrl(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
                 {(subModule === 'products' || subModule === 'services') && (
                   <div>
                     <label className="font-bold text-gray-700 block mb-1">Precio Base (COP)</label>
@@ -782,15 +868,50 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   </div>
                 )}
                 {subModule === 'products' && (
-                  <div>
-                    <label className="font-bold text-gray-700 block mb-1">Stock</label>
-                    <input
-                      type="number"
-                      value={editStock}
-                      onChange={(e) => setEditStock(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200"
-                    />
-                  </div>
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">Categoría</label>
+                        <select
+                          value={editCategoryId}
+                          onChange={(e) => setEditCategoryId(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+                        >
+                          <option value="">Sin cambio / General</option>
+                          {categoriesList.map((c) => (
+                            <option key={String(c.id)} value={String(c.id)}>
+                              {String(c.name)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">SKU</label>
+                        <input
+                          value={editSku}
+                          onChange={(e) => setEditSku(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">Stock</label>
+                      <input
+                        type="number"
+                        value={editStock}
+                        onChange={(e) => setEditStock(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={editFeatured}
+                        onChange={(e) => setEditFeatured(e.target.checked)}
+                      />
+                      <span>Producto Destacado</span>
+                    </label>
+                  </>
                 )}
                 <label className="flex items-center gap-2 font-semibold">
                   <input
