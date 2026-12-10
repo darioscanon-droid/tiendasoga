@@ -153,6 +153,7 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { id: 3, src: '/images/lampara-esl-96.jpg', alt: 'Lámpara Solar LED ESL-96 SOGA' },
       { id: 4, src: '/images/lampara-esl-37.png', alt: 'Lámpara Solar LED ESL-37 SOGA' },
       { id: 5, src: '/images/lampara-esl-37-2.jpg', alt: 'Lámpara Solar LED ESL-37 Vista Compacta SOGA' },
+      { id: 6, src: '/images/reflector-solar-portatil.jpg', alt: 'Reflector Solar Portátil 50W IP65 SOGA' },
     ],
     configs: [
       {
@@ -183,6 +184,16 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'All-in-One LED Multióptica + Panel Solar Integrado',
         almacenamiento: 'Batería LiFePO4 Integrada de Ciclo Profundo',
         image: '/images/lampara-esl-37.png',
+      },
+      {
+        id: 'reflector-solar-portatil',
+        label: 'REFLECTOR SOLAR PORTÁTIL',
+        price: 'Cotizar',
+        badge: 'Portátil / Emergencias',
+        uso: 'Emergencias, camping, mantenimiento y trabajo en campo (4 modos de luz + luz de emergencia roja)',
+        sistema: 'Reflector LED 50W IP65 + Panel solar integrado 6V - 8W',
+        almacenamiento: 'Autonomía de 10 horas continuas de uso',
+        image: '/images/reflector-solar-portatil.jpg',
       },
       {
         id: '100w',
