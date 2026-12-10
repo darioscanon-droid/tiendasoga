@@ -34,6 +34,7 @@ import { DynamicServiceHero, ServiceSlide } from '@/components/sections/dynamic-
 import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
 import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
 import { DynamicCtaBanners } from '@/components/sections/dynamic-cta-banners';
+import { DynamicWorkProcess } from '@/components/sections/dynamic-work-process';
 
 const LAMPARAS_HERO_SLIDES: ServiceSlide[] = [
   {
@@ -1199,6 +1200,7 @@ export default function ProductDetailPage({ params }: Props) {
       <DynamicAsesoriaBlocks />
       <DynamicNuestrosServicios />
       <DynamicCtaBanners />
+      <DynamicWorkProcess />
 
       {/* Embedded Contact Section */}
       <ContactSection />

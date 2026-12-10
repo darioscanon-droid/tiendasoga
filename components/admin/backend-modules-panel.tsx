@@ -96,6 +96,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editCtaBanners, setEditCtaBanners] = useState<
     { eyebrow: string; quote: string; buttonText: string; buttonHref: string; image: string }[]
   >([]);
+  const [editWorkProcessEnabled, setEditWorkProcessEnabled] = useState(false);
+  const [editWorkProcessEyebrow, setEditWorkProcessEyebrow] = useState('CONSULTORIA');
+  const [editWorkProcessHeading, setEditWorkProcessHeading] = useState(
+    'Nuestro proceso de trabajo en 4 pasos claros y efectivos'
+  );
+  const [editWorkSteps, setEditWorkSteps] = useState<{ title: string; subtitle: string; image: string }[]>([
+    { title: 'Habla con experto', subtitle: 'Te asesoramos con nuestros expertos', image: '' },
+    { title: 'Propuesta de diseño', subtitle: 'Diseñamos soluciones a la medida de tus necesidades.', image: '' },
+    { title: 'Resultados confiables', subtitle: 'Un método simple para resultados confiables', image: '' },
+    { title: 'Eficiencia y cumplimiento', subtitle: 'Eficiencia y cumplimiento', image: '' },
+  ]);
 
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
@@ -354,6 +365,15 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditNuestrosSubheading('Servicios de Asesoría a nuestros clientes');
     setEditNuestrosCards([]);
     setEditCtaBanners([]);
+    setEditWorkProcessEnabled(false);
+    setEditWorkProcessEyebrow('CONSULTORIA');
+    setEditWorkProcessHeading('Nuestro proceso de trabajo en 4 pasos claros y efectivos');
+    setEditWorkSteps([
+      { title: 'Habla con experto', subtitle: 'Te asesoramos con nuestros expertos', image: '' },
+      { title: 'Propuesta de diseño', subtitle: 'Diseñamos soluciones a la medida de tus necesidades.', image: '' },
+      { title: 'Resultados confiables', subtitle: 'Un método simple para resultados confiables', image: '' },
+      { title: 'Eficiencia y cumplimiento', subtitle: 'Eficiencia y cumplimiento', image: '' },
+    ]);
     if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
       const catRouteMap: Record<string, string> = {
         'lamparas-solares': 'lamparas-solares-alumbrado-publico',
@@ -443,6 +463,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 })
               )
             );
+          }
+
+          const wpEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_work_process')
+            : null;
+          const savedWp = wpEntry?.value?.[rawSlug] || wpEntry?.value?.[catRouteMap[rawSlug]];
+          if (savedWp) {
+            setEditWorkProcessEnabled(Boolean(savedWp.enabled));
+            if (savedWp.eyebrow) setEditWorkProcessEyebrow(String(savedWp.eyebrow));
+            if (savedWp.heading) setEditWorkProcessHeading(String(savedWp.heading));
+            if (Array.isArray(savedWp.steps)) {
+              setEditWorkSteps(
+                [0, 1, 2, 3].map((i) => ({
+                  title: String(savedWp.steps[i]?.title || ''),
+                  subtitle: String(savedWp.steps[i]?.subtitle || ''),
+                  image: String(savedWp.steps[i]?.image || ''),
+                }))
+              );
+            }
           }
         })
         .catch(() => {});
@@ -727,6 +766,40 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ctaFormatted } : {}),
                 },
                 description: 'Banners CTA (Cita + Contáctenos) por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const wpCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_work_process')?.value
+                : null) || {};
+            const wpValue = {
+              enabled: editWorkProcessEnabled,
+              eyebrow: editWorkProcessEyebrow.trim() || 'CONSULTORIA',
+              heading:
+                editWorkProcessHeading.trim() ||
+                'Nuestro proceso de trabajo en 4 pasos claros y efectivos',
+              steps: editWorkSteps.map((st) => ({
+                title: st.title.trim(),
+                subtitle: st.subtitle.trim(),
+                image: st.image.trim(),
+              })),
+            };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_work_process',
+                value: {
+                  ...wpCurrent,
+                  [slugKey]: wpValue,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: wpValue } : {}),
+                },
+                description: 'Bloque Consultoría 4 pasos por servicio/categoría',
                 is_public: true,
               }),
             });
@@ -1773,6 +1846,108 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloque CONSULTORIA (Proceso en 4 Pasos)
+                      </p>
+                      <label className="flex items-center gap-1.5 font-semibold text-emerald-700">
+                        <input
+                          type="checkbox"
+                          checked={editWorkProcessEnabled}
+                          onChange={(e) => setEditWorkProcessEnabled(e.target.checked)}
+                        />
+                        <span>Activar bloque</span>
+                      </label>
+                    </div>
+                    {editWorkProcessEnabled && (
+                      <div className="space-y-2.5 p-3 rounded-xl bg-emerald-50/40 border border-emerald-200">
+                        <input
+                          value={editWorkProcessEyebrow}
+                          onChange={(e) => setEditWorkProcessEyebrow(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Etiqueta (CONSULTORIA)"
+                        />
+                        <input
+                          value={editWorkProcessHeading}
+                          onChange={(e) => setEditWorkProcessHeading(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Título principal (Nuestro proceso de trabajo en 4 pasos claros y efectivos)"
+                        />
+                        {[0, 1, 2, 3].map((sIdx) => (
+                          <div key={sIdx} className="p-2.5 rounded-lg bg-white border border-gray-200 space-y-1.5">
+                            <span className="font-bold text-brand-forest">Paso 0{sIdx + 1}</span>
+                            <input
+                              value={editWorkSteps[sIdx]?.title || ''}
+                              onChange={(e) => {
+                                const next = [...editWorkSteps];
+                                next[sIdx] = { ...next[sIdx], title: e.target.value };
+                                setEditWorkSteps(next);
+                              }}
+                              className="w-full px-2.5 py-1 rounded border border-gray-200"
+                              placeholder={`Título Paso 0${sIdx + 1}`}
+                            />
+                            <input
+                              value={editWorkSteps[sIdx]?.subtitle || ''}
+                              onChange={(e) => {
+                                const next = [...editWorkSteps];
+                                next[sIdx] = { ...next[sIdx], subtitle: e.target.value };
+                                setEditWorkSteps(next);
+                              }}
+                              className="w-full px-2.5 py-1 rounded border border-gray-200"
+                              placeholder={`Descripción Paso 0${sIdx + 1}`}
+                            />
+                            <div className="flex gap-2">
+                              <input
+                                value={editWorkSteps[sIdx]?.image || ''}
+                                onChange={(e) => {
+                                  const next = [...editWorkSteps];
+                                  next[sIdx] = { ...next[sIdx], image: e.target.value };
+                                  setEditWorkSteps(next);
+                                }}
+                                className="flex-1 px-2.5 py-1 rounded border border-gray-200"
+                                placeholder="URL imagen paso (opcional)"
+                              />
+                              <label className="cursor-pointer px-2.5 py-1 rounded border border-gray-200 font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                                <Upload className="w-3 h-3" />
+                                <span>{uploading ? '...' : 'Subir'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file || !accessToken) return;
+                                    setUploading(true);
+                                    try {
+                                      const fd = new FormData();
+                                      fd.append('file', file);
+                                      fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                      const r = await fetch('/api/storage/upload', {
+                                        method: 'POST',
+                                        headers: { Authorization: `Bearer ${accessToken}` },
+                                        body: fd,
+                                      });
+                                      const j = await r.json();
+                                      if (r.ok && j.success && j.data?.publicUrl) {
+                                        const next = [...editWorkSteps];
+                                        next[sIdx] = { ...next[sIdx], image: j.data.publicUrl };
+                                        setEditWorkSteps(next);
+                                      }
+                                    } finally {
+                                      setUploading(false);
+                                    }
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
                 <label className="flex items-center gap-2 font-semibold">
