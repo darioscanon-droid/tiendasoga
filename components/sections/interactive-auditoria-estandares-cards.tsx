@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useServiceBlocks } from '@/lib/hooks/use-service-blocks';
 import { ShieldCheck, AlertTriangle, BarChart3, ArrowRight } from 'lucide-react';
 
 interface AuditoriaEstandaresCardInfo {
@@ -62,6 +63,8 @@ const AUDITORIA_ESTANDARES_CARDS: AuditoriaEstandaresCardInfo[] = [
 
 export function InteractiveAuditoriaEstandaresCards() {
   const [activeCardId, setActiveCardId] = useState<number | null>(null);
+  const { applyBlockOverrides } = useServiceBlocks();
+  const cards = applyBlockOverrides(AUDITORIA_ESTANDARES_CARDS);
 
   const handleCardClick = (id: number) => {
     setActiveCardId((prev) => (prev === id ? null : id));
@@ -70,7 +73,7 @@ export function InteractiveAuditoriaEstandaresCards() {
   return (
     <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-        {AUDITORIA_ESTANDARES_CARDS.map((card) => {
+        {cards.map((card) => {
           const isActive = activeCardId === card.id;
 
           return (

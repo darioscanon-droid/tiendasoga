@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useServiceBlocks } from '@/lib/hooks/use-service-blocks';
 import { Waves, ShieldCheck } from 'lucide-react';
 
 interface BarrerasCardInfo {
@@ -83,12 +84,14 @@ interface InteractiveBarrerasCardsProps {
 
 export function InteractiveBarrerasCards({ variant = 'barreras' }: InteractiveBarrerasCardsProps = {}) {
   const [activeCardId, setActiveCardId] = useState<number | null>(null);
-  const cardsData =
+  const { applyBlockOverrides } = useServiceBlocks();
+  const rawCardsData =
     variant === 'geomembranas'
       ? GEOMEMBRANAS_CARDS_DATA
       : variant === 'contencion'
       ? CONTENCION_CARDS_DATA
       : BARRERAS_CARDS_DATA;
+  const cardsData = applyBlockOverrides(rawCardsData);
 
   const handleCardClick = (id: number) => {
     setActiveCardId((prev) => (prev === id ? null : id));

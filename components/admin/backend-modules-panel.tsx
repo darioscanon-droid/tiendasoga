@@ -79,6 +79,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editStock, setEditStock] = useState('');
   const [editActive, setEditActive] = useState(true);
   const [editValueJson, setEditValueJson] = useState('');
+  const [editBlocks, setEditBlocks] = useState<{ title: string; desc: string; image: string }[]>([
+    { title: '', desc: '', image: '' },
+    { title: '', desc: '', image: '' },
+    { title: '', desc: '', image: '' },
+  ]);
 
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
@@ -327,6 +332,32 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditStock(String(item.stock ?? '0'));
     setEditActive(item.is_active !== false);
     setEditValueJson(item.value ? JSON.stringify(item.value, null, 2) : '');
+    const emptyBlocks = [
+      { title: '', desc: '', image: '' },
+      { title: '', desc: '', image: '' },
+      { title: '', desc: '', image: '' },
+    ];
+    setEditBlocks(emptyBlocks);
+    if (subModule === 'services' && accessToken && item.slug) {
+      fetch('/api/settings', { headers: { Authorization: `Bearer ${accessToken}` } })
+        .then((r) => r.json())
+        .then((j) => {
+          const entry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_blocks')
+            : null;
+          const saved = entry?.value?.[String(item.slug)];
+          if (Array.isArray(saved)) {
+            setEditBlocks(
+              [0, 1, 2].map((i) => ({
+                title: String(saved[i]?.title || ''),
+                desc: String(saved[i]?.desc || ''),
+                image: String(saved[i]?.image || ''),
+              }))
+            );
+          }
+        })
+        .catch(() => {});
+    }
   };
 
   const handleSaveEdit = async () => {
@@ -440,6 +471,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
               is_public: true,
             }),
           });
+        } catch {
+          // Non-blocking
+        }
+      }
+      if (subModule === 'services' && editBlocks.some((b) => b.title || b.desc || b.image)) {
+        try {
+          const sRes = await fetch('/api/settings', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          const sJson = await sRes.json();
+          const currentBlocks: Record<string, unknown> =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'service_blocks')?.value
+              : null) || {};
+          const slugKey = editSlug || String(editingItem.slug || '');
+          if (slugKey) {
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_blocks',
+                value: { ...currentBlocks, [slugKey]: editBlocks },
+                description: '3 bloques editables por servicio en /servicios/[slug]',
+                is_public: true,
+              }),
+            });
+          }
         } catch {
           // Non-blocking
         }
@@ -974,6 +1035,81 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       onChange={(e) => setEditPrice(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200"
                     />
+                  </div>
+                )}
+                {subModule === 'services' && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <p className="font-bold text-gray-800">3 Bloques del Servicio (Tarjetas Interactivas)</p>
+                    {[0, 1, 2].map((bIdx) => (
+                      <div key={bIdx} className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+                        <span className="font-bold text-brand-forest block">Bloque {bIdx + 1}</span>
+                        <input
+                          value={editBlocks[bIdx]?.title || ''}
+                          onChange={(e) => {
+                            const next = [...editBlocks];
+                            next[bIdx] = { ...next[bIdx], title: e.target.value };
+                            setEditBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder={`Título del bloque ${bIdx + 1} (opcional)`}
+                        />
+                        <textarea
+                          rows={2}
+                          value={editBlocks[bIdx]?.desc || ''}
+                          onChange={(e) => {
+                            const next = [...editBlocks];
+                            next[bIdx] = { ...next[bIdx], desc: e.target.value };
+                            setEditBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder={`Descripción del bloque ${bIdx + 1} (opcional)`}
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            value={editBlocks[bIdx]?.image || ''}
+                            onChange={(e) => {
+                              const next = [...editBlocks];
+                              next[bIdx] = { ...next[bIdx], image: e.target.value };
+                              setEditBlocks(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL imagen del bloque"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', 'services');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editBlocks];
+                                    next[bIdx] = { ...next[bIdx], image: j.data.publicUrl };
+                                    setEditBlocks(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
                 {subModule === 'products' && (
