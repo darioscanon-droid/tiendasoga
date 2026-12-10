@@ -24,6 +24,7 @@ import { formatCurrency } from '@/lib/utils';
 import { ContactSection } from '@/components/sections/contact-section';
 import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
 import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
+import { DynamicCtaBanners } from '@/components/sections/dynamic-cta-banners';
 import { FeaturesSection } from '@/components/sections/features';
 import { AboutSection, WorkProcessSection } from '@/components/sections/about';
 import { DynamicServiceHero, ServiceSlide } from '@/components/sections/dynamic-service-hero';
@@ -1299,6 +1300,7 @@ export default function ServiceDetailPage({ params }: Props) {
       {/* Bloques dinámicos Asesoría TIENDA SOGA configurados desde Supabase */}
       <DynamicAsesoriaBlocks />
       <DynamicNuestrosServicios />
+      <DynamicCtaBanners />
 
       {/* Embedded Contact Section with Form Pre-configured (Omitido en PEC, Auditoría, SG-SST, Fulton, Tratamiento de Aguas, Gabinetes, Estibas y Barreras) */}
       {service.slug !== 'planes-emergencia-derrames-hidrocarburos-pec' && service.slug !== 'auditoria-ambiental' && service.slug !== 'diseno-implementacion-sg-sst' && service.slug !== 'sg-sst-seguridad-salud-laboral' && service.slug !== 'linternas-antiexplosion-fulton' && service.slug !== 'tratamiento-de-aguas' && service.slug !== 'gabinetes-seguridad' && service.slug !== 'estibas-antiderrame' && service.slug !== 'barreras-de-contencion' && service.slug !== 'limpieza-verde' && (

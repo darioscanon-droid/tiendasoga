@@ -93,6 +93,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editNuestrosCards, setEditNuestrosCards] = useState<
     { title: string; description: string; image: string; detailsText: string }[]
   >([]);
+  const [editCtaBanners, setEditCtaBanners] = useState<
+    { eyebrow: string; quote: string; buttonText: string; buttonHref: string; image: string }[]
+  >([]);
 
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
@@ -350,6 +353,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditAsesoriaBlocks([]);
     setEditNuestrosSubheading('Servicios de Asesoría a nuestros clientes');
     setEditNuestrosCards([]);
+    setEditCtaBanners([]);
     if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
       const catRouteMap: Record<string, string> = {
         'lamparas-solares': 'lamparas-solares-alumbrado-publico',
@@ -412,6 +416,30 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   description: String(c.description || ''),
                   image: String(c.image || ''),
                   detailsText: Array.isArray(c.details) ? c.details.join('\n') : '',
+                })
+              )
+            );
+          }
+
+          const ctaEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_cta_banners')
+            : null;
+          const savedCta = ctaEntry?.value?.[rawSlug] || ctaEntry?.value?.[catRouteMap[rawSlug]];
+          if (Array.isArray(savedCta)) {
+            setEditCtaBanners(
+              savedCta.map(
+                (b: {
+                  eyebrow?: string;
+                  quote?: string;
+                  buttonText?: string;
+                  buttonHref?: string;
+                  image?: string;
+                }) => ({
+                  eyebrow: String(b.eyebrow || ''),
+                  quote: String(b.quote || ''),
+                  buttonText: String(b.buttonText || 'Contáctenos'),
+                  buttonHref: String(b.buttonHref || '/contacto'),
+                  image: String(b.image || ''),
                 })
               )
             );
@@ -668,6 +696,37 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: nsValue } : {}),
                 },
                 description: 'Tarjetas Nuestros Servicios por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const ctaCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_cta_banners')?.value
+                : null) || {};
+            const ctaFormatted = editCtaBanners
+              .filter((b) => b.quote.trim())
+              .map((b) => ({
+                eyebrow: b.eyebrow.trim() || undefined,
+                quote: b.quote.trim(),
+                buttonText: b.buttonText.trim() || 'Contáctenos',
+                buttonHref: b.buttonHref.trim() || '/contacto',
+                image: b.image.trim() || '/images/gabinetes-presentation-hd.png',
+              }));
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_cta_banners',
+                value: {
+                  ...ctaCurrent,
+                  [slugKey]: ctaFormatted,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ctaFormatted } : {}),
+                },
+                description: 'Banners CTA (Cita + Contáctenos) por servicio/categoría',
                 is_public: true,
               }),
             });
@@ -1582,6 +1641,139 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       <span>Producto Destacado</span>
                     </label>
                   </>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloques Banner CTA (Cita + Contáctenos)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditCtaBanners((prev) => [
+                            ...prev,
+                            {
+                              eyebrow: '',
+                              quote: '',
+                              buttonText: 'Contáctenos',
+                              buttonHref: '/contacto',
+                              image: '',
+                            },
+                          ])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Banner CTA</span>
+                      </Button>
+                    </div>
+                    {editCtaBanners.map((cb, cIdx) => (
+                      <div key={cIdx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-800">Banner CTA #{cIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditCtaBanners((prev) => prev.filter((_, i) => i !== cIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={cb.eyebrow}
+                          onChange={(e) => {
+                            const next = [...editCtaBanners];
+                            next[cIdx] = { ...next[cIdx], eyebrow: e.target.value };
+                            setEditCtaBanners(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Etiqueta superior (opcional)"
+                        />
+                        <textarea
+                          rows={2}
+                          value={cb.quote}
+                          onChange={(e) => {
+                            const next = [...editCtaBanners];
+                            next[cIdx] = { ...next[cIdx], quote: e.target.value };
+                            setEditCtaBanners(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder='Frase principal (ej: "Ingeniería ambiental para un futuro sin desperdicios...")'
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            value={cb.buttonText}
+                            onChange={(e) => {
+                              const next = [...editCtaBanners];
+                              next[cIdx] = { ...next[cIdx], buttonText: e.target.value };
+                              setEditCtaBanners(next);
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="Texto botón (Contáctenos)"
+                          />
+                          <input
+                            value={cb.buttonHref}
+                            onChange={(e) => {
+                              const next = [...editCtaBanners];
+                              next[cIdx] = { ...next[cIdx], buttonHref: e.target.value };
+                              setEditCtaBanners(next);
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="Enlace (/contacto)"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            value={cb.image}
+                            onChange={(e) => {
+                              const next = [...editCtaBanners];
+                              next[cIdx] = { ...next[cIdx], image: e.target.value };
+                              setEditCtaBanners(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL imagen de fondo"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editCtaBanners];
+                                    next[cIdx] = { ...next[cIdx], image: j.data.publicUrl };
+                                    setEditCtaBanners(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
                 <label className="flex items-center gap-2 font-semibold">
                   <input
