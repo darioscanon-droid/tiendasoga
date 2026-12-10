@@ -1,0 +1,17 @@
+project_id = "tienda-soga"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/admin/login", "http://localhost:3000/admin"]
+enable_signup = true

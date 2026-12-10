@@ -1,0 +1,241 @@
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria';
+
+export interface GalleryImg {
+  id: number;
+  src: string;
+  alt: string;
+}
+
+export interface ProductConfig {
+  id: string;
+  label: string;
+  price: string;
+  badge: string;
+  uso: string;
+  sistema: string;
+  almacenamiento: string;
+  image?: string;
+  gallery?: GalleryImg[];
+  specs?: { label: string; value: string }[];
+  fichaTecnicaUrl?: string;
+  fichaTecnicaLabel?: string;
+}
+
+export interface VariantData {
+  catalogTitle: string;
+  sku: string;
+  mainTitle: string;
+  whatsappMsg: string;
+  summaryTitle: string;
+  summaryText: string;
+  gallery: GalleryImg[];
+  configs: ProductConfig[];
+  specs: { label: string; value: string }[];
+}
+
+export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
+  'kits-solares': {
+    catalogTitle: 'Kits Solares',
+    sku: 'SOGA-KIT-HIB-5KW',
+    mainTitle: 'Kit Solar Autónomo e Híbrido SOGA (Paneles + Inversor + Batería LiFePO4)',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20el%20Kit%20Solar%20Autónomo%20e%20Híbrido',
+    summaryTitle: 'Kits Solares Autónomos e Híbridos SOGA',
+    summaryText:
+      'están diseñados para brindar independencia energética y respaldo continuo ante cortes de red en viviendas, fincas, sedes campestres, comercios y operaciones industriales. Integran paneles monocristalinos de alta eficiencia, inversor cargador MPPT y banco de baterías LiFePO4 listos para operar de forma segura y confiable.',
+    gallery: [
+      { id: 1, src: '/images/linea-solar-carrusel-2.png', alt: 'Kit Solar Autónomo e Híbrido SOGA' },
+      { id: 2, src: '/images/paneles-kits-carrusel-1.png', alt: 'Ingeniería y Asesoría Solar SOGA' },
+      { id: 3, src: '/images/paneles-kits-carrusel-3.png', alt: 'Instalación de Paneles Solares en Cubierta' },
+      { id: 4, src: '/images/paneles-kits-carrusel-6.png', alt: 'Kits Solares en Zonas Rurales y Fincas' },
+    ],
+    configs: [
+      {
+        id: '1kw',
+        label: 'KIT SOLAR 1KW',
+        price: 'Cotizar',
+        badge: 'Más Vendido',
+        uso: 'Zonas aisladas o acceso limitado a red: 4 bombillos (6h), 1 computador (6h), 1 licuadora (10 min), 1 nevera (24h) y 4 celulares (2h)',
+        sistema: 'Planta solar autónoma MPPT 30A | Inversor onda pura 1000W - 12V | 1 panel bifacial 580W',
+        almacenamiento: '1 batería solar de gel 12V 200Ah (2400 Wh) | Gabinete ensamblado listo para conectar',
+        image: '/images/kit-solar-1kw/kit-1kw-1.png',
+        fichaTecnicaUrl: '/docs/ficha-tecnica-kit-solar-1kw.pdf',
+        fichaTecnicaLabel: 'Descargar Ficha Técnica PDF (KIT SOLAR 1KW)',
+      },
+      {
+        id: '3kw',
+        label: 'Kit 3 kW (Hogar / Finca)',
+        price: '$ 9.800.000',
+        badge: 'Hogar',
+        uso: 'Viviendas, fincas y respaldo básico',
+        sistema: 'Híbrido / Autónomo MPPT',
+        almacenamiento: 'Batería Litio LiFePO4 51.2V',
+      },
+      {
+        id: '10kw',
+        label: 'Kit 10 kW (Industrial)',
+        price: '$ 26.900.000',
+        badge: 'Industrial',
+        uso: 'Plantas industriales, bodegas y operación continua',
+        sistema: 'Híbrido / Autónomo MPPT',
+        almacenamiento: 'Banco Modular LiFePO4',
+      },
+    ],
+    specs: [
+      { label: 'Potencia del Sistema', value: 'Modular: 3 kW / 5 kW / 10 kW (Escalable)' },
+      { label: 'Tipo de Inversor', value: 'Híbrido Onda Pura con Controlador MPPT Integrado' },
+      { label: 'Banco de Baterías', value: 'Litio LiFePO4 51.2V 100Ah (5.12 kWh por módulo)' },
+      { label: 'Paneles Solares', value: 'Monocristalinos Tier-1 de 550W / 585W' },
+      { label: 'Conectividad y Monitoreo', value: 'App Móvil Wi-Fi / Pantalla LCD integrada' },
+    ],
+  },
+  'paneles-solares': {
+    catalogTitle: 'Paneles Solares',
+    sku: 'SOGA-PV-MONO-585W',
+    mainTitle: 'Paneles Solares Fotovoltaicos Monocristalinos Tier-1 SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Paneles%20Solares%20Fotovoltaicos',
+    summaryTitle: 'Paneles Solares Fotovoltaicos SOGA',
+    summaryText:
+      'ofrecen máxima captación de radiación solar y alta eficiencia de conversión para proyectos residenciales, comerciales e industriales. Fabricados con tecnología monocristalina PERC / N-Type, garantizan durabilidad extrema y retorno de inversión acelerado bajo normativa RETIE.',
+    gallery: [
+      { id: 1, src: '/images/linea-solar-carrusel-1.png', alt: 'Paneles Solares Fotovoltaicos SOGA' },
+      { id: 2, src: '/images/paneles-kits-carrusel-1.png', alt: 'Asesoría en Energía Solar SOGA' },
+      { id: 3, src: '/images/paneles-kits-carrusel-3.png', alt: 'Montaje de Paneles Solares en Cubierta' },
+      { id: 4, src: '/images/paneles-kits-carrusel-2.png', alt: 'Inspección Técnica Fotovoltaica' },
+    ],
+    configs: [
+      {
+        id: '450w',
+        label: 'Panel 450W Monocristalino',
+        price: '$ 580.000',
+        badge: 'Residencial',
+        uso: 'Cubiertas residenciales y proyectos compactos',
+        sistema: 'Monocristalino PERC',
+        almacenamiento: 'Compatible On-Grid / Off-Grid',
+      },
+      {
+        id: '550w',
+        label: 'Panel 550W Tier-1 Alta Eficiencia',
+        price: '$ 690.000',
+        badge: 'Más Vendido',
+        uso: 'Empresas, fincas y sistemas comerciales',
+        sistema: 'Monocristalino Half-Cell',
+        almacenamiento: 'Compatible On-Grid / Off-Grid',
+      },
+      {
+        id: '585w',
+        label: 'Panel 585W Bifacial Industrial',
+        price: '$ 760.000',
+        badge: 'Industrial',
+        uso: 'Plantas solares, bodegas y grandes superficies',
+        sistema: 'Monocristalino N-Type Bifacial',
+        almacenamiento: 'Alta generación por m²',
+      },
+    ],
+    specs: [
+      { label: 'Potencia Nominal', value: '450W / 550W / 585W (Según configuración)' },
+      { label: 'Tecnología de Celda', value: 'Monocristalina Half-Cell PERC / N-Type' },
+      { label: 'Eficiencia del Módulo', value: '21.3% a 22.6%' },
+      { label: 'Protección Ambiental', value: 'Caja de conexiones IP68, vidrio templado antirreflejo' },
+      { label: 'Garantía de Generación', value: '25 años de rendimiento lineal certificado' },
+    ],
+  },
+  'lamparas-solares': {
+    catalogTitle: 'Lámparas Solares',
+    sku: 'SOGA-LUM-LED-150W',
+    mainTitle: 'Lámparas y Luminarias Solares LED para Alumbrado Público e Industrial',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Lámparas%20y%20Luminarias%20Solares',
+    summaryTitle: 'Lámparas y Luminarias Solares SOGA',
+    summaryText:
+      'brindan iluminación autónoma de alta potencia para vías, parques, conjuntos residenciales, bodegas, perímetros industriales y zonas rurales sin depender de la red eléctrica. Incorporan panel solar integrado, batería LiFePO4 de larga duración y sensor inteligente crepuscular y de movimiento.',
+    gallery: [
+      { id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Lámpara Solar LED Compacta SOGA' },
+      { id: 2, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar LED Doble Fila SOGA' },
+    ],
+    configs: [
+      {
+        id: '60w',
+        label: 'LAMP SOLAR ESL 06M',
+        price: '$ 490.000',
+        badge: 'Parques',
+        uso: 'Senderos peatonales, parques y zonas comunes',
+        sistema: 'All-in-One LED + Panel Solar',
+        almacenamiento: 'Batería LiFePO4 Integrada (12h+)',
+      },
+      {
+        id: '100w',
+        label: 'Luminaria Solar 100W (Vías / Conjuntos)',
+        price: '$ 720.000',
+        badge: 'Más Vendido',
+        uso: 'Vías internas, parqueaderos y conjuntos',
+        sistema: 'All-in-One LED + Sensor Radar',
+        almacenamiento: 'Batería LiFePO4 Integrada (14h+)',
+      },
+      {
+        id: '150w',
+        label: 'Luminaria Solar 150W (Alumbrado Público)',
+        price: '$ 980.000',
+        badge: 'Industrial',
+        uso: 'Vías principales, perímetros industriales y fincas',
+        sistema: 'Alta Potencia IP66 + Control Remoto',
+        almacenamiento: 'Batería LiFePO4 de Alta Capacidad',
+      },
+    ],
+    specs: [
+      { label: 'Potencia LED', value: '60W / 100W / 150W (Chips SMD de alto brillo)' },
+      { label: 'Autonomía Nocturna', value: '12 a 16 horas continuas (2-3 días nublados)' },
+      { label: 'Batería Integrada', value: 'Litio LiFePO4 de ciclo profundo' },
+      { label: 'Grado de Protección', value: 'IP66 resistente a lluvia, polvo y corrosión' },
+      { label: 'Encendido Automático', value: 'Sensor crepuscular + radar de movimiento' },
+    ],
+  },
+  'reciclaje-bioingenieria': {
+    catalogTitle: 'Reciclaje & Bioingeniería',
+    sku: 'SOGA-REC-BIO-01',
+    mainTitle: 'Soluciones de Reciclaje, Puntos Ecológicos y Contenedores SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20productos%20de%20Reciclaje%20y%20Bioingeniería',
+    summaryTitle: 'Reciclaje & Bioingeniería SOGA',
+    summaryText:
+      'integran productos y servicios orientados a fortalecer la cultura del reciclaje, reducir el impacto ambiental y fomentar prácticas responsables en empresas, industrias, instituciones y comunidades.',
+    gallery: [
+      { id: 1, src: '/images/reciclaje-prod-1.jpg', alt: 'Estación Ecológica 3 Puestos con Ruedas en Acero Inoxidable SOGA' },
+      { id: 2, src: '/images/reciclaje-prod-2.jpg', alt: 'Punto Ecológico Doble en Acero Inoxidable SOGA' },
+      { id: 3, src: '/images/reciclaje-prod-3.jpg', alt: 'Punto Ecológico Triple Perforado en Acero Inoxidable SOGA' },
+    ],
+    configs: [
+      {
+        id: 'canecas-inoxidables',
+        label: 'Canecas en Acero Inoxidable',
+        price: 'Cotizar',
+        badge: 'Alta Durabilidad',
+        uso: 'Oficinas, empresas, clínicas, hoteles y centros comerciales',
+        sistema: 'Acero inoxidable anticorrosivo con tapas por color',
+        almacenamiento: 'Módulos individuales, dobles, triples y cuádruples',
+      },
+      {
+        id: 'contenedores-hdpe',
+        label: 'Canecas Plásticas y Contenedores HDPE',
+        price: 'Cotizar',
+        badge: 'Múltiples Capacidades',
+        uso: 'Áreas operativas, conjuntos residenciales e industrias',
+        sistema: 'Polietileno de alta densidad (HDPE) con protección UV',
+        almacenamiento: '120 L, 240 L, 360 L, 660 L y 1100 L con ruedas',
+      },
+      {
+        id: 'puntos-ecologicos',
+        label: 'Puntos Ecológicos y Estaciones de Reciclaje',
+        price: 'Cotizar',
+        badge: 'Resolución 2184',
+        uso: 'Espacios públicos, instituciones educativas y campus',
+        sistema: 'Estaciones modulares con señalización normativa',
+        almacenamiento: 'Código de colores blanco, negro y verde',
+      },
+    ],
+    specs: [
+      { label: 'Normativa', value: 'Resolución 2184 de 2019 (Código de colores nacional)' },
+      { label: 'Materiales', value: 'Acero inoxidable AISI 304 / 430 y Polietileno HDPE con filtro UV' },
+      { label: 'Configuraciones', value: 'Puntos ecológicos de 2, 3 y 4 puestos, y contenedores con ruedas' },
+      { label: 'Señalización', value: 'Rótulos, pictogramas y personalización con identidad SOGA' },
+      { label: 'Aplicaciones', value: 'Empresas, industrias, instituciones, centros comerciales y zonas comunes' },
+    ],
+  },
+};

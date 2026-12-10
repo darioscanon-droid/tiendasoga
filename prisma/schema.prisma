@@ -1,0 +1,151 @@
+// Prisma schema for GARDON Landscaping & Eco-Design Platform
+// Supports both PostgreSQL (production) and SQLite (zero-config local dev)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  services    Service[]
+  projects    Project[]
+
+  @@map("categories")
+}
+
+model Service {
+  id               String        @id @default(cuid())
+  categoryId       String
+  category         Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  title            String
+  slug             String        @unique
+  shortDescription String
+  fullDescription  String
+  iconName         String
+  imageUrl         String
+  basePrice        Float
+  duration         String
+  isFeatured       Boolean       @default(false)
+  isActive         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  leadRequests     LeadRequest[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@map("services")
+}
+
+model Project {
+  id             String         @id @default(cuid())
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String         @unique
+  clientName     String
+  location       String
+  areaM2         Float
+  year           String
+  summary        String
+  challenge      String
+  solution       String
+  coverImageUrl  String
+  beforeImageUrl String
+  afterImageUrl  String
+  isFeatured     Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  images         ProjectImage[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  imageUrl  String
+  caption   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@map("project_images")
+}
+
+model LeadRequest {
+  id              String   @id @default(cuid())
+  serviceId       String?
+  service         Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceName     String
+  fullName        String
+  email           String
+  phone           String
+  propertyType    String   @default("residential")
+  estimatedAreaM2 Float    @default(50)
+  message         String
+  status          String   @default("NEW") // NEW, CONTACTED, IN_REVIEW, QUOTED, APPROVED, CLOSED
+  notes           String?
+  privacyAccepted Boolean  @default(true)
+  ipAddress       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([email])
+  @@index([createdAt])
+  @@map("lead_requests")
+}
+
+model Testimonial {
+  id                String   @id @default(cuid())
+  clientName        String
+  role              String
+  companyOrLocation String
+  comment           String
+  rating            Int      @default(5)
+  avatarUrl         String
+  isApproved        Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  @@map("testimonials")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  fullName     String
+  role         String     @default("SALES") // ADMIN, SALES, TECHNICAL
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action       String
+  targetEntity String
+  details      String?
+  timestamp    DateTime @default(now())
+
+  @@index([userId])
+  @@map("audit_logs")
+}

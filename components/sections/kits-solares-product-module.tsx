@@ -1,0 +1,825 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import {
+  Star,
+  Truck,
+  Wrench,
+  CheckCircle2,
+  Maximize2,
+  X,
+  MessageCircle,
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  BatteryCharging,
+  Sun,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria';
+
+interface GalleryImg {
+  id: number;
+  src: string;
+  alt: string;
+}
+
+interface ProductConfig {
+  id: string;
+  label: string;
+  price: string;
+  badge: string;
+  uso: string;
+  sistema: string;
+  almacenamiento: string;
+  image?: string;
+  gallery?: GalleryImg[];
+  specs?: { label: string; value: string }[];
+  fichaTecnicaUrl?: string;
+  fichaTecnicaLabel?: string;
+}
+
+interface VariantData {
+  catalogTitle: string;
+  sku: string;
+  mainTitle: string;
+  whatsappMsg: string;
+  summaryTitle: string;
+  summaryText: string;
+  gallery: GalleryImg[];
+  configs: ProductConfig[];
+  specs: { label: string; value: string }[];
+}
+
+export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
+  'kits-solares': {
+    catalogTitle: 'Kits Solares',
+    sku: 'SOGA-KIT-HIB-5KW',
+    mainTitle: 'Kit Solar Autónomo e Híbrido SOGA (Paneles + Inversor + Batería LiFePO4)',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20el%20Kit%20Solar%20Autónomo%20e%20Híbrido',
+    summaryTitle: 'Kits Solares Autónomos e Híbridos SOGA',
+    summaryText:
+      'están diseñados para brindar independencia energética y respaldo continuo ante cortes de red en viviendas, fincas, sedes campestres, comercios y operaciones industriales. Integran paneles monocristalinos de alta eficiencia, inversor cargador MPPT y banco de baterías LiFePO4 listos para operar de forma segura y confiable.',
+    gallery: [
+      { id: 1, src: '/images/linea-solar-carrusel-2.png', alt: 'Kit Solar Autónomo e Híbrido SOGA' },
+      { id: 2, src: '/images/paneles-kits-carrusel-1.png', alt: 'Ingeniería y Asesoría Solar SOGA' },
+      { id: 3, src: '/images/paneles-kits-carrusel-3.png', alt: 'Instalación de Paneles Solares en Cubierta' },
+      { id: 4, src: '/images/paneles-kits-carrusel-6.png', alt: 'Kits Solares en Zonas Rurales y Fincas' },
+    ],
+    configs: [
+      {
+        id: '1kw',
+        label: 'KIT SOLAR 1KW',
+        price: 'Cotizar',
+        badge: 'Más Vendido',
+        uso: 'Zonas aisladas o acceso limitado a red: 4 bombillos (6h), 1 computador (6h), 1 licuadora (10 min), 1 nevera (24h) y 4 celulares (2h)',
+        sistema: 'Planta solar autónoma MPPT 30A | Inversor onda pura 1000W - 12V | 1 panel bifacial 580W',
+        almacenamiento: '1 batería solar de gel 12V 200Ah (2400 Wh) | Gabinete ensamblado listo para conectar',
+        image: '/images/kit-solar-1kw/kit-1kw-1.png',
+        fichaTecnicaUrl: '/docs/ficha-tecnica-kit-solar-1kw.pdf',
+        fichaTecnicaLabel: 'Descargar Ficha Técnica PDF (KIT SOLAR 1KW)',
+        gallery: [
+          { id: 101, src: '/images/kit-solar-1kw/kit-1kw-1.png', alt: 'KIT SOLAR 1KW - Vista Frontal Lateral' },
+          { id: 102, src: '/images/kit-solar-1kw/kit-1kw-2.jpg', alt: 'KIT SOLAR 1KW - Panel Posterior Salidas 120 VAC y USB' },
+          { id: 103, src: '/images/kit-solar-1kw/kit-1kw-3.jpg', alt: 'KIT SOLAR 1KW - Pantalla Digital de Control' },
+          { id: 104, src: '/images/kit-solar-1kw/kit-1kw-4.jpg', alt: 'KIT SOLAR 1KW - Conexiones Panel Solar y Salidas AC' },
+          { id: 105, src: '/images/kit-solar-1kw/kit-1kw-5.jpg', alt: 'KIT SOLAR 1KW - Gabinete Portátil Ensamblado' },
+          { id: 106, src: '/images/kit-solar-1kw/kit-1kw-6.jpg', alt: 'KIT SOLAR 1KW - Puerto USB y Entrada 120 VAC' },
+          { id: 107, src: '/images/kit-solar-1kw/kit-1kw-7.jpg', alt: 'KIT SOLAR 1KW - Tomas de Salida 120 VAC' },
+        ],
+        specs: [
+          { label: 'Panel Solar', value: '1 panel solar bifacial de 580W (2.27 m x 1.13 m | Peso: 27.2 kg)' },
+          { label: 'Inversor Cargador', value: '1 inversor cargador onda pura de 1000W - 12V' },
+          { label: 'Controlador de Carga', value: '1 controlador MPPT de 30 Amp/h' },
+          { label: 'Batería de Almacenamiento', value: '1 batería solar de gel 12V 200Ah (2400 Wh | 52 x 23 x 22 cm | Peso: 57 kg)' },
+          { label: 'Gabinete y Protecciones', value: '1 gabinete ensamblado listo para conectar (65 x 80 x 30 cm) + material eléctrico, protecciones y cable solar' },
+          { label: 'Peso Total del Kit', value: '75 kg ensamblado' },
+          { label: 'Capacidad de Carga', value: '4 bombillos x 6 h, 1 computador x 6 h, 1 licuadora x 10 min, 1 nevera x 24 h, 4 celulares x 2 h' },
+        ],
+      },
+      {
+        id: '3kw',
+        label: 'Kit 3 kW (Hogar / Finca)',
+        price: '$ 9.800.000',
+        badge: 'Hogar',
+        uso: 'Viviendas, fincas y respaldo básico',
+        sistema: 'Híbrido / Autónomo MPPT',
+        almacenamiento: 'Batería Litio LiFePO4 51.2V',
+      },
+      {
+        id: '10kw',
+        label: 'Kit 10 kW (Industrial)',
+        price: '$ 26.900.000',
+        badge: 'Industrial',
+        uso: 'Plantas industriales, bodegas y operación continua',
+        sistema: 'Híbrido / Autónomo MPPT',
+        almacenamiento: 'Banco Modular LiFePO4',
+      },
+    ],
+    specs: [
+      { label: 'Potencia del Sistema', value: 'Modular: 3 kW / 5 kW / 10 kW (Escalable)' },
+      { label: 'Tipo de Inversor', value: 'Híbrido Onda Pura con Controlador MPPT Integrado' },
+      { label: 'Banco de Baterías', value: 'Litio LiFePO4 51.2V 100Ah (5.12 kWh por módulo)' },
+      { label: 'Paneles Solares', value: 'Monocristalinos Tier-1 de 550W / 585W' },
+      { label: 'Conectividad y Monitoreo', value: 'App Móvil Wi-Fi / Pantalla LCD integrada' },
+    ],
+  },
+  'paneles-solares': {
+    catalogTitle: 'Paneles Solares',
+    sku: 'SOGA-PV-MONO-585W',
+    mainTitle: 'Paneles Solares Fotovoltaicos Monocristalinos Tier-1 SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Paneles%20Solares%20Fotovoltaicos',
+    summaryTitle: 'Paneles Solares Fotovoltaicos SOGA',
+    summaryText:
+      'ofrecen máxima captación de radiación solar y alta eficiencia de conversión para proyectos residenciales, comerciales e industriales. Fabricados con tecnología monocristalina PERC / N-Type, garantizan durabilidad extrema y retorno de inversión acelerado bajo normativa RETIE.',
+    gallery: [
+      { id: 1, src: '/images/panel-solar-bifacial-720w.png', alt: 'Panel Solar Bifacial 720W SOGA' },
+      { id: 2, src: '/images/linea-solar-carrusel-1.png', alt: 'Paneles Solares Fotovoltaicos SOGA' },
+    ],
+    configs: [
+      {
+        id: '720w',
+        label: 'PANEL SOLAR BIFACIAL 720W',
+        price: 'Cotizar',
+        badge: 'Alta Potencia 23.2%',
+        uso: 'Proyectos industriales, plantas solares y sistemas de alta eficiencia (1500V DC)',
+        sistema: 'Monocristalino N-type i-TOPCon (132 celdas, doble vidrio)',
+        almacenamiento: 'Ganancia bifacial 10%–20% | Garantía 30 años | IP68',
+      },
+    ],
+    specs: [
+      { label: 'Potencia Nominal', value: '450W / 550W / 585W / 720W Bifacial' },
+      { label: 'Tecnología de Celda', value: 'Monocristalina Half-Cell PERC / N-Type i-TOPCon' },
+      { label: 'Eficiencia del Módulo', value: '21.3% hasta 23.2%' },
+      { label: 'Protección Ambiental', value: 'Caja de conexiones IP68, vidrio templado antirreflejo' },
+      { label: 'Garantía de Generación', value: '25 años de rendimiento lineal certificado' },
+    ],
+  },
+  'lamparas-solares': {
+    catalogTitle: 'Lámparas Solares',
+    sku: 'SOGA-LUM-LED-150W',
+    mainTitle: 'Lámparas y Luminarias Solares LED para Alumbrado Público e Industrial',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Lámparas%20y%20Luminarias%20Solares',
+    summaryTitle: 'Lámparas y Luminarias Solares SOGA',
+    summaryText:
+      'brindan iluminación autónoma de alta potencia para vías, parques, conjuntos residenciales, bodegas, perímetros industriales y zonas rurales sin depender de la red eléctrica. Incorporan panel solar integrado, batería LiFePO4 de larga duración y sensor inteligente crepuscular y de movimiento.',
+    gallery: [
+      { id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Lámpara Solar LED Compacta SOGA' },
+      { id: 2, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar LED Doble Fila SOGA' },
+    ],
+    configs: [
+      {
+        id: '60w',
+        label: 'LAMP SOLAR ESL 06M',
+        price: '$ 490.000',
+        badge: 'Parques',
+        uso: 'Senderos peatonales, parques y zonas comunes',
+        sistema: 'All-in-One LED + Panel Solar',
+        almacenamiento: 'Batería LiFePO4 Integrada (12h+)',
+      },
+      {
+        id: '100w',
+        label: 'Luminaria Solar 100W (Vías / Conjuntos)',
+        price: '$ 720.000',
+        badge: 'Más Vendido',
+        uso: 'Vías internas, parqueaderos y conjuntos',
+        sistema: 'All-in-One LED + Sensor Radar',
+        almacenamiento: 'Batería LiFePO4 Integrada (14h+)',
+      },
+      {
+        id: '150w',
+        label: 'Luminaria Solar 150W (Alumbrado Público)',
+        price: '$ 980.000',
+        badge: 'Industrial',
+        uso: 'Vías principales, perímetros industriales y fincas',
+        sistema: 'Alta Potencia IP66 + Control Remoto',
+        almacenamiento: 'Batería LiFePO4 de Alta Capacidad',
+      },
+    ],
+    specs: [
+      { label: 'Potencia LED', value: '60W / 100W / 150W (Chips SMD de alto brillo)' },
+      { label: 'Autonomía Nocturna', value: '12 a 16 horas continuas (2-3 días nublados)' },
+      { label: 'Batería Integrada', value: 'Litio LiFePO4 de ciclo profundo' },
+      { label: 'Grado de Protección', value: 'IP66 resistente a lluvia, polvo y corrosión' },
+      { label: 'Encendido Automático', value: 'Sensor crepuscular + radar de movimiento' },
+    ],
+  },
+  'reciclaje-bioingenieria': {
+    catalogTitle: 'Reciclaje & Bioingeniería',
+    sku: 'SOGA-REC-BIO-01',
+    mainTitle: 'Soluciones de Reciclaje, Puntos Ecológicos y Contenedores SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20productos%20de%20Reciclaje%20y%20Bioingeniería',
+    summaryTitle: 'Reciclaje & Bioingeniería SOGA',
+    summaryText:
+      'integran productos y servicios orientados a fortalecer la cultura del reciclaje, reducir el impacto ambiental y fomentar prácticas responsables en empresas, industrias, instituciones y comunidades.',
+    gallery: [
+      { id: 1, src: '/images/reciclaje-prod-1.jpg', alt: 'Estación Ecológica 3 Puestos con Ruedas en Acero Inoxidable SOGA' },
+      { id: 2, src: '/images/reciclaje-prod-2.jpg', alt: 'Punto Ecológico Doble en Acero Inoxidable SOGA' },
+      { id: 3, src: '/images/reciclaje-prod-3.jpg', alt: 'Punto Ecológico Triple Perforado en Acero Inoxidable SOGA' },
+    ],
+    configs: [
+      {
+        id: 'canecas-inoxidables',
+        label: 'Canecas en Acero Inoxidable',
+        price: 'Cotizar',
+        badge: 'Alta Durabilidad',
+        uso: 'Oficinas, empresas, clínicas, hoteles y centros comerciales',
+        sistema: 'Acero inoxidable anticorrosivo con tapas por color',
+        almacenamiento: 'Módulos individuales, dobles, triples y cuádruples',
+      },
+      {
+        id: 'contenedores-hdpe',
+        label: 'Canecas Plásticas y Contenedores HDPE',
+        price: 'Cotizar',
+        badge: 'Múltiples Capacidades',
+        uso: 'Áreas operativas, conjuntos residenciales e industrias',
+        sistema: 'Polietileno de alta densidad (HDPE) con protección UV',
+        almacenamiento: '120 L, 240 L, 360 L, 660 L y 1100 L con ruedas',
+      },
+      {
+        id: 'puntos-ecologicos',
+        label: 'Puntos Ecológicos y Estaciones de Reciclaje',
+        price: 'Cotizar',
+        badge: 'Resolución 2184',
+        uso: 'Espacios públicos, instituciones educativas y campus',
+        sistema: 'Estaciones modulares con señalización normativa',
+        almacenamiento: 'Código de colores blanco, negro y verde',
+      },
+    ],
+    specs: [
+      { label: 'Normativa', value: 'Resolución 2184 de 2019 (Código de colores nacional)' },
+      { label: 'Materiales', value: 'Acero inoxidable AISI 304 / 430 y Polietileno HDPE con filtro UV' },
+      { label: 'Configuraciones', value: 'Puntos ecológicos de 2, 3 y 4 puestos, y contenedores con ruedas' },
+      { label: 'Señalización', value: 'Rótulos, pictogramas y personalización con identidad SOGA' },
+      { label: 'Aplicaciones', value: 'Empresas, industrias, instituciones, centros comerciales y zonas comunes' },
+    ],
+  },
+};
+
+export function KitsSolaresProductModule({
+  variant = 'kits-solares',
+}: {
+  variant?: SolarModuleVariant;
+}) {
+  const data = VARIANT_DATA[variant];
+
+  return (
+    <section id="catalogo-especializado" className="py-12 sm:py-16 bg-white border-t border-gray-100 scroll-mt-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* 0. Catálogo Horizontal */}
+        <div className="space-y-6">
+          <div className="text-center border-b border-gray-200 pb-6 space-y-2">
+            <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-700 block">
+              Catálogo Especializado SOGA
+            </span>
+            <h2
+              className={`${
+                variant === 'kits-solares'
+                  ? 'text-4xl sm:text-5xl lg:text-6xl'
+                  : 'text-3xl sm:text-4xl lg:text-5xl'
+              } font-black text-brand-dark font-display tracking-tight`}
+            >
+              {data.catalogTitle}
+            </h2>
+            <span className="text-xs font-bold text-gray-500 block pt-1">
+              {data.configs.length} configuraciones disponibles
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {data.configs.map((cfg, idx) => (
+              <div
+                key={cfg.id}
+                className="bg-white rounded-2xl border border-gray-200 hover:border-emerald-400 shadow-sm hover:shadow-lg transition-all p-5 sm:p-6"
+              >
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="flex flex-col sm:flex-row gap-5 flex-1">
+                    <div className="relative w-full sm:w-56 h-48 sm:h-52 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
+                      <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold uppercase shadow">
+                        {cfg.badge}
+                      </span>
+                      <Image
+                        src={cfg.image || data.gallery[idx % data.gallery.length].src}
+                        alt={cfg.label}
+                        fill
+                        unoptimized
+                        className={cfg.image ? 'object-contain p-2' : 'object-cover object-center'}
+                      />
+                    </div>
+
+                    <div className="space-y-3 flex-1">
+                      <div>
+                        <h3 className="text-base sm:text-lg font-extrabold text-brand-dark font-display">
+                          {cfg.label}
+                        </h3>
+                        <div className="flex items-center gap-1.5 pt-1">
+                          <div className="flex items-center text-amber-400">
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                            ))}
+                          </div>
+                          <span className="text-xs font-bold text-gray-700">4.9</span>
+                          <span className="text-xs text-gray-400">(+{12 + idx * 7})</span>
+                        </div>
+                      </div>
+
+                      <ul className="space-y-1.5 text-xs text-gray-600">
+                        <li>
+                          <strong className="text-gray-800">Uso:</strong> {cfg.uso}
+                        </li>
+                        <li>
+                          <strong className="text-gray-800">Tipo de Sistema:</strong> {cfg.sistema}
+                        </li>
+                        <li>
+                          <strong className="text-gray-800">Almacenamiento:</strong> {cfg.almacenamiento}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-4 md:pt-0 border-gray-100 shrink-0 md:w-56">
+                    <div className="text-left md:text-right">
+                      <span className="text-xs text-gray-400 block">Inversión desde</span>
+                      <span className="text-2xl font-black text-emerald-700 font-display">
+                        {cfg.price}
+                      </span>
+                    </div>
+                    <Link href={`/productos/detalle/${variant}/${cfg.id}`} className="w-auto md:w-full">
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="md"
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold gap-1.5 shadow-sm w-full"
+                      >
+                        <span>Ver Producto</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                    {cfg.fichaTecnicaUrl && (
+                      <a
+                        href={cfg.fichaTecnicaUrl}
+                        download
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-auto md:w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-xs transition-colors"
+                      >
+                        <span>Ficha Técnica PDF</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function SolarProductDetailView({
+  variant = 'kits-solares',
+  configId,
+}: {
+  variant?: SolarModuleVariant;
+  configId?: string;
+}) {
+  const data = VARIANT_DATA[variant];
+  const initialIdx = configId ? Math.max(0, data.configs.findIndex((c) => c.id === configId)) : 0;
+  const initialConfig = data.configs[initialIdx] || data.configs[0];
+  const [selectedConfig, setSelectedConfig] = useState(initialConfig);
+  const activeGallery = selectedConfig.gallery ?? data.gallery;
+  const activeSpecs = selectedConfig.specs ?? data.specs;
+  const [selectedImage, setSelectedImage] = useState(
+    selectedConfig.gallery ? selectedConfig.gallery[0] : data.gallery[initialIdx % data.gallery.length]
+  );
+  const [deliveryMode, setDeliveryMode] = useState<'envio' | 'instalacion'>('instalacion');
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState<'specs' | 'components' | 'warranty'>('specs');
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
+
+  return (
+    <section className="py-12 sm:py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+        {/* 1. Product Showcase Card */}
+        <div className="bg-white rounded-3xl border border-gray-200/80 shadow-xl p-6 sm:p-8 lg:p-10">
+          <div className="border-b border-gray-100 pb-5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 font-medium">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                  SKU: {data.sku}
+                </span>
+                <span>•</span>
+                <span>Energía Renovable Certificada</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-brand-dark font-display tracking-tight">
+                {data.mainTitle}
+              </h2>
+              <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <span className="text-xs font-bold text-gray-700">4.9</span>
+                <span className="text-xs text-gray-400">|</span>
+                <span className="text-xs text-emerald-700 font-semibold">
+                  +120 Proyectos Instalados en Colombia
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4">
+              <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0">
+                {activeGallery.map((img) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => setSelectedImage(img)}
+                    className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
+                      selectedImage.id === img.id
+                        ? 'border-emerald-600 ring-2 ring-emerald-500/20 shadow-md'
+                        : 'border-gray-200 hover:border-emerald-400 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <Image src={img.src} alt={img.alt} fill unoptimized className="object-cover" />
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative flex-1 aspect-[4/3] sm:aspect-[16/12] rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 group">
+                <Image
+                  src={selectedImage.src}
+                  alt={selectedImage.alt}
+                  fill
+                  unoptimized
+                  priority
+                  quality={100}
+                  className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsZoomOpen(true)}
+                  aria-label="Ampliar imagen del producto"
+                  className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 hover:bg-emerald-600 text-gray-700 hover:text-white border border-gray-200 shadow-md flex items-center justify-center transition-all"
+                >
+                  <Maximize2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 bg-gray-50/80 rounded-2xl border border-gray-200 p-6 space-y-6">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-600 text-white">
+                    Disponible
+                  </span>
+                  <span className="text-xs text-gray-500 font-medium">Inversión de referencia</span>
+                </div>
+                <div className="flex items-baseline gap-2 pt-1">
+                  <span className="text-3xl sm:text-4xl font-black text-brand-dark font-display">
+                    {selectedConfig.price}
+                  </span>
+                  <span className="text-xs text-gray-500 font-semibold">COP</span>
+                </div>
+                <p className="text-xs text-emerald-700 font-medium">
+                  Incluye asesoría técnica y dimensionamiento personalizado
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-700 block">
+                  Configuración Seleccionada
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {data.configs.map((cfg) => (
+                    <button
+                      key={cfg.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedConfig(cfg);
+                        const nextGallery = cfg.gallery ?? data.gallery;
+                        setSelectedImage(nextGallery[0]);
+                      }}
+                      className={`px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-bold flex items-center justify-between transition-all ${
+                        selectedConfig.id === cfg.id
+                          ? 'bg-emerald-50 border-emerald-600 text-emerald-900 shadow-sm'
+                          : 'bg-white border-gray-200 text-gray-700 hover:border-emerald-300'
+                      }`}
+                    >
+                      <span>{cfg.label}</span>
+                      <span className="text-emerald-700">{cfg.price}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMode('envio')}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    deliveryMode === 'envio'
+                      ? 'bg-white border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
+                      : 'bg-white/60 border-gray-200 hover:border-emerald-300'
+                  }`}
+                >
+                  <Truck className="w-5 h-5 text-emerald-600 mb-1.5" />
+                  <div className="text-xs font-bold text-gray-900">Envío Nacional</div>
+                  <div className="text-[11px] text-emerald-700 font-semibold">Despacho asegurado</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMode('instalacion')}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    deliveryMode === 'instalacion'
+                      ? 'bg-white border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
+                      : 'bg-white/60 border-gray-200 hover:border-emerald-300'
+                  }`}
+                >
+                  <Wrench className="w-5 h-5 text-emerald-600 mb-1.5" />
+                  <div className="text-xs font-bold text-gray-900">Instalación SOGA</div>
+                  <div className="text-[11px] text-emerald-700 font-semibold">Certificación RETIE</div>
+                </button>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center border border-gray-300 rounded-xl bg-white overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="px-3 py-2.5 text-gray-600 hover:bg-gray-100 font-bold"
+                    >
+                      -
+                    </button>
+                    <span className="px-4 py-2.5 text-sm font-bold text-gray-900">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      className="px-3 py-2.5 text-gray-600 hover:bg-gray-100 font-bold"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <a href="#contact" className="flex-1">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      className="w-full gap-2 font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md"
+                    >
+                      <span>Solicitar Cotización</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </a>
+                </div>
+
+                <a
+                  href={`https://wa.me/573165321122?text=${data.whatsappMsg}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#0e271a] hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-400" />
+                  <span>Asesoría Inmediata por WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Características Destacadas & Resumen */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 py-4">
+          <div className="space-y-4">
+            <h3 className="text-lg font-extrabold text-brand-dark border-b-2 border-emerald-600 pb-2 inline-block">
+              Características destacadas
+            </h3>
+            <ul className="space-y-3 text-sm text-gray-700">
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>Tecnología fotovoltaica de última generación con alta eficiencia de conversión.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>Ahorro significativo en costos de energía y respaldo confiable ante cortes.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>Componentes certificados y resistentes a condiciones climáticas exigentes.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>Asesoría, instalación y soporte técnico especializado bajo normativa RETIE.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-4">
+            <h3 className="text-lg font-extrabold text-brand-dark border-b-2 border-emerald-600 pb-2 inline-block">
+              Resumen del producto
+            </h3>
+            <p className="text-sm text-gray-600 leading-relaxed text-justify">
+              Los <strong className="text-brand-dark">{data.summaryTitle}</strong> {data.summaryText}
+            </p>
+            <div>
+              <a
+                href={`https://wa.me/573165321122?text=${data.whatsappMsg}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs sm:text-sm shadow-md transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Asesoría por WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Dark Bar + Specifications Table */}
+        <div className="rounded-3xl overflow-hidden border border-gray-200 shadow-lg">
+          <div className="bg-[#0e271a] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-6">
+              <button
+                type="button"
+                onClick={() => setActiveTab('specs')}
+                className={`text-sm font-bold pb-1 border-b-2 transition-colors ${
+                  activeTab === 'specs'
+                    ? 'border-emerald-400 text-white'
+                    : 'border-transparent text-gray-300 hover:text-white'
+                }`}
+              >
+                Especificaciones
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('components')}
+                className={`text-sm font-bold pb-1 border-b-2 transition-colors ${
+                  activeTab === 'components'
+                    ? 'border-emerald-400 text-white'
+                    : 'border-transparent text-gray-300 hover:text-white'
+                }`}
+              >
+                Componentes Incluidos
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('warranty')}
+                className={`text-sm font-bold pb-1 border-b-2 transition-colors ${
+                  activeTab === 'warranty'
+                    ? 'border-emerald-400 text-white'
+                    : 'border-transparent text-gray-300 hover:text-white'
+                }`}
+              >
+                Garantía y Normativa
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-black text-emerald-400">{selectedConfig.price}</span>
+              <a href="#contact">
+                <Button variant="primary" size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+                  Cotizar
+                </Button>
+              </a>
+            </div>
+          </div>
+
+          <div className="p-6 sm:p-8 bg-white">
+            {activeTab === 'specs' && (
+              <div className="space-y-4">
+                <h4 className="text-base font-extrabold text-brand-dark">Especificaciones Técnicas</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 border border-gray-200 rounded-xl overflow-hidden text-sm">
+                  {activeSpecs.map((spec, idx) => (
+                    <React.Fragment key={idx}>
+                      <div className="p-3.5 bg-gray-50 font-bold text-gray-700 border-b border-gray-200">
+                        {spec.label}
+                      </div>
+                      <div className="p-3.5 bg-white text-gray-800 border-b border-gray-200">
+                        {spec.value}
+                      </div>
+                    </React.Fragment>
+                  ))}
+                  {selectedConfig.fichaTecnicaUrl ? (
+                    <>
+                      <div className="p-3.5 bg-gray-50 font-bold text-gray-700 border-b border-gray-200 flex items-center">
+                        Ficha Técnica
+                      </div>
+                      <div className="p-3.5 bg-white text-gray-800 border-b border-gray-200">
+                        <a
+                          href={selectedConfig.fichaTecnicaUrl}
+                          download
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm"
+                        >
+                          <span>{selectedConfig.fichaTecnicaLabel || 'Descargar Ficha Técnica PDF'}</span>
+                        </a>
+                      </div>
+                    </>
+                  ) : (
+                    variant === 'paneles-solares' && (
+                      <>
+                        <div className="p-3.5 bg-gray-50 font-bold text-gray-700 border-b border-gray-200 flex items-center">
+                          Ficha Técnica
+                        </div>
+                        <div className="p-3.5 bg-white text-gray-800 border-b border-gray-200">
+                          <a
+                            href="/docs/ficha-tecnica-panel-solar-bifacial-720w.pdf"
+                            download="Ficha-Tecnica-Panel-Solar-Bifacial-720W.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm"
+                          >
+                            <span>Descargar Ficha Técnica PDF (720W)</span>
+                          </a>
+                        </div>
+                      </>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'components' && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                  <Sun className="w-6 h-6 text-emerald-600" />
+                  <h5 className="font-bold text-gray-900 text-sm">Módulos Fotovoltaicos</h5>
+                  <p className="text-xs text-gray-600">
+                    Paneles monocristalinos de alta eficiencia con estructura de montaje en aluminio anodizado.
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                  <Zap className="w-6 h-6 text-emerald-600" />
+                  <h5 className="font-bold text-gray-900 text-sm">Electrónica de Potencia</h5>
+                  <p className="text-xs text-gray-600">
+                    Controladores MPPT, inversores de onda pura y protecciones eléctricas DC/AC certificadas.
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                  <BatteryCharging className="w-6 h-6 text-emerald-600" />
+                  <h5 className="font-bold text-gray-900 text-sm">Almacenamiento LiFePO4</h5>
+                  <p className="text-xs text-gray-600">
+                    Baterías de litio seguras con BMS integrado y larga vida útil para respaldo nocturno.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'warranty' && (
+              <div className="flex items-start gap-4 bg-emerald-50/60 p-5 rounded-2xl border border-emerald-100">
+                <ShieldCheck className="w-8 h-8 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="space-y-1.5">
+                  <h5 className="font-bold text-gray-900 text-base">
+                    Garantía Oficial SOGA & Cumplimiento RETIE
+                  </h5>
+                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                    Todos nuestros sistemas solares cumplen con los requisitos del Reglamento Técnico de Instalaciones Eléctricas (RETIE) y cuentan con garantía oficial SOGA y acompañamiento técnico en todo el país.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {isZoomOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setIsZoomOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(false)}
+              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors"
+              aria-label="Cerrar vista ampliada"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="relative aspect-[16/10] w-full bg-gray-50">
+              <Image
+                src={selectedImage.src}
+                alt={selectedImage.alt}
+                fill
+                unoptimized
+                quality={100}
+                className="object-contain p-4"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
