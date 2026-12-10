@@ -577,6 +577,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 .filter(Boolean),
             }));
           if (slugKey) {
+            const catRouteMap: Record<string, string> = {
+              'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+              'kit-solar': 'kits-solares-autonomos-hibridos',
+              'paneles-solares': 'energia-solar-paneles-kits',
+              'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+              'linea-contencion-ambiental': 'contencion',
+              'gabinetes-de-seguridad': 'gabinetes-seguridad',
+              'absorbente-para-derrames': 'absorbentes-para-derrames',
+              'reciclaje': 'reciclaje-bioingenieria',
+              'puntos-ecologicos': 'canecas-inoxidables',
+            };
             await fetch('/api/settings', {
               method: 'PATCH',
               headers: {
@@ -585,8 +596,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
               },
               body: JSON.stringify({
                 key: 'service_asesoria_blocks',
-                value: { ...currentAsesoria, [slugKey]: formatted },
-                description: 'Bloques narrativos Asesoría TIENDA SOGA (múltiples por servicio)',
+                value: {
+                  ...currentAsesoria,
+                  [slugKey]: formatted,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: formatted } : {}),
+                },
+                description: 'Bloques narrativos Asesoría TIENDA SOGA (múltiples por servicio/categoría)',
                 is_public: true,
               }),
             });
