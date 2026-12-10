@@ -84,6 +84,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { title: '', desc: '', image: '' },
     { title: '', desc: '', image: '' },
   ]);
+  const [editAsesoriaBlocks, setEditAsesoriaBlocks] = useState<
+    { eyebrow: string; title: string; description: string; image: string; bulletsText: string }[]
+  >([]);
 
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
@@ -338,6 +341,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       { title: '', desc: '', image: '' },
     ];
     setEditBlocks(emptyBlocks);
+    setEditAsesoriaBlocks([]);
     if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
       const catRouteMap: Record<string, string> = {
         'lamparas-solares': 'lamparas-solares-alumbrado-publico',
@@ -364,6 +368,23 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 title: String(saved[i]?.title || ''),
                 desc: String(saved[i]?.desc || ''),
                 image: String(saved[i]?.image || ''),
+              }))
+            );
+          }
+
+          const asesoriaEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_asesoria_blocks')
+            : null;
+          const savedAsesoria =
+            asesoriaEntry?.value?.[rawSlug] || asesoriaEntry?.value?.[catRouteMap[rawSlug]];
+          if (Array.isArray(savedAsesoria)) {
+            setEditAsesoriaBlocks(
+              savedAsesoria.map((b: { eyebrow?: string; title?: string; description?: string; image?: string; bullets?: string[] }) => ({
+                eyebrow: String(b.eyebrow || 'ASESORIA TIENDA SOGA'),
+                title: String(b.title || ''),
+                description: String(b.description || ''),
+                image: String(b.image || ''),
+                bulletsText: Array.isArray(b.bullets) ? b.bullets.join('\n') : '',
               }))
             );
           }
@@ -524,6 +545,48 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   ...(slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: editBlocks } : {}),
                 },
                 description: '3 bloques editables por servicio/categoría',
+                is_public: true,
+              }),
+            });
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
+      if (subModule === 'services' || subModule === 'categories') {
+        try {
+          const sRes = await fetch('/api/settings', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          const sJson = await sRes.json();
+          const currentAsesoria: Record<string, unknown> =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'service_asesoria_blocks')?.value
+              : null) || {};
+          const slugKey = editSlug || String(editingItem.slug || '');
+          const formatted = editAsesoriaBlocks
+            .filter((b) => b.title.trim())
+            .map((b) => ({
+              eyebrow: b.eyebrow.trim() || 'ASESORIA TIENDA SOGA',
+              title: b.title.trim(),
+              description: b.description.trim(),
+              image: b.image.trim() || '/images/pgirs-ingeniero-planta.png',
+              bullets: b.bulletsText
+                .split('\n')
+                .map((line) => line.trim())
+                .filter(Boolean),
+            }));
+          if (slugKey) {
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_asesoria_blocks',
+                value: { ...currentAsesoria, [slugKey]: formatted },
+                description: 'Bloques narrativos Asesoría TIENDA SOGA (múltiples por servicio)',
                 is_public: true,
               }),
             });
@@ -1127,6 +1190,138 @@ export function BackendModulesPanel({ accessToken }: Props) {
                                     const next = [...editBlocks];
                                     next[bIdx] = { ...next[bIdx], image: j.data.publicUrl };
                                     setEditBlocks(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloques Asesoría TIENDA SOGA (Múltiples)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditAsesoriaBlocks((prev) => [
+                            ...prev,
+                            {
+                              eyebrow: 'ASESORIA TIENDA SOGA',
+                              title: '',
+                              description: '',
+                              image: '',
+                              bulletsText: '',
+                            },
+                          ])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Bloque</span>
+                      </Button>
+                    </div>
+                    {editAsesoriaBlocks.map((ab, aIdx) => (
+                      <div key={aIdx} className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-emerald-800">Bloque Asesoría #{aIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditAsesoriaBlocks((prev) => prev.filter((_, i) => i !== aIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={ab.eyebrow}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], eyebrow: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Etiqueta superior (ej: ASESORIA TIENDA SOGA)"
+                        />
+                        <input
+                          value={ab.title}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], title: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Título principal del bloque"
+                        />
+                        <textarea
+                          rows={2}
+                          value={ab.description}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], description: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Descripción narrativa del bloque"
+                        />
+                        <textarea
+                          rows={3}
+                          value={ab.bulletsText}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], bulletsText: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Puntos de la caja verde (uno por línea, ej: Diagnóstico Situacional)"
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            value={ab.image}
+                            onChange={(e) => {
+                              const next = [...editAsesoriaBlocks];
+                              next[aIdx] = { ...next[aIdx], image: e.target.value };
+                              setEditAsesoriaBlocks(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL de imagen vertical"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editAsesoriaBlocks];
+                                    next[aIdx] = { ...next[aIdx], image: j.data.publicUrl };
+                                    setEditAsesoriaBlocks(next);
                                   }
                                 } finally {
                                   setUploading(false);
