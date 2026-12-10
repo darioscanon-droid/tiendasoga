@@ -392,6 +392,51 @@ export function BackendModulesPanel({ accessToken }: Props) {
     });
     const json = await res.json();
     if (res.ok && json.success) {
+      // Sync category banner image into public site_settings.category_banners
+      if (subModule === 'categories' && editImageUrl) {
+        const slugToRouteSlug: Record<string, string> = {
+          'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+          'kit-solar': 'kits-solares-autonomos-hibridos',
+          'paneles-solares': 'energia-solar-paneles-kits',
+          'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+          'linea-contencion-ambiental': 'contencion',
+          'gabinetes-de-seguridad': 'gabinetes-seguridad',
+          'absorbente-para-derrames': 'absorbentes-para-derrames',
+          'reciclaje': 'reciclaje-bioingenieria',
+          'puntos-ecologicos': 'canecas-inoxidables',
+        };
+        try {
+          const sRes = await fetch('/api/settings', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          const sJson = await sRes.json();
+          const currentMap: Record<string, string> =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'category_banners')?.value
+              : null) || {};
+          const slugKey = editSlug || String(editingItem.slug || '');
+          const nextMap: Record<string, string> = {
+            ...currentMap,
+            ...(slugKey ? { [slugKey]: editImageUrl } : {}),
+            ...(slugKey && slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: editImageUrl } : {}),
+          };
+          await fetch('/api/settings', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+              key: 'category_banners',
+              value: nextMap,
+              description: 'Banners principales personalizados por categoría/ruta',
+              is_public: true,
+            }),
+          });
+        } catch {
+          // Non-blocking
+        }
+      }
       setEditingItem(null);
       setFeedback('Actualizado en Supabase.');
       loadData();
@@ -868,12 +913,45 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-gray-700 block mb-1">URL Imagen</label>
-                        <input
-                          value={editImageUrl}
-                          onChange={(e) => setEditImageUrl(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-gray-200"
-                        />
+                        <label className="font-bold text-gray-700 block mb-1">Banner Principal (URL o subir imagen)</label>
+                        <div className="flex gap-2">
+                          <input
+                            value={editImageUrl}
+                            onChange={(e) => setEditImageUrl(e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-lg border border-gray-200"
+                            placeholder="https://... o /images/..."
+                          />
+                          <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    setEditImageUrl(j.data.publicUrl);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </>
