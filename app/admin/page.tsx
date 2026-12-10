@@ -424,7 +424,7 @@ export default function AdminPage() {
           }`}
         >
           <Database className="w-4 h-4" />
-          <span>Módulos Supabase</span>
+          <span>Productos, Categorías, Clientes y Config (BD)</span>
         </button>
       </div>
 

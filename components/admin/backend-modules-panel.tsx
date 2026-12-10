@@ -4,25 +4,34 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Modal } from '@/components/ui/modal';
 import {
   Package,
   FolderTree,
+  Wrench,
   Users,
   FileSpreadsheet,
   MessageSquare,
+  Settings,
   Shield,
   Activity,
   Plus,
   RefreshCw,
   Upload,
+  Search,
+  Edit,
+  Trash2,
+  Database,
 } from 'lucide-react';
 
 type SubModule =
   | 'products'
   | 'categories'
+  | 'services'
   | 'customers'
   | 'quotations'
   | 'messages'
+  | 'settings'
   | 'users'
   | 'logs';
 
@@ -33,33 +42,66 @@ interface Props {
 export function BackendModulesPanel({ accessToken }: Props) {
   const [subModule, setSubModule] = useState<SubModule>('products');
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
+  const [customersList, setCustomersList] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
 
-  // Quick-create form state
-  const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
-  const [secondary, setSecondary] = useState('');
-  const [priceOrDoc, setPriceOrDoc] = useState('');
+  // Create form fields
+  const [f1, setF1] = useState('');
+  const [f2, setF2] = useState('');
+  const [f3, setF3] = useState('');
+  const [f4, setF4] = useState('');
+  const [f5, setF5] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState('/images/lampara-solar-1.jpg');
 
-  const endpointMap: Record<SubModule, string> = {
-    products: '/api/products?includeInactive=true',
-    categories: '/api/categories?includeInactive=true',
-    customers: '/api/customers',
-    quotations: '/api/quotations',
-    messages: '/api/contact',
-    users: '/api/auth/users',
-    logs: '/api/activity-logs',
-  };
+  // Quotation creation fields
+  const [quoteCustomerId, setQuoteCustomerId] = useState('');
+  const [quoteItemDesc, setQuoteItemDesc] = useState('');
+  const [quoteItemQty, setQuoteItemQty] = useState('1');
+  const [quoteItemPrice, setQuoteItemPrice] = useState('0');
+  const [quoteNotes, setQuoteNotes] = useState('');
+
+  // Edit modal
+  const [editingItem, setEditingItem] = useState<Record<string, unknown> | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editPrice, setEditPrice] = useState('');
+  const [editStock, setEditStock] = useState('');
+  const [editActive, setEditActive] = useState(true);
+  const [editValueJson, setEditValueJson] = useState('');
+
+  const buildUrl = useCallback(() => {
+    const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
+    switch (subModule) {
+      case 'products':
+        return `/api/products?includeInactive=true&limit=50${q}`;
+      case 'categories':
+        return '/api/categories?includeInactive=true&limit=50';
+      case 'services':
+        return '/api/services?includeInactive=true&limit=50';
+      case 'customers':
+        return `/api/customers?limit=50${searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : ''}`;
+      case 'quotations':
+        return '/api/quotations?limit=50';
+      case 'messages':
+        return '/api/contact?limit=50';
+      case 'settings':
+        return '/api/settings';
+      case 'users':
+        return '/api/auth/users';
+      case 'logs':
+        return '/api/activity-logs?limit=50';
+    }
+  }, [subModule, searchQuery]);
 
   const loadData = useCallback(async () => {
     if (!accessToken) return;
     setLoading(true);
     setFeedback(null);
     try {
-      const res = await fetch(endpointMap[subModule], {
+      const res = await fetch(buildUrl(), {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const json = await res.json();
@@ -69,16 +111,54 @@ export function BackendModulesPanel({ accessToken }: Props) {
       } else {
         setItems(Array.isArray(json.data) ? json.data : []);
       }
+
+      if (subModule === 'quotations') {
+        const cRes = await fetch('/api/customers?limit=100', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const cJson = await cRes.json();
+        if (cRes.ok && cJson.success && Array.isArray(cJson.data)) {
+          setCustomersList(cJson.data);
+          if (!quoteCustomerId && cJson.data.length > 0) {
+            setQuoteCustomerId(String(cJson.data[0].id));
+          }
+        }
+      }
     } catch {
       setFeedback('Error de conexión con el servidor.');
     } finally {
       setLoading(false);
     }
-  }, [accessToken, subModule]);
+  }, [accessToken, buildUrl, subModule, quoteCustomerId]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const handleSyncCatalog = async () => {
+    if (!accessToken) return;
+    setSyncing(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/sync-catalog', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setFeedback(
+          `Catálogo sincronizado en Supabase: ${json.data.synced.categories} categorías, ${json.data.synced.services} servicios, ${json.data.synced.products} productos.`
+        );
+        loadData();
+      } else {
+        setFeedback(json.error || 'No se pudo sincronizar el catálogo.');
+      }
+    } catch {
+      setFeedback('Error al sincronizar catálogo.');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -88,7 +168,10 @@ export function BackendModulesPanel({ accessToken }: Props) {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      fd.append('folder', subModule === 'categories' ? 'categories' : 'products');
+      fd.append(
+        'folder',
+        subModule === 'categories' ? 'categories' : subModule === 'services' ? 'services' : 'products'
+      );
       const res = await fetch('/api/storage/upload', {
         method: 'POST',
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -108,41 +191,75 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
-  const handleQuickCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!accessToken) return;
     setFeedback(null);
 
+    const slugify = (val: string) =>
+      val
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
     let url = '';
     let payload: Record<string, unknown> = {};
 
-    if (subModule === 'categories') {
-      url = '/api/categories';
-      payload = {
-        name: title,
-        slug: slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        description: secondary,
-        image_url: uploadedUrl,
-      };
-    } else if (subModule === 'products') {
+    if (subModule === 'products') {
       url = '/api/products';
       payload = {
-        title,
-        slug: slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        category: secondary || 'Energía Solar',
-        short_desc: secondary || title,
-        full_desc: `${title} - Catálogo oficial Tienda SOGA`,
+        title: f1,
+        slug: f2 ? slugify(f2) : slugify(f1),
+        category: f3 || 'Lámparas Solares',
+        sku: f4 || undefined,
+        short_desc: f1,
+        full_desc: `${f1} — Catálogo oficial Tienda SOGA`,
         image_url: uploadedUrl,
-        base_price: Number(priceOrDoc) || 0,
+        base_price: Number(f5) || 0,
         stock: 10,
+      };
+    } else if (subModule === 'categories') {
+      url = '/api/categories';
+      payload = {
+        name: f1,
+        slug: f2 ? slugify(f2) : slugify(f1),
+        description: f3,
+        image_url: uploadedUrl,
+      };
+    } else if (subModule === 'services') {
+      url = '/api/services';
+      payload = {
+        title: f1,
+        slug: f2 ? slugify(f2) : slugify(f1),
+        category: f3 || 'Gestión Ambiental',
+        short_desc: f4 || f1,
+        full_desc: `${f1} — Servicio especializado Tienda SOGA`,
+        image_url: uploadedUrl,
+        base_price: Number(f5) || 0,
       };
     } else if (subModule === 'customers') {
       url = '/api/customers';
       payload = {
-        full_name: title,
-        email: slug,
-        phone: secondary,
-        document_number: priceOrDoc,
+        full_name: f1,
+        email: f2,
+        phone: f3,
+        document_number: f4,
+        company_name: f5 || null,
+      };
+    } else if (subModule === 'quotations') {
+      url = '/api/quotations';
+      payload = {
+        customer_id: quoteCustomerId,
+        notes: quoteNotes || null,
+        items: [
+          {
+            description: quoteItemDesc,
+            quantity: Number(quoteItemQty) || 1,
+            unit_price: Number(quoteItemPrice) || 0,
+          },
+        ],
       };
     } else {
       return;
@@ -161,11 +278,14 @@ export function BackendModulesPanel({ accessToken }: Props) {
       if (!res.ok || !json.success) {
         setFeedback(json.error || 'No se pudo guardar el registro.');
       } else {
-        setTitle('');
-        setSlug('');
-        setSecondary('');
-        setPriceOrDoc('');
-        setFeedback('Registro guardado correctamente en Supabase.');
+        setF1('');
+        setF2('');
+        setF3('');
+        setF4('');
+        setF5('');
+        setQuoteItemDesc('');
+        setQuoteNotes('');
+        setFeedback('Registro guardado en Supabase.');
         loadData();
       }
     } catch {
@@ -173,7 +293,103 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
-  const handleUpdateUserRole = async (userId: string, role: string) => {
+  const openEdit = (item: Record<string, unknown>) => {
+    setEditingItem(item);
+    setEditTitle(String(item.title || item.name || item.full_name || item.key || ''));
+    setEditPrice(String(item.base_price ?? '0'));
+    setEditStock(String(item.stock ?? '0'));
+    setEditActive(item.is_active !== false);
+    setEditValueJson(item.value ? JSON.stringify(item.value, null, 2) : '');
+  };
+
+  const handleSaveEdit = async () => {
+    if (!accessToken || !editingItem) return;
+    setFeedback(null);
+    let url = '';
+    let body: Record<string, unknown> = {};
+
+    if (subModule === 'products') {
+      url = `/api/products/${editingItem.id}`;
+      body = {
+        title: editTitle,
+        base_price: Number(editPrice) || 0,
+        stock: Number(editStock) || 0,
+        is_active: editActive,
+      };
+    } else if (subModule === 'categories') {
+      url = `/api/categories/${editingItem.id}`;
+      body = { name: editTitle, is_active: editActive };
+    } else if (subModule === 'services') {
+      url = `/api/services/${editingItem.id}`;
+      body = { title: editTitle, base_price: Number(editPrice) || 0, is_active: editActive };
+    } else if (subModule === 'customers') {
+      url = `/api/customers/${editingItem.id}`;
+      body = { full_name: editTitle, is_active: editActive };
+    } else if (subModule === 'settings') {
+      url = '/api/settings';
+      try {
+        body = { key: String(editingItem.key), value: JSON.parse(editValueJson) };
+      } catch {
+        setFeedback('JSON inválido en configuración.');
+        return;
+      }
+    } else {
+      return;
+    }
+
+    const res = await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setEditingItem(null);
+      setFeedback('Actualizado en Supabase.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'Error al actualizar.');
+    }
+  };
+
+  const handleDeleteProduct = async (id: string) => {
+    if (!accessToken) return;
+    const res = await fetch(`/api/products/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback('Producto desactivado.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo desactivar.');
+    }
+  };
+
+  const handleStatusChange = async (endpoint: string, status: string) => {
+    if (!accessToken) return;
+    const res = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback('Estado actualizado.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo actualizar estado.');
+    }
+  };
+
+  const handleUpdateUser = async (userId: string, payload: Record<string, unknown>) => {
     if (!accessToken) return;
     const res = await fetch('/api/auth/users', {
       method: 'PATCH',
@@ -181,23 +397,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
-      body: JSON.stringify({ userId, role }),
+      body: JSON.stringify({ userId, ...payload }),
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      setFeedback('Rol actualizado correctamente.');
+      setFeedback('Permisos de usuario actualizados.');
       loadData();
     } else {
-      setFeedback(json.error || 'No se pudo actualizar el rol.');
+      setFeedback(json.error || 'No se pudo actualizar usuario.');
     }
   };
 
   const subTabs: { id: SubModule; label: string; icon: React.ReactNode }[] = [
     { id: 'products', label: 'Productos', icon: <Package className="w-4 h-4" /> },
     { id: 'categories', label: 'Categorías', icon: <FolderTree className="w-4 h-4" /> },
+    { id: 'services', label: 'Servicios', icon: <Wrench className="w-4 h-4" /> },
     { id: 'customers', label: 'Clientes', icon: <Users className="w-4 h-4" /> },
     { id: 'quotations', label: 'Cotizaciones', icon: <FileSpreadsheet className="w-4 h-4" /> },
     { id: 'messages', label: 'Mensajes', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'settings', label: 'Configuración', icon: <Settings className="w-4 h-4" /> },
     { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
     { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -209,8 +427,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
           {subTabs.map((t) => (
             <button
               key={t.id}
-              onClick={() => setSubModule(t.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all ${
+              onClick={() => {
+                setSubModule(t.id);
+                setSearchQuery('');
+              }}
+              className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all ${
                 subModule === t.id
                   ? 'bg-brand-forest text-white border-brand-forest'
                   : 'bg-white text-gray-600 border-gray-200 hover:border-brand-forest'
@@ -222,65 +443,105 @@ export function BackendModulesPanel({ accessToken }: Props) {
           ))}
         </div>
 
-        <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="gap-1.5 bg-white">
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Recargar</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleSyncCatalog} disabled={syncing} className="gap-1.5 bg-white">
+            <Database className="w-3.5 h-3.5" />
+            <span>{syncing ? 'Sincronizando...' : 'Sincronizar Catálogo Base'}</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="gap-1.5 bg-white">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Recargar</span>
+          </Button>
+        </div>
       </div>
 
       {feedback && (
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">
           {feedback}
         </div>
       )}
 
-      {(subModule === 'products' || subModule === 'categories' || subModule === 'customers') && (
+      {(subModule === 'products' || subModule === 'customers') && (
+        <div className="flex items-center gap-2 bg-white p-3 rounded-xl border border-gray-200">
+          <Search className="w-4 h-4 text-gray-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              subModule === 'products'
+                ? 'Buscar producto por nombre, SKU o descripción...'
+                : 'Buscar cliente por nombre, empresa, correo o NIT...'
+            }
+            className="flex-1 text-xs outline-none"
+          />
+        </div>
+      )}
+
+      {(subModule === 'products' ||
+        subModule === 'categories' ||
+        subModule === 'services' ||
+        subModule === 'customers') && (
         <Card className="p-5 bg-white border border-gray-200">
-          <form onSubmit={handleQuickCreate} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                {subModule === 'customers' ? 'Nombre completo' : 'Nombre / Título'}
+                {subModule === 'customers' ? 'Nombre completo *' : 'Nombre / Título *'}
               </label>
               <input
                 required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                value={f1}
+                onChange={(e) => setF1(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                placeholder={subModule === 'customers' ? 'Empresa o Cliente' : 'Ej: Lámpara ESL-96'}
+                placeholder={subModule === 'customers' ? 'Juan Pérez' : 'Ej: Lámpara ESL-96'}
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                {subModule === 'customers' ? 'Correo electrónico' : 'Slug URL'}
+                {subModule === 'customers' ? 'Correo *' : 'Slug URL'}
               </label>
               <input
                 required={subModule === 'customers'}
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                value={f2}
+                onChange={(e) => setF2(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
                 placeholder={subModule === 'customers' ? 'correo@empresa.com' : 'lampara-esl-96'}
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                {subModule === 'customers' ? 'Teléfono' : 'Categoría / Descripción'}
+                {subModule === 'customers' ? 'Teléfono' : 'Categoría / Desc'}
               </label>
               <input
-                value={secondary}
-                onChange={(e) => setSecondary(e.target.value)}
+                value={f3}
+                onChange={(e) => setF3(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                placeholder={subModule === 'customers' ? '+57 300...' : 'Línea Solar'}
+                placeholder={subModule === 'customers' ? '+57 300...' : 'Lámparas Solares'}
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                {subModule === 'customers' ? 'NIT / Documento' : 'Precio Base (COP)'}
+                {subModule === 'customers'
+                  ? 'NIT / Documento'
+                  : subModule === 'products'
+                  ? 'SKU'
+                  : 'Descripción corta'}
               </label>
               <input
-                value={priceOrDoc}
-                onChange={(e) => setPriceOrDoc(e.target.value)}
+                value={f4}
+                onChange={(e) => setF4(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                placeholder={subModule === 'customers' ? '900123456-1' : '0'}
+                placeholder={subModule === 'products' ? 'SOGA-ESL96' : ''}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                {subModule === 'customers' ? 'Empresa' : 'Precio Base (COP)'}
+              </label>
+              <input
+                value={f5}
+                onChange={(e) => setF5(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder={subModule === 'customers' ? 'Opcional' : '0'}
               />
             </div>
             <div className="flex gap-2">
@@ -293,9 +554,66 @@ export function BackendModulesPanel({ accessToken }: Props) {
               )}
               <Button type="submit" size="sm" className="gap-1 flex-1">
                 <Plus className="w-3.5 h-3.5" />
-                <span>Guardar</span>
+                <span>Registrar</span>
               </Button>
             </div>
+          </form>
+        </Card>
+      )}
+
+      {subModule === 'quotations' && (
+        <Card className="p-5 bg-white border border-gray-200">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+            <div className="md:col-span-2">
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">Cliente *</label>
+              <select
+                required
+                value={quoteCustomerId}
+                onChange={(e) => setQuoteCustomerId(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs bg-white"
+              >
+                <option value="">Seleccione un cliente...</option>
+                {customersList.map((c) => (
+                  <option key={String(c.id)} value={String(c.id)}>
+                    {String(c.full_name)} ({String(c.email)})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">Ítem / Producto *</label>
+              <input
+                required
+                value={quoteItemDesc}
+                onChange={(e) => setQuoteItemDesc(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder="Ej: Lámpara Solar ESL-96"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">Cant. / Precio Unit.</label>
+              <div className="flex gap-1">
+                <input
+                  type="number"
+                  min="1"
+                  value={quoteItemQty}
+                  onChange={(e) => setQuoteItemQty(e.target.value)}
+                  className="w-16 px-2 py-2 rounded-lg border border-gray-200 text-xs"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={quoteItemPrice}
+                  onChange={(e) => setQuoteItemPrice(e.target.value)}
+                  className="w-full px-2 py-2 rounded-lg border border-gray-200 text-xs"
+                  placeholder="COP"
+                />
+              </div>
+            </div>
+            <Button type="submit" size="sm" className="gap-1">
+              <Plus className="w-3.5 h-3.5" />
+              <span>Crear Cotización</span>
+            </Button>
           </form>
         </Card>
       )}
@@ -304,13 +622,18 @@ export function BackendModulesPanel({ accessToken }: Props) {
         {loading ? (
           <div className="p-8 text-center text-xs text-gray-500">Consultando Supabase...</div>
         ) : items.length === 0 ? (
-          <div className="p-8 text-center text-xs text-gray-500">
-            No hay registros en este módulo o la migración SQL aún no se ha ejecutado en Supabase.
+          <div className="p-8 text-center text-xs text-gray-500 space-y-2">
+            <p>No hay registros aún en este módulo.</p>
+            {(subModule === 'products' || subModule === 'categories' || subModule === 'services') && (
+              <p className="text-emerald-700 font-semibold">
+                Usa el botón &quot;Sincronizar Catálogo Base&quot; arriba para cargar los servicios y productos de Tienda SOGA en Supabase.
+              </p>
+            )}
           </div>
         ) : (
           <div className="divide-y divide-gray-100">
             {items.map((item, idx) => (
-              <div key={String(item.id || idx)} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div key={String(item.id || item.key || idx)} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="space-y-0.5">
                   <p className="font-bold text-brand-dark">
                     {String(
@@ -319,27 +642,34 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         item.full_name ||
                         item.quote_number ||
                         item.email ||
+                        item.key ||
                         item.action ||
                         item.id
                     )}
                   </p>
                   <p className="text-gray-500">
-                    {String(
-                      item.slug ||
-                        item.email ||
-                        item.subject ||
-                        item.entity_type ||
-                        item.status ||
-                        ''
-                    )}
+                    {subModule === 'products'
+                      ? `SKU: ${String(item.sku || 'N/A')} • Stock: ${String(item.stock ?? 0)} • Precio: $${Number(item.base_price || 0).toLocaleString('es-CO')} COP`
+                      : subModule === 'quotations'
+                      ? `Subtotal: $${Number(item.subtotal || 0).toLocaleString('es-CO')} • IVA: $${Number(item.tax_amount || 0).toLocaleString('es-CO')} • Total: $${Number(item.total || 0).toLocaleString('es-CO')} ${String(item.currency || 'COP')}`
+                      : subModule === 'settings'
+                      ? `${String(item.description || '')} — ${JSON.stringify(item.value)}`
+                      : String(
+                          item.slug ||
+                            item.email ||
+                            item.subject ||
+                            item.entity_type ||
+                            item.category ||
+                            ''
+                        )}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {subModule === 'users' && typeof item.id === 'string' ? (
+                  {subModule === 'users' && typeof item.id === 'string' && (
                     <select
                       value={String(item.role || 'viewer')}
-                      onChange={(e) => handleUpdateUserRole(String(item.id), e.target.value)}
+                      onChange={(e) => handleUpdateUser(String(item.id), { role: e.target.value })}
                       className="px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-semibold"
                     >
                       <option value="admin">admin</option>
@@ -347,10 +677,63 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       <option value="client">client</option>
                       <option value="viewer">viewer</option>
                     </select>
-                  ) : (
-                    <Badge variant="info">
+                  )}
+
+                  {subModule === 'quotations' && typeof item.id === 'string' && (
+                    <select
+                      value={String(item.status || 'DRAFT')}
+                      onChange={(e) => handleStatusChange(`/api/quotations/${item.id}`, e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-semibold"
+                    >
+                      <option value="DRAFT">DRAFT</option>
+                      <option value="SENT">SENT</option>
+                      <option value="APPROVED">APPROVED</option>
+                      <option value="REJECTED">REJECTED</option>
+                      <option value="EXPIRED">EXPIRED</option>
+                    </select>
+                  )}
+
+                  {subModule === 'messages' && typeof item.id === 'string' && (
+                    <select
+                      value={String(item.status || 'NEW')}
+                      onChange={(e) => handleStatusChange(`/api/contact/${item.id}`, e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-semibold"
+                    >
+                      <option value="NEW">NEW</option>
+                      <option value="IN_PROGRESS">IN_PROGRESS</option>
+                      <option value="REPLIED">REPLIED</option>
+                      <option value="ARCHIVED">ARCHIVED</option>
+                    </select>
+                  )}
+
+                  {subModule !== 'users' && subModule !== 'quotations' && subModule !== 'messages' && (
+                    <Badge variant={item.is_active === false ? 'default' : 'info'}>
                       {String(item.status || (item.is_active === false ? 'INACTIVO' : 'ACTIVO'))}
                     </Badge>
+                  )}
+
+                  {(subModule === 'products' ||
+                    subModule === 'categories' ||
+                    subModule === 'services' ||
+                    subModule === 'customers' ||
+                    subModule === 'settings') && (
+                    <button
+                      onClick={() => openEdit(item)}
+                      className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700"
+                      title="Editar"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
+                  {subModule === 'products' && typeof item.id === 'string' && (
+                    <button
+                      onClick={() => handleDeleteProduct(String(item.id))}
+                      className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
+                      title="Desactivar producto"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   )}
                 </div>
               </div>
@@ -358,6 +741,79 @@ export function BackendModulesPanel({ accessToken }: Props) {
           </div>
         )}
       </Card>
+
+      {editingItem && (
+        <Modal
+          isOpen={Boolean(editingItem)}
+          onClose={() => setEditingItem(null)}
+          title={`Editar ${subModule}`}
+          maxWidth="md"
+        >
+          <div className="space-y-4 text-xs">
+            {subModule === 'settings' ? (
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Valor JSON ({String(editingItem.key)})</label>
+                <textarea
+                  rows={5}
+                  value={editValueJson}
+                  onChange={(e) => setEditValueJson(e.target.value)}
+                  className="w-full p-3 rounded-lg border border-gray-200 font-mono text-xs"
+                />
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Nombre / Título</label>
+                  <input
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                  />
+                </div>
+                {(subModule === 'products' || subModule === 'services') && (
+                  <div>
+                    <label className="font-bold text-gray-700 block mb-1">Precio Base (COP)</label>
+                    <input
+                      type="number"
+                      value={editPrice}
+                      onChange={(e) => setEditPrice(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                    />
+                  </div>
+                )}
+                {subModule === 'products' && (
+                  <div>
+                    <label className="font-bold text-gray-700 block mb-1">Stock</label>
+                    <input
+                      type="number"
+                      value={editStock}
+                      onChange={(e) => setEditStock(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                    />
+                  </div>
+                )}
+                <label className="flex items-center gap-2 font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={editActive}
+                    onChange={(e) => setEditActive(e.target.checked)}
+                  />
+                  <span>Activo / Visible</span>
+                </label>
+              </>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditingItem(null)}>
+                Cancelar
+              </Button>
+              <Button size="sm" onClick={handleSaveEdit}>
+                Guardar Cambios
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
