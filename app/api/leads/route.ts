@@ -4,7 +4,7 @@ import { checkRateLimit } from '@/lib/security';
 import { CreateLeadUseCase } from '@/core/use-cases/create-lead.use-case';
 import { GetLeadsUseCase } from '@/core/use-cases/get-leads.use-case';
 import { LeadStatus } from '@/core/domain/lead.entity';
-import { verifyAdminRequest } from '@/lib/supabase';
+import { getSupabaseAdmin, verifyAdminRequest } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
@@ -50,6 +50,24 @@ export async function POST(request: NextRequest) {
     // 4. Clean Architecture Execution
     const useCase = new CreateLeadUseCase();
     const createdLead = await useCase.execute(validationResult.data, clientIp);
+
+    // Non-blocking sync to contact_messages table if migrated
+    try {
+      const sb = getSupabaseAdmin();
+      await sb.from('contact_messages').insert({
+        lead_id: createdLead.id,
+        full_name: createdLead.fullName,
+        email: createdLead.email,
+        phone: createdLead.phone,
+        subject: `Solicitud ${createdLead.serviceName}`,
+        service_id: createdLead.serviceId,
+        message: createdLead.message,
+        privacy_accepted: true,
+        ip_address: clientIp,
+      });
+    } catch {
+      // Ignore if contact_messages migration hasn't been applied yet
+    }
 
     return NextResponse.json(
       {
