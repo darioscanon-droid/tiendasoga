@@ -154,6 +154,7 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { id: 4, src: '/images/lampara-esl-37.png', alt: 'Lámpara Solar LED ESL-37 SOGA' },
       { id: 5, src: '/images/lampara-esl-37-2.jpg', alt: 'Lámpara Solar LED ESL-37 Vista Compacta SOGA' },
       { id: 6, src: '/images/reflector-solar-portatil.jpg', alt: 'Reflector Solar Portátil 50W IP65 SOGA' },
+      { id: 7, src: '/images/lampara-solar-300w.png', alt: '300W Lámpara Solar Exterior SOGA' },
     ],
     configs: [
       {
@@ -194,6 +195,16 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'Reflector LED 50W IP65 + Panel solar integrado 6V - 8W',
         almacenamiento: 'Autonomía de 10 horas continuas de uso',
         image: '/images/reflector-solar-portatil.jpg',
+      },
+      {
+        id: 'lampara-300w',
+        label: '300W LÁMPARA SOLAR EXTERIOR',
+        price: 'Cotizar',
+        badge: '300W Alta Potencia',
+        uso: 'Exteriores, vías amplias, parqueaderos, bodegas, fincas y perímetros',
+        sistema: 'All-in-One LED 300W Multimódulo + Panel Solar Integrado + Sensor',
+        almacenamiento: 'Batería LiFePO4 Integrada de Alta Capacidad',
+        image: '/images/lampara-solar-300w.png',
       },
       {
         id: '100w',
