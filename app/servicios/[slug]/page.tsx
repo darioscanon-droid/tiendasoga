@@ -22,6 +22,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { ContactSection } from '@/components/sections/contact-section';
+import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
+import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
+import { DynamicCtaBanners } from '@/components/sections/dynamic-cta-banners';
+import { DynamicWorkProcess } from '@/components/sections/dynamic-work-process';
+import { DynamicContactSection } from '@/components/sections/dynamic-contact-section';
 import { FeaturesSection } from '@/components/sections/features';
 import { AboutSection, WorkProcessSection } from '@/components/sections/about';
 import { DynamicServiceHero, ServiceSlide } from '@/components/sections/dynamic-service-hero';
@@ -1294,12 +1299,36 @@ export default function ServiceDetailPage({ params }: Props) {
       </section>
       )}
 
+      {/* Bloques dinámicos Asesoría TIENDA SOGA configurados desde Supabase */}
+      <DynamicAsesoriaBlocks />
+      <DynamicNuestrosServicios />
+      <DynamicCtaBanners />
+      <DynamicWorkProcess />
+
       {/* Embedded Contact Section with Form Pre-configured (Omitido en PEC, Auditoría, SG-SST, Fulton, Tratamiento de Aguas, Gabinetes, Estibas y Barreras) */}
-      {service.slug !== 'planes-emergencia-derrames-hidrocarburos-pec' && service.slug !== 'auditoria-ambiental' && service.slug !== 'diseno-implementacion-sg-sst' && service.slug !== 'sg-sst-seguridad-salud-laboral' && service.slug !== 'linternas-antiexplosion-fulton' && service.slug !== 'tratamiento-de-aguas' && service.slug !== 'gabinetes-seguridad' && service.slug !== 'estibas-antiderrame' && service.slug !== 'barreras-de-contencion' && service.slug !== 'limpieza-verde' && (
-        <section className="border-t border-gray-200">
-          <ContactSection />
-        </section>
-      )}
+      {(() => {
+        const hasDefaultContact =
+          service.slug !== 'planes-emergencia-derrames-hidrocarburos-pec' &&
+          service.slug !== 'auditoria-ambiental' &&
+          service.slug !== 'diseno-implementacion-sg-sst' &&
+          service.slug !== 'sg-sst-seguridad-salud-laboral' &&
+          service.slug !== 'linternas-antiexplosion-fulton' &&
+          service.slug !== 'tratamiento-de-aguas' &&
+          service.slug !== 'gabinetes-seguridad' &&
+          service.slug !== 'estibas-antiderrame' &&
+          service.slug !== 'barreras-de-contencion' &&
+          service.slug !== 'limpieza-verde';
+        return (
+          <>
+            {hasDefaultContact && (
+              <section className="border-t border-gray-200">
+                <ContactSection />
+              </section>
+            )}
+            <DynamicContactSection alreadyRendered={hasDefaultContact} />
+          </>
+        );
+      })()}
     </main>
   );
 }

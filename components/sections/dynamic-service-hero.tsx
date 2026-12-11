@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   ChevronLeft,
   ChevronRight,
@@ -51,8 +52,31 @@ export function DynamicServiceHero({
   hideCta = false,
   className,
 }: DynamicServiceHeroProps) {
+  const pathname = usePathname();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [customBanner, setCustomBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname) return;
+    let active = true;
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json.data)) return;
+        const entry = json.data.find((s: { key?: string }) => s.key === 'category_banners');
+        const map = (entry?.value || {}) as Record<string, string>;
+        const slug = pathname.split('/').filter(Boolean).pop() || '';
+        const url = map[pathname] || map[slug] || null;
+        if (url && typeof url === 'string') {
+          setCustomBanner(url);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (isPaused || slides.length <= 1) return;
@@ -102,7 +126,7 @@ export function DynamicServiceHero({
               </div>
             )}
             <Image
-              src={s.image}
+              src={index === 0 && customBanner ? customBanner : s.image}
               alt={s.imageAlt}
               fill
               priority={index === 0}

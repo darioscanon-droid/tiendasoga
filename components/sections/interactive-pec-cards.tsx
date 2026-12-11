@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useServiceBlocks } from '@/lib/hooks/use-service-blocks';
 import { AlertTriangle, ShieldCheck, ShoppingCart } from 'lucide-react';
 
 interface PecCardInfo {
@@ -50,6 +51,8 @@ const PEC_CARDS_DATA: PecCardInfo[] = [
 
 export function InteractivePecCards() {
   const [activeCardId, setActiveCardId] = useState<number | null>(null);
+  const { applyBlockOverrides } = useServiceBlocks();
+  const cards = applyBlockOverrides(PEC_CARDS_DATA);
 
   const handleCardClick = (id: number) => {
     setActiveCardId((prev) => (prev === id ? null : id));
@@ -58,7 +61,7 @@ export function InteractivePecCards() {
   return (
     <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-        {PEC_CARDS_DATA.map((card) => {
+        {cards.map((card) => {
           const isActive = activeCardId === card.id;
 
           return (

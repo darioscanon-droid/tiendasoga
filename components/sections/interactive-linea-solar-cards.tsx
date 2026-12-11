@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useServiceBlocks } from '@/lib/hooks/use-service-blocks';
 import {
   Sun,
   BatteryCharging,
@@ -72,12 +73,14 @@ const SOLAR_FEATURE_CARDS: SolarFeatureCard[] = [
 
 export function InteractiveLineaSolarCards() {
   const [selectedCard, setSelectedCard] = useState<SolarFeatureCard | null>(null);
+  const { applyBlockOverrides } = useServiceBlocks();
+  const cards = applyBlockOverrides(SOLAR_FEATURE_CARDS);
 
   return (
     <section className="py-12 sm:py-16 bg-white relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {SOLAR_FEATURE_CARDS.map((card) => {
+          {cards.map((card) => {
             const Icon = card.icon;
             return (
               <div

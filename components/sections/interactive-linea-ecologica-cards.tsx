@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Leaf, ClipboardCheck, Sparkles, Recycle, ShieldCheck, Package } from 'lucide-react';
+import { useServiceBlocks } from '@/lib/hooks/use-service-blocks';
 
 interface EcoCardInfo {
   id: number;
@@ -152,6 +153,8 @@ export function InteractiveLineaEcologicaCards({
       : variant === 'canecas-inoxidables'
       ? CANECAS_CARDS
       : ECO_CARDS;
+  const { applyBlockOverrides } = useServiceBlocks();
+  const displayCards = applyBlockOverrides(cards);
 
   const toggleCard = (id: number) => {
     setFlippedIds((prev) =>
@@ -182,7 +185,7 @@ export function InteractiveLineaEcologicaCards({
     <section className="py-12 sm:py-16 bg-white relative z-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10">
-          {cards.map((card) => {
+          {displayCards.map((card) => {
             const isFlipped = flippedIds.includes(card.id);
             return (
               <div

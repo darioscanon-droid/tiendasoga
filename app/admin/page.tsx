@@ -29,6 +29,7 @@ import { StoredLead } from '@/lib/store/leads-store';
 import { formatDate } from '@/lib/utils';
 import { SERVICES_DATA } from '@/lib/data/initial-data';
 import { getSupabaseBrowser } from '@/lib/supabase-browser';
+import { BackendModulesPanel } from '@/components/admin/backend-modules-panel';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function AdminPage() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [activeTab, setActiveTab] = useState<'leads' | 'services'>('leads');
+  const [activeTab, setActiveTab] = useState<'leads' | 'services' | 'backend'>('leads');
   const [selectedLead, setSelectedLead] = useState<StoredLead | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState<StoredLead | null>(null);
@@ -414,6 +415,17 @@ export default function AdminPage() {
           <Tag className="w-4 h-4" />
           <span>Catálogo de Servicios Activos ({SERVICES_DATA.length})</span>
         </button>
+        <button
+          onClick={() => setActiveTab('backend')}
+          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            activeTab === 'backend'
+              ? 'border-brand-forest text-brand-forest'
+              : 'border-transparent text-gray-500 hover:text-brand-dark'
+          }`}
+        >
+          <Database className="w-4 h-4" />
+          <span>Productos, Categorías, Clientes y Config (BD)</span>
+        </button>
       </div>
 
       {/* TAB 1: LEADS MANAGEMENT */}
@@ -592,6 +604,9 @@ export default function AdminPage() {
           ))}
         </div>
       )}
+
+      {/* Tab Content 3: Módulos Backend Supabase */}
+      {activeTab === 'backend' && <BackendModulesPanel accessToken={accessToken} />}
 
       {/* Edit / Manage Lead Modal */}
       {selectedLead && (

@@ -1,0 +1,2024 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Modal } from '@/components/ui/modal';
+import {
+  Package,
+  FolderTree,
+  Wrench,
+  Users,
+  FileSpreadsheet,
+  MessageSquare,
+  Settings,
+  Shield,
+  Activity,
+  Plus,
+  RefreshCw,
+  Upload,
+  Search,
+  Edit,
+  Trash2,
+  Database,
+} from 'lucide-react';
+
+type SubModule =
+  | 'products'
+  | 'categories'
+  | 'services'
+  | 'customers'
+  | 'quotations'
+  | 'messages'
+  | 'settings'
+  | 'users'
+  | 'logs';
+
+interface Props {
+  accessToken: string | null;
+}
+
+export function BackendModulesPanel({ accessToken }: Props) {
+  const [subModule, setSubModule] = useState<SubModule>('products');
+  const [items, setItems] = useState<Record<string, unknown>[]>([]);
+  const [customersList, setCustomersList] = useState<Record<string, unknown>[]>([]);
+  const [categoriesList, setCategoriesList] = useState<Record<string, unknown>[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  // Create form fields
+  const [f1, setF1] = useState('');
+  const [f2, setF2] = useState('');
+  const [f3, setF3] = useState('');
+  const [f4, setF4] = useState('');
+  const [f5, setF5] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadedUrl, setUploadedUrl] = useState('/images/lampara-solar-1.jpg');
+
+  // Quotation creation fields
+  const [quoteCustomerId, setQuoteCustomerId] = useState('');
+  const [quoteItemDesc, setQuoteItemDesc] = useState('');
+  const [quoteItemQty, setQuoteItemQty] = useState('1');
+  const [quoteItemPrice, setQuoteItemPrice] = useState('0');
+  const [quoteNotes, setQuoteNotes] = useState('');
+
+  // Edit modal
+  const [editingItem, setEditingItem] = useState<Record<string, unknown> | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editSlug, setEditSlug] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editSku, setEditSku] = useState('');
+  const [editCategoryId, setEditCategoryId] = useState('');
+  const [editSortOrder, setEditSortOrder] = useState('0');
+  const [editImageUrl, setEditImageUrl] = useState('');
+  const [editFeatured, setEditFeatured] = useState(false);
+  const [editPrice, setEditPrice] = useState('');
+  const [editStock, setEditStock] = useState('');
+  const [editActive, setEditActive] = useState(true);
+  const [editValueJson, setEditValueJson] = useState('');
+  const [editBlocks, setEditBlocks] = useState<{ title: string; desc: string; image: string }[]>([
+    { title: '', desc: '', image: '' },
+    { title: '', desc: '', image: '' },
+    { title: '', desc: '', image: '' },
+  ]);
+  const [editAsesoriaBlocks, setEditAsesoriaBlocks] = useState<
+    { eyebrow: string; title: string; description: string; image: string; bulletsText: string }[]
+  >([]);
+  const [editNuestrosSubheading, setEditNuestrosSubheading] = useState(
+    'Servicios de Asesoría a nuestros clientes'
+  );
+  const [editNuestrosCards, setEditNuestrosCards] = useState<
+    { title: string; description: string; image: string; detailsText: string }[]
+  >([]);
+  const [editCtaBanners, setEditCtaBanners] = useState<
+    { eyebrow: string; quote: string; buttonText: string; buttonHref: string; image: string }[]
+  >([]);
+  const [editWorkProcessEnabled, setEditWorkProcessEnabled] = useState(false);
+  const [editWorkProcessEyebrow, setEditWorkProcessEyebrow] = useState('CONSULTORIA');
+  const [editWorkProcessHeading, setEditWorkProcessHeading] = useState(
+    'Nuestro proceso de trabajo en 4 pasos claros y efectivos'
+  );
+  const [editWorkSteps, setEditWorkSteps] = useState<{ title: string; subtitle: string; image: string }[]>([
+    { title: 'Habla con experto', subtitle: 'Te asesoramos con nuestros expertos', image: '' },
+    { title: 'Propuesta de diseño', subtitle: 'Diseñamos soluciones a la medida de tus necesidades.', image: '' },
+    { title: 'Resultados confiables', subtitle: 'Un método simple para resultados confiables', image: '' },
+    { title: 'Eficiencia y cumplimiento', subtitle: 'Eficiencia y cumplimiento', image: '' },
+  ]);
+  const [editContactModuleEnabled, setEditContactModuleEnabled] = useState(false);
+
+  const buildUrl = useCallback(() => {
+    const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
+    switch (subModule) {
+      case 'products':
+        return `/api/products?includeInactive=true&limit=50${q}`;
+      case 'categories':
+        return '/api/categories?includeInactive=true&limit=50';
+      case 'services':
+        return '/api/services?includeInactive=true&limit=50';
+      case 'customers':
+        return `/api/customers?limit=50${searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : ''}`;
+      case 'quotations':
+        return '/api/quotations?limit=50';
+      case 'messages':
+        return '/api/contact?limit=50';
+      case 'settings':
+        return '/api/settings';
+      case 'users':
+        return '/api/auth/users';
+      case 'logs':
+        return '/api/activity-logs?limit=50';
+    }
+  }, [subModule, searchQuery]);
+
+  const loadData = useCallback(async () => {
+    if (!accessToken) return;
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(buildUrl(), {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setFeedback(json.error || 'No se pudo consultar el módulo en Supabase.');
+        setItems([]);
+      } else {
+        setItems(Array.isArray(json.data) ? json.data : []);
+      }
+
+      if (subModule === 'products') {
+        const catRes = await fetch('/api/categories?includeInactive=true&limit=100', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const catJson = await catRes.json();
+        if (catRes.ok && catJson.success && Array.isArray(catJson.data)) {
+          setCategoriesList(catJson.data);
+        }
+      }
+
+      if (subModule === 'quotations') {
+        const cRes = await fetch('/api/customers?limit=100', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const cJson = await cRes.json();
+        if (cRes.ok && cJson.success && Array.isArray(cJson.data)) {
+          setCustomersList(cJson.data);
+          if (!quoteCustomerId && cJson.data.length > 0) {
+            setQuoteCustomerId(String(cJson.data[0].id));
+          }
+        }
+      }
+    } catch {
+      setFeedback('Error de conexión con el servidor.');
+    } finally {
+      setLoading(false);
+    }
+  }, [accessToken, buildUrl, subModule, quoteCustomerId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleSyncCatalog = async () => {
+    if (!accessToken) return;
+    setSyncing(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/sync-catalog', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setFeedback(
+          `Catálogo sincronizado en Supabase: ${json.data.synced.categories} categorías, ${json.data.synced.services} servicios, ${json.data.synced.products} productos.`
+        );
+        loadData();
+      } else {
+        setFeedback(json.error || 'No se pudo sincronizar el catálogo.');
+      }
+    } catch {
+      setFeedback('Error al sincronizar catálogo.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !accessToken) return;
+    setUploading(true);
+    setFeedback(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append(
+        'folder',
+        subModule === 'categories' ? 'categories' : subModule === 'services' ? 'services' : 'products'
+      );
+      const res = await fetch('/api/storage/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: fd,
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data?.publicUrl) {
+        setUploadedUrl(json.data.publicUrl);
+        setFeedback('Imagen cargada en Supabase Storage.');
+      } else {
+        setFeedback(json.error || 'No se pudo cargar la imagen.');
+      }
+    } catch {
+      setFeedback('Error subiendo la imagen.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accessToken) return;
+    setFeedback(null);
+
+    const slugify = (val: string) =>
+      val
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    let url = '';
+    let payload: Record<string, unknown> = {};
+
+    if (subModule === 'products') {
+      url = '/api/products';
+      const selectedCat = categoriesList.find((c) => String(c.id) === f3);
+      payload = {
+        title: f1,
+        slug: f2 ? slugify(f2) : slugify(f1),
+        category: selectedCat ? String(selectedCat.name) : f3 || 'Lámparas Solares',
+        category_id: selectedCat ? String(selectedCat.id) : null,
+        sku: f4 || undefined,
+        short_desc: f1,
+        full_desc: `${f1} — Catálogo oficial Tienda SOGA`,
+        image_url: uploadedUrl,
+        base_price: Number(f5) || 0,
+        stock: 10,
+      };
+    } else if (subModule === 'categories') {
+      url = '/api/categories';
+      payload = {
+        name: f1,
+        slug: f2 ? slugify(f2) : slugify(f1),
+        description: f3,
+        image_url: uploadedUrl,
+      };
+    } else if (subModule === 'services') {
+      url = '/api/services';
+      payload = {
+        title: f1,
+        slug: f2 ? slugify(f2) : slugify(f1),
+        category: f3 || 'Gestión Ambiental',
+        short_desc: f4 || f1,
+        full_desc: `${f1} — Servicio especializado Tienda SOGA`,
+        image_url: uploadedUrl,
+        base_price: Number(f5) || 0,
+      };
+    } else if (subModule === 'customers') {
+      url = '/api/customers';
+      payload = {
+        full_name: f1,
+        email: f2,
+        phone: f3,
+        document_number: f4,
+        company_name: f5 || null,
+      };
+    } else if (subModule === 'quotations') {
+      url = '/api/quotations';
+      payload = {
+        customer_id: quoteCustomerId,
+        notes: quoteNotes || null,
+        items: [
+          {
+            description: quoteItemDesc,
+            quantity: Number(quoteItemQty) || 1,
+            unit_price: Number(quoteItemPrice) || 0,
+          },
+        ],
+      };
+    } else {
+      return;
+    }
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setFeedback(json.error || 'No se pudo guardar el registro.');
+      } else {
+        setF1('');
+        setF2('');
+        setF3('');
+        setF4('');
+        setF5('');
+        setQuoteItemDesc('');
+        setQuoteNotes('');
+        setFeedback('Registro guardado en Supabase.');
+        loadData();
+      }
+    } catch {
+      setFeedback('Error al enviar datos.');
+    }
+  };
+
+  const openEdit = (item: Record<string, unknown>) => {
+    setEditingItem(item);
+    setEditTitle(String(item.title || item.name || item.full_name || item.key || ''));
+    setEditSlug(String(item.slug || ''));
+    setEditDesc(String(item.description || item.short_desc || ''));
+    setEditSku(String(item.sku || ''));
+    setEditCategoryId(String(item.category_id || ''));
+    setEditSortOrder(String(item.sort_order ?? '0'));
+    setEditImageUrl(String(item.image_url || ''));
+    setEditFeatured(Boolean(item.is_featured));
+    setEditPrice(String(item.base_price ?? '0'));
+    setEditStock(String(item.stock ?? '0'));
+    setEditActive(item.is_active !== false);
+    setEditValueJson(item.value ? JSON.stringify(item.value, null, 2) : '');
+    const emptyBlocks = [
+      { title: '', desc: '', image: '' },
+      { title: '', desc: '', image: '' },
+      { title: '', desc: '', image: '' },
+    ];
+    setEditBlocks(emptyBlocks);
+    setEditAsesoriaBlocks([]);
+    setEditNuestrosSubheading('Servicios de Asesoría a nuestros clientes');
+    setEditNuestrosCards([]);
+    setEditCtaBanners([]);
+    setEditWorkProcessEnabled(false);
+    setEditWorkProcessEyebrow('CONSULTORIA');
+    setEditWorkProcessHeading('Nuestro proceso de trabajo en 4 pasos claros y efectivos');
+    setEditWorkSteps([
+      { title: 'Habla con experto', subtitle: 'Te asesoramos con nuestros expertos', image: '' },
+      { title: 'Propuesta de diseño', subtitle: 'Diseñamos soluciones a la medida de tus necesidades.', image: '' },
+      { title: 'Resultados confiables', subtitle: 'Un método simple para resultados confiables', image: '' },
+      { title: 'Eficiencia y cumplimiento', subtitle: 'Eficiencia y cumplimiento', image: '' },
+    ]);
+    setEditContactModuleEnabled(false);
+    if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
+      const catRouteMap: Record<string, string> = {
+        'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+        'kit-solar': 'kits-solares-autonomos-hibridos',
+        'paneles-solares': 'energia-solar-paneles-kits',
+        'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+        'linea-contencion-ambiental': 'contencion',
+        'gabinetes-de-seguridad': 'gabinetes-seguridad',
+        'absorbente-para-derrames': 'absorbentes-para-derrames',
+        'reciclaje': 'reciclaje-bioingenieria',
+        'puntos-ecologicos': 'canecas-inoxidables',
+      };
+      fetch('/api/settings', { headers: { Authorization: `Bearer ${accessToken}` } })
+        .then((r) => r.json())
+        .then((j) => {
+          const entry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_blocks')
+            : null;
+          const rawSlug = String(item.slug);
+          const saved = entry?.value?.[rawSlug] || entry?.value?.[catRouteMap[rawSlug]];
+          if (Array.isArray(saved)) {
+            setEditBlocks(
+              [0, 1, 2].map((i) => ({
+                title: String(saved[i]?.title || ''),
+                desc: String(saved[i]?.desc || ''),
+                image: String(saved[i]?.image || ''),
+              }))
+            );
+          }
+
+          const asesoriaEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_asesoria_blocks')
+            : null;
+          const savedAsesoria =
+            asesoriaEntry?.value?.[rawSlug] || asesoriaEntry?.value?.[catRouteMap[rawSlug]];
+          if (Array.isArray(savedAsesoria)) {
+            setEditAsesoriaBlocks(
+              savedAsesoria.map((b: { eyebrow?: string; title?: string; description?: string; image?: string; bullets?: string[] }) => ({
+                eyebrow: String(b.eyebrow || 'ASESORIA TIENDA SOGA'),
+                title: String(b.title || ''),
+                description: String(b.description || ''),
+                image: String(b.image || ''),
+                bulletsText: Array.isArray(b.bullets) ? b.bullets.join('\n') : '',
+              }))
+            );
+          }
+
+          const nsEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')
+            : null;
+          const savedNs = nsEntry?.value?.[rawSlug] || nsEntry?.value?.[catRouteMap[rawSlug]];
+          if (savedNs && Array.isArray(savedNs.cards)) {
+            setEditNuestrosSubheading(
+              String(savedNs.subheading || 'Servicios de Asesoría a nuestros clientes')
+            );
+            setEditNuestrosCards(
+              savedNs.cards.map(
+                (c: { title?: string; description?: string; image?: string; details?: string[] }) => ({
+                  title: String(c.title || ''),
+                  description: String(c.description || ''),
+                  image: String(c.image || ''),
+                  detailsText: Array.isArray(c.details) ? c.details.join('\n') : '',
+                })
+              )
+            );
+          }
+
+          const ctaEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_cta_banners')
+            : null;
+          const savedCta = ctaEntry?.value?.[rawSlug] || ctaEntry?.value?.[catRouteMap[rawSlug]];
+          if (Array.isArray(savedCta)) {
+            setEditCtaBanners(
+              savedCta.map(
+                (b: {
+                  eyebrow?: string;
+                  quote?: string;
+                  buttonText?: string;
+                  buttonHref?: string;
+                  image?: string;
+                }) => ({
+                  eyebrow: String(b.eyebrow || ''),
+                  quote: String(b.quote || ''),
+                  buttonText: String(b.buttonText || 'Contáctenos'),
+                  buttonHref: String(b.buttonHref || '/contacto'),
+                  image: String(b.image || ''),
+                })
+              )
+            );
+          }
+
+          const wpEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_work_process')
+            : null;
+          const savedWp = wpEntry?.value?.[rawSlug] || wpEntry?.value?.[catRouteMap[rawSlug]];
+          if (savedWp) {
+            setEditWorkProcessEnabled(Boolean(savedWp.enabled));
+            if (savedWp.eyebrow) setEditWorkProcessEyebrow(String(savedWp.eyebrow));
+            if (savedWp.heading) setEditWorkProcessHeading(String(savedWp.heading));
+            if (Array.isArray(savedWp.steps)) {
+              setEditWorkSteps(
+                [0, 1, 2, 3].map((i) => ({
+                  title: String(savedWp.steps[i]?.title || ''),
+                  subtitle: String(savedWp.steps[i]?.subtitle || ''),
+                  image: String(savedWp.steps[i]?.image || ''),
+                }))
+              );
+            }
+          }
+
+          const cmEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_contact_module')
+            : null;
+          const savedCm = cmEntry?.value?.[rawSlug] || cmEntry?.value?.[catRouteMap[rawSlug]];
+          if (savedCm) {
+            setEditContactModuleEnabled(Boolean(savedCm.enabled));
+          }
+        })
+        .catch(() => {});
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!accessToken || !editingItem) return;
+    setFeedback(null);
+    let url = '';
+    let body: Record<string, unknown> = {};
+
+    if (subModule === 'products') {
+      url = `/api/products/${editingItem.id}`;
+      const matchedCat = categoriesList.find((c) => String(c.id) === editCategoryId);
+      body = {
+        title: editTitle,
+        ...(editSlug ? { slug: editSlug } : {}),
+        ...(editSku ? { sku: editSku } : {}),
+        ...(editCategoryId
+          ? {
+              category_id: editCategoryId,
+              category: matchedCat ? String(matchedCat.name) : String(editingItem.category || 'General'),
+            }
+          : {}),
+        ...(editImageUrl ? { image_url: editImageUrl } : {}),
+        base_price: Number(editPrice) || 0,
+        stock: Number(editStock) || 0,
+        is_featured: editFeatured,
+        is_active: editActive,
+      };
+    } else if (subModule === 'categories') {
+      url = `/api/categories/${editingItem.id}`;
+      body = {
+        name: editTitle,
+        ...(editSlug ? { slug: editSlug } : {}),
+        description: editDesc,
+        sort_order: Number(editSortOrder) || 0,
+        image_url: editImageUrl || null,
+        is_active: editActive,
+      };
+    } else if (subModule === 'services') {
+      url = `/api/services/${editingItem.id}`;
+      body = {
+        title: editTitle,
+        ...(editSlug ? { slug: editSlug } : {}),
+        ...(editDesc ? { short_desc: editDesc } : {}),
+        ...(editImageUrl ? { image_url: editImageUrl } : {}),
+        base_price: Number(editPrice) || 0,
+        is_active: editActive,
+      };
+    } else if (subModule === 'customers') {
+      url = `/api/customers/${editingItem.id}`;
+      body = { full_name: editTitle, is_active: editActive };
+    } else if (subModule === 'settings') {
+      url = '/api/settings';
+      try {
+        body = { key: String(editingItem.key), value: JSON.parse(editValueJson) };
+      } catch {
+        setFeedback('JSON inválido en configuración.');
+        return;
+      }
+    } else {
+      return;
+    }
+
+    const res = await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      // Sync category/service banner image into public site_settings.category_banners
+      if ((subModule === 'categories' || subModule === 'services') && editImageUrl) {
+        const slugToRouteSlug: Record<string, string> = {
+          'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+          'kit-solar': 'kits-solares-autonomos-hibridos',
+          'paneles-solares': 'energia-solar-paneles-kits',
+          'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+          'linea-contencion-ambiental': 'contencion',
+          'gabinetes-de-seguridad': 'gabinetes-seguridad',
+          'absorbente-para-derrames': 'absorbentes-para-derrames',
+          'reciclaje': 'reciclaje-bioingenieria',
+          'puntos-ecologicos': 'canecas-inoxidables',
+        };
+        try {
+          const sRes = await fetch('/api/settings', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          const sJson = await sRes.json();
+          const currentMap: Record<string, string> =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'category_banners')?.value
+              : null) || {};
+          const slugKey = editSlug || String(editingItem.slug || '');
+          const nextMap: Record<string, string> = {
+            ...currentMap,
+            ...(slugKey ? { [slugKey]: editImageUrl } : {}),
+            ...(slugKey && slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: editImageUrl } : {}),
+          };
+          await fetch('/api/settings', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+              key: 'category_banners',
+              value: nextMap,
+              description: 'Banners principales personalizados por categoría/ruta',
+              is_public: true,
+            }),
+          });
+        } catch {
+          // Non-blocking
+        }
+      }
+      if ((subModule === 'services' || subModule === 'categories') && editBlocks.some((b) => b.title || b.desc || b.image)) {
+        const slugToRouteSlug: Record<string, string> = {
+          'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+          'kit-solar': 'kits-solares-autonomos-hibridos',
+          'paneles-solares': 'energia-solar-paneles-kits',
+          'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+          'linea-contencion-ambiental': 'contencion',
+          'gabinetes-de-seguridad': 'gabinetes-seguridad',
+          'absorbente-para-derrames': 'absorbentes-para-derrames',
+          'reciclaje': 'reciclaje-bioingenieria',
+          'puntos-ecologicos': 'canecas-inoxidables',
+        };
+        try {
+          const sRes = await fetch('/api/settings', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          const sJson = await sRes.json();
+          const currentBlocks: Record<string, unknown> =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'service_blocks')?.value
+              : null) || {};
+          const slugKey = editSlug || String(editingItem.slug || '');
+          if (slugKey) {
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_blocks',
+                value: {
+                  ...currentBlocks,
+                  [slugKey]: editBlocks,
+                  ...(slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: editBlocks } : {}),
+                },
+                description: '3 bloques editables por servicio/categoría',
+                is_public: true,
+              }),
+            });
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
+      if (subModule === 'services' || subModule === 'categories') {
+        try {
+          const sRes = await fetch('/api/settings', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          const sJson = await sRes.json();
+          const currentAsesoria: Record<string, unknown> =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'service_asesoria_blocks')?.value
+              : null) || {};
+          const slugKey = editSlug || String(editingItem.slug || '');
+          const formatted = editAsesoriaBlocks
+            .filter((b) => b.title.trim())
+            .map((b) => ({
+              eyebrow: b.eyebrow.trim() || 'ASESORIA TIENDA SOGA',
+              title: b.title.trim(),
+              description: b.description.trim(),
+              image: b.image.trim() || '/images/pgirs-ingeniero-planta.png',
+              bullets: b.bulletsText
+                .split('\n')
+                .map((line) => line.trim())
+                .filter(Boolean),
+            }));
+          if (slugKey) {
+            const catRouteMap: Record<string, string> = {
+              'lamparas-solares': 'lamparas-solares-alumbrado-publico',
+              'kit-solar': 'kits-solares-autonomos-hibridos',
+              'paneles-solares': 'energia-solar-paneles-kits',
+              'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
+              'linea-contencion-ambiental': 'contencion',
+              'gabinetes-de-seguridad': 'gabinetes-seguridad',
+              'absorbente-para-derrames': 'absorbentes-para-derrames',
+              'reciclaje': 'reciclaje-bioingenieria',
+              'puntos-ecologicos': 'canecas-inoxidables',
+            };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_asesoria_blocks',
+                value: {
+                  ...currentAsesoria,
+                  [slugKey]: formatted,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: formatted } : {}),
+                },
+                description: 'Bloques narrativos Asesoría TIENDA SOGA (múltiples por servicio/categoría)',
+                is_public: true,
+              }),
+            });
+
+            const nsCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')?.value
+                : null) || {};
+            const nsCardsFormatted = editNuestrosCards
+              .filter((c) => c.title.trim())
+              .map((c) => ({
+                title: c.title.trim(),
+                description: c.description.trim(),
+                image: c.image.trim() || '/images/asesoria-service-1.png',
+                details: c.detailsText
+                  .split('\n')
+                  .map((l) => l.trim())
+                  .filter(Boolean),
+              }));
+            const nsValue = {
+              heading: 'Nuestros servicios',
+              subheading: editNuestrosSubheading.trim() || 'Servicios de Asesoría a nuestros clientes',
+              cards: nsCardsFormatted,
+            };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_nuestros_servicios',
+                value: {
+                  ...nsCurrent,
+                  [slugKey]: nsValue,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: nsValue } : {}),
+                },
+                description: 'Tarjetas Nuestros Servicios por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const ctaCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_cta_banners')?.value
+                : null) || {};
+            const ctaFormatted = editCtaBanners
+              .filter((b) => b.quote.trim())
+              .map((b) => ({
+                eyebrow: b.eyebrow.trim() || undefined,
+                quote: b.quote.trim(),
+                buttonText: b.buttonText.trim() || 'Contáctenos',
+                buttonHref: b.buttonHref.trim() || '/contacto',
+                image: b.image.trim() || '/images/gabinetes-presentation-hd.png',
+              }));
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_cta_banners',
+                value: {
+                  ...ctaCurrent,
+                  [slugKey]: ctaFormatted,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ctaFormatted } : {}),
+                },
+                description: 'Banners CTA (Cita + Contáctenos) por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const wpCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_work_process')?.value
+                : null) || {};
+            const wpValue = {
+              enabled: editWorkProcessEnabled,
+              eyebrow: editWorkProcessEyebrow.trim() || 'CONSULTORIA',
+              heading:
+                editWorkProcessHeading.trim() ||
+                'Nuestro proceso de trabajo en 4 pasos claros y efectivos',
+              steps: editWorkSteps.map((st) => ({
+                title: st.title.trim(),
+                subtitle: st.subtitle.trim(),
+                image: st.image.trim(),
+              })),
+            };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_work_process',
+                value: {
+                  ...wpCurrent,
+                  [slugKey]: wpValue,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: wpValue } : {}),
+                },
+                description: 'Bloque Consultoría 4 pasos por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const cmCurrent: Record<string, unknown> =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_contact_module')?.value
+                : null) || {};
+            const cmValue = { enabled: editContactModuleEnabled };
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_contact_module',
+                value: {
+                  ...cmCurrent,
+                  [slugKey]: cmValue,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: cmValue } : {}),
+                },
+                description: 'Módulo Asesoría especializada (Contacto) por servicio/categoría',
+                is_public: true,
+              }),
+            });
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
+      setEditingItem(null);
+      setFeedback('Actualizado en Supabase.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'Error al actualizar.');
+    }
+  };
+
+  const handleDeleteProduct = async (id: string) => {
+    if (!accessToken) return;
+    const res = await fetch(`/api/products/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback('Producto desactivado.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo desactivar.');
+    }
+  };
+
+  const handleStatusChange = async (endpoint: string, status: string) => {
+    if (!accessToken) return;
+    const res = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback('Estado actualizado.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo actualizar estado.');
+    }
+  };
+
+  const handleUpdateUser = async (userId: string, payload: Record<string, unknown>) => {
+    if (!accessToken) return;
+    const res = await fetch('/api/auth/users', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ userId, ...payload }),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback('Permisos de usuario actualizados.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo actualizar usuario.');
+    }
+  };
+
+  const subTabs: { id: SubModule; label: string; icon: React.ReactNode }[] = [
+    { id: 'products', label: 'Productos', icon: <Package className="w-4 h-4" /> },
+    { id: 'categories', label: 'Categorías', icon: <FolderTree className="w-4 h-4" /> },
+    { id: 'services', label: 'Servicios', icon: <Wrench className="w-4 h-4" /> },
+    { id: 'customers', label: 'Clientes', icon: <Users className="w-4 h-4" /> },
+    { id: 'quotations', label: 'Cotizaciones', icon: <FileSpreadsheet className="w-4 h-4" /> },
+    { id: 'messages', label: 'Mensajes', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'settings', label: 'Configuración', icon: <Settings className="w-4 h-4" /> },
+    { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
+    { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {subTabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => {
+                setSubModule(t.id);
+                setSearchQuery('');
+              }}
+              className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all ${
+                subModule === t.id
+                  ? 'bg-brand-forest text-white border-brand-forest'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-brand-forest'
+              }`}
+            >
+              {t.icon}
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleSyncCatalog} disabled={syncing} className="gap-1.5 bg-white">
+            <Database className="w-3.5 h-3.5" />
+            <span>{syncing ? 'Sincronizando...' : 'Sincronizar Catálogo Base'}</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="gap-1.5 bg-white">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Recargar</span>
+          </Button>
+        </div>
+      </div>
+
+      {feedback && (
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">
+          {feedback}
+        </div>
+      )}
+
+      {(subModule === 'products' || subModule === 'customers') && (
+        <div className="flex items-center gap-2 bg-white p-3 rounded-xl border border-gray-200">
+          <Search className="w-4 h-4 text-gray-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              subModule === 'products'
+                ? 'Buscar producto por nombre, SKU o descripción...'
+                : 'Buscar cliente por nombre, empresa, correo o NIT...'
+            }
+            className="flex-1 text-xs outline-none"
+          />
+        </div>
+      )}
+
+      {(subModule === 'products' ||
+        subModule === 'categories' ||
+        subModule === 'services' ||
+        subModule === 'customers') && (
+        <Card className="p-5 bg-white border border-gray-200">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                {subModule === 'customers' ? 'Nombre completo *' : 'Nombre / Título *'}
+              </label>
+              <input
+                required
+                value={f1}
+                onChange={(e) => setF1(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder={subModule === 'customers' ? 'Juan Pérez' : 'Ej: Lámpara ESL-96'}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                {subModule === 'customers' ? 'Correo *' : 'Slug URL'}
+              </label>
+              <input
+                required={subModule === 'customers'}
+                value={f2}
+                onChange={(e) => setF2(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder={subModule === 'customers' ? 'correo@empresa.com' : 'lampara-esl-96'}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                {subModule === 'customers'
+                  ? 'Teléfono'
+                  : subModule === 'products'
+                  ? 'Categoría *'
+                  : 'Categoría / Desc'}
+              </label>
+              {subModule === 'products' ? (
+                <select
+                  required
+                  value={f3}
+                  onChange={(e) => setF3(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs bg-white"
+                >
+                  <option value="">Seleccione categoría...</option>
+                  {categoriesList.map((c) => (
+                    <option key={String(c.id)} value={String(c.id)}>
+                      {String(c.name)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={f3}
+                  onChange={(e) => setF3(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                  placeholder={subModule === 'customers' ? '+57 300...' : 'Lámparas Solares'}
+                />
+              )}
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                {subModule === 'customers'
+                  ? 'NIT / Documento'
+                  : subModule === 'products'
+                  ? 'SKU'
+                  : 'Descripción corta'}
+              </label>
+              <input
+                value={f4}
+                onChange={(e) => setF4(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder={subModule === 'products' ? 'SOGA-ESL96' : ''}
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                {subModule === 'customers' ? 'Empresa' : 'Precio Base (COP)'}
+              </label>
+              <input
+                value={f5}
+                onChange={(e) => setF5(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder={subModule === 'customers' ? 'Opcional' : '0'}
+              />
+            </div>
+            <div className="flex gap-2">
+              {subModule !== 'customers' && (
+                <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-1">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploading ? '...' : 'Foto'}</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={handleUploadImage} />
+                </label>
+              )}
+              <Button type="submit" size="sm" className="gap-1 flex-1">
+                <Plus className="w-3.5 h-3.5" />
+                <span>Registrar</span>
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {subModule === 'quotations' && (
+        <Card className="p-5 bg-white border border-gray-200">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+            <div className="md:col-span-2">
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">Cliente *</label>
+              <select
+                required
+                value={quoteCustomerId}
+                onChange={(e) => setQuoteCustomerId(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs bg-white"
+              >
+                <option value="">Seleccione un cliente...</option>
+                {customersList.map((c) => (
+                  <option key={String(c.id)} value={String(c.id)}>
+                    {String(c.full_name)} ({String(c.email)})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">Ítem / Producto *</label>
+              <input
+                required
+                value={quoteItemDesc}
+                onChange={(e) => setQuoteItemDesc(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                placeholder="Ej: Lámpara Solar ESL-96"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-gray-600 block mb-1">Cant. / Precio Unit.</label>
+              <div className="flex gap-1">
+                <input
+                  type="number"
+                  min="1"
+                  value={quoteItemQty}
+                  onChange={(e) => setQuoteItemQty(e.target.value)}
+                  className="w-16 px-2 py-2 rounded-lg border border-gray-200 text-xs"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={quoteItemPrice}
+                  onChange={(e) => setQuoteItemPrice(e.target.value)}
+                  className="w-full px-2 py-2 rounded-lg border border-gray-200 text-xs"
+                  placeholder="COP"
+                />
+              </div>
+            </div>
+            <Button type="submit" size="sm" className="gap-1">
+              <Plus className="w-3.5 h-3.5" />
+              <span>Crear Cotización</span>
+            </Button>
+          </form>
+        </Card>
+      )}
+
+      <Card className="p-0 overflow-hidden border border-gray-200 bg-white">
+        {loading ? (
+          <div className="p-8 text-center text-xs text-gray-500">Consultando Supabase...</div>
+        ) : items.length === 0 ? (
+          <div className="p-8 text-center text-xs text-gray-500 space-y-2">
+            <p>No hay registros aún en este módulo.</p>
+            {(subModule === 'products' || subModule === 'categories' || subModule === 'services') && (
+              <p className="text-emerald-700 font-semibold">
+                Usa el botón &quot;Sincronizar Catálogo Base&quot; arriba para cargar los servicios y productos de Tienda SOGA en Supabase.
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-100">
+            {items.map((item, idx) => (
+              <div key={String(item.id || item.key || idx)} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="space-y-0.5">
+                  <p className="font-bold text-brand-dark">
+                    {String(
+                      item.title ||
+                        item.name ||
+                        item.full_name ||
+                        item.quote_number ||
+                        item.email ||
+                        item.key ||
+                        item.action ||
+                        item.id
+                    )}
+                  </p>
+                  <p className="text-gray-500">
+                    {subModule === 'products'
+                      ? `SKU: ${String(item.sku || 'N/A')} • Stock: ${String(item.stock ?? 0)} • Precio: $${Number(item.base_price || 0).toLocaleString('es-CO')} COP`
+                      : subModule === 'quotations'
+                      ? `Subtotal: $${Number(item.subtotal || 0).toLocaleString('es-CO')} • IVA: $${Number(item.tax_amount || 0).toLocaleString('es-CO')} • Total: $${Number(item.total || 0).toLocaleString('es-CO')} ${String(item.currency || 'COP')}`
+                      : subModule === 'settings'
+                      ? `${String(item.description || '')} — ${JSON.stringify(item.value)}`
+                      : String(
+                          item.slug ||
+                            item.email ||
+                            item.subject ||
+                            item.entity_type ||
+                            item.category ||
+                            ''
+                        )}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {subModule === 'users' && typeof item.id === 'string' && (
+                    <select
+                      value={String(item.role || 'viewer')}
+                      onChange={(e) => handleUpdateUser(String(item.id), { role: e.target.value })}
+                      className="px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-semibold"
+                    >
+                      <option value="admin">admin</option>
+                      <option value="editor">editor</option>
+                      <option value="client">client</option>
+                      <option value="viewer">viewer</option>
+                    </select>
+                  )}
+
+                  {subModule === 'quotations' && typeof item.id === 'string' && (
+                    <select
+                      value={String(item.status || 'DRAFT')}
+                      onChange={(e) => handleStatusChange(`/api/quotations/${item.id}`, e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-semibold"
+                    >
+                      <option value="DRAFT">DRAFT</option>
+                      <option value="SENT">SENT</option>
+                      <option value="APPROVED">APPROVED</option>
+                      <option value="REJECTED">REJECTED</option>
+                      <option value="EXPIRED">EXPIRED</option>
+                    </select>
+                  )}
+
+                  {subModule === 'messages' && typeof item.id === 'string' && (
+                    <select
+                      value={String(item.status || 'NEW')}
+                      onChange={(e) => handleStatusChange(`/api/contact/${item.id}`, e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-semibold"
+                    >
+                      <option value="NEW">NEW</option>
+                      <option value="IN_PROGRESS">IN_PROGRESS</option>
+                      <option value="REPLIED">REPLIED</option>
+                      <option value="ARCHIVED">ARCHIVED</option>
+                    </select>
+                  )}
+
+                  {subModule !== 'users' && subModule !== 'quotations' && subModule !== 'messages' && (
+                    <Badge variant={item.is_active === false ? 'default' : 'info'}>
+                      {String(item.status || (item.is_active === false ? 'INACTIVO' : 'ACTIVO'))}
+                    </Badge>
+                  )}
+
+                  {(subModule === 'products' ||
+                    subModule === 'categories' ||
+                    subModule === 'services' ||
+                    subModule === 'customers' ||
+                    subModule === 'settings') && (
+                    <button
+                      onClick={() => openEdit(item)}
+                      className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700"
+                      title="Editar"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
+                  {subModule === 'products' && typeof item.id === 'string' && (
+                    <button
+                      onClick={() => handleDeleteProduct(String(item.id))}
+                      className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
+                      title="Desactivar producto"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      {editingItem && (
+        <Modal
+          isOpen={Boolean(editingItem)}
+          onClose={() => setEditingItem(null)}
+          title={`Editar ${subModule}`}
+          maxWidth="md"
+        >
+          <div className="space-y-4 text-xs">
+            {subModule === 'settings' ? (
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Valor JSON ({String(editingItem.key)})</label>
+                <textarea
+                  rows={5}
+                  value={editValueJson}
+                  onChange={(e) => setEditValueJson(e.target.value)}
+                  className="w-full p-3 rounded-lg border border-gray-200 font-mono text-xs"
+                />
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Nombre / Título</label>
+                  <input
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                  />
+                </div>
+                {(subModule === 'categories' || subModule === 'products' || subModule === 'services') && (
+                  <div>
+                    <label className="font-bold text-gray-700 block mb-1">Slug URL</label>
+                    <input
+                      value={editSlug}
+                      onChange={(e) => setEditSlug(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                    />
+                  </div>
+                )}
+                {(subModule === 'categories' || subModule === 'services') && (
+                  <>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">Descripción</label>
+                      <textarea
+                        rows={3}
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div className={subModule === 'categories' ? 'grid grid-cols-2 gap-3' : ''}>
+                      {subModule === 'categories' && (
+                        <div>
+                          <label className="font-bold text-gray-700 block mb-1">Orden</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={editSortOrder}
+                            onChange={(e) => setEditSortOrder(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                          />
+                        </div>
+                      )}
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">Banner Principal (URL o subir imagen)</label>
+                        <div className="flex gap-2">
+                          <input
+                            value={editImageUrl}
+                            onChange={(e) => setEditImageUrl(e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-lg border border-gray-200"
+                            placeholder="https://... o /images/..."
+                          />
+                          <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    setEditImageUrl(j.data.publicUrl);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+                {(subModule === 'products' || subModule === 'services') && (
+                  <div>
+                    <label className="font-bold text-gray-700 block mb-1">Precio Base (COP)</label>
+                    <input
+                      type="number"
+                      value={editPrice}
+                      onChange={(e) => setEditPrice(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                    />
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <p className="font-bold text-gray-800">3 Bloques (Tarjetas Interactivas)</p>
+                    {[0, 1, 2].map((bIdx) => (
+                      <div key={bIdx} className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+                        <span className="font-bold text-brand-forest block">Bloque {bIdx + 1}</span>
+                        <input
+                          value={editBlocks[bIdx]?.title || ''}
+                          onChange={(e) => {
+                            const next = [...editBlocks];
+                            next[bIdx] = { ...next[bIdx], title: e.target.value };
+                            setEditBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder={`Título del bloque ${bIdx + 1} (opcional)`}
+                        />
+                        <textarea
+                          rows={2}
+                          value={editBlocks[bIdx]?.desc || ''}
+                          onChange={(e) => {
+                            const next = [...editBlocks];
+                            next[bIdx] = { ...next[bIdx], desc: e.target.value };
+                            setEditBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder={`Descripción del bloque ${bIdx + 1} (opcional)`}
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            value={editBlocks[bIdx]?.image || ''}
+                            onChange={(e) => {
+                              const next = [...editBlocks];
+                              next[bIdx] = { ...next[bIdx], image: e.target.value };
+                              setEditBlocks(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL imagen del bloque"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editBlocks];
+                                    next[bIdx] = { ...next[bIdx], image: j.data.publicUrl };
+                                    setEditBlocks(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloques Asesoría TIENDA SOGA (Múltiples)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditAsesoriaBlocks((prev) => [
+                            ...prev,
+                            {
+                              eyebrow: 'ASESORIA TIENDA SOGA',
+                              title: '',
+                              description: '',
+                              image: '',
+                              bulletsText: '',
+                            },
+                          ])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Bloque</span>
+                      </Button>
+                    </div>
+                    {editAsesoriaBlocks.map((ab, aIdx) => (
+                      <div key={aIdx} className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-emerald-800">Bloque Asesoría #{aIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditAsesoriaBlocks((prev) => prev.filter((_, i) => i !== aIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={ab.eyebrow}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], eyebrow: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Etiqueta superior (ej: ASESORIA TIENDA SOGA)"
+                        />
+                        <input
+                          value={ab.title}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], title: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Título principal del bloque"
+                        />
+                        <textarea
+                          rows={2}
+                          value={ab.description}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], description: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Descripción narrativa del bloque"
+                        />
+                        <textarea
+                          rows={3}
+                          value={ab.bulletsText}
+                          onChange={(e) => {
+                            const next = [...editAsesoriaBlocks];
+                            next[aIdx] = { ...next[aIdx], bulletsText: e.target.value };
+                            setEditAsesoriaBlocks(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Puntos de la caja verde (uno por línea, ej: Diagnóstico Situacional)"
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            value={ab.image}
+                            onChange={(e) => {
+                              const next = [...editAsesoriaBlocks];
+                              next[aIdx] = { ...next[aIdx], image: e.target.value };
+                              setEditAsesoriaBlocks(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL de imagen vertical"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editAsesoriaBlocks];
+                                    next[aIdx] = { ...next[aIdx], image: j.data.publicUrl };
+                                    setEditAsesoriaBlocks(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloque Nuestros Servicios (Múltiples Tarjetas)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditNuestrosCards((prev) => [
+                            ...prev,
+                            { title: '', description: '', image: '', detailsText: '' },
+                          ])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Tarjeta</span>
+                      </Button>
+                    </div>
+                    <input
+                      value={editNuestrosSubheading}
+                      onChange={(e) => setEditNuestrosSubheading(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                      placeholder="Subtítulo (ej: Servicios de Asesoría a nuestros clientes)"
+                    />
+                    {editNuestrosCards.map((nc, nIdx) => (
+                      <div key={nIdx} className="p-3 rounded-xl bg-sky-50/50 border border-sky-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-sky-900">Tarjeta Servicio #{nIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditNuestrosCards((prev) => prev.filter((_, i) => i !== nIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={nc.title}
+                          onChange={(e) => {
+                            const next = [...editNuestrosCards];
+                            next[nIdx] = { ...next[nIdx], title: e.target.value };
+                            setEditNuestrosCards(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Título de la tarjeta (ej: Elaboración de PGIRS)"
+                        />
+                        <textarea
+                          rows={2}
+                          value={nc.description}
+                          onChange={(e) => {
+                            const next = [...editNuestrosCards];
+                            next[nIdx] = { ...next[nIdx], description: e.target.value };
+                            setEditNuestrosCards(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Descripción breve de la tarjeta"
+                        />
+                        <textarea
+                          rows={2}
+                          value={nc.detailsText}
+                          onChange={(e) => {
+                            const next = [...editNuestrosCards];
+                            next[nIdx] = { ...next[nIdx], detailsText: e.target.value };
+                            setEditNuestrosCards(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Detalles técnicos (uno por línea, opcional)"
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            value={nc.image}
+                            onChange={(e) => {
+                              const next = [...editNuestrosCards];
+                              next[nIdx] = { ...next[nIdx], image: e.target.value };
+                              setEditNuestrosCards(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL imagen de tarjeta"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editNuestrosCards];
+                                    next[nIdx] = { ...next[nIdx], image: j.data.publicUrl };
+                                    setEditNuestrosCards(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {subModule === 'products' && (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">Categoría</label>
+                        <select
+                          value={editCategoryId}
+                          onChange={(e) => setEditCategoryId(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+                        >
+                          <option value="">Sin cambio / General</option>
+                          {categoriesList.map((c) => (
+                            <option key={String(c.id)} value={String(c.id)}>
+                              {String(c.name)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">SKU</label>
+                        <input
+                          value={editSku}
+                          onChange={(e) => setEditSku(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">Stock</label>
+                      <input
+                        type="number"
+                        value={editStock}
+                        onChange={(e) => setEditStock(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={editFeatured}
+                        onChange={(e) => setEditFeatured(e.target.checked)}
+                      />
+                      <span>Producto Destacado</span>
+                    </label>
+                  </>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloques Banner CTA (Cita + Contáctenos)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditCtaBanners((prev) => [
+                            ...prev,
+                            {
+                              eyebrow: '',
+                              quote: '',
+                              buttonText: 'Contáctenos',
+                              buttonHref: '/contacto',
+                              image: '',
+                            },
+                          ])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Banner CTA</span>
+                      </Button>
+                    </div>
+                    {editCtaBanners.map((cb, cIdx) => (
+                      <div key={cIdx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-800">Banner CTA #{cIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditCtaBanners((prev) => prev.filter((_, i) => i !== cIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={cb.eyebrow}
+                          onChange={(e) => {
+                            const next = [...editCtaBanners];
+                            next[cIdx] = { ...next[cIdx], eyebrow: e.target.value };
+                            setEditCtaBanners(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Etiqueta superior (opcional)"
+                        />
+                        <textarea
+                          rows={2}
+                          value={cb.quote}
+                          onChange={(e) => {
+                            const next = [...editCtaBanners];
+                            next[cIdx] = { ...next[cIdx], quote: e.target.value };
+                            setEditCtaBanners(next);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder='Frase principal (ej: "Ingeniería ambiental para un futuro sin desperdicios...")'
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            value={cb.buttonText}
+                            onChange={(e) => {
+                              const next = [...editCtaBanners];
+                              next[cIdx] = { ...next[cIdx], buttonText: e.target.value };
+                              setEditCtaBanners(next);
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="Texto botón (Contáctenos)"
+                          />
+                          <input
+                            value={cb.buttonHref}
+                            onChange={(e) => {
+                              const next = [...editCtaBanners];
+                              next[cIdx] = { ...next[cIdx], buttonHref: e.target.value };
+                              setEditCtaBanners(next);
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="Enlace (/contacto)"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            value={cb.image}
+                            onChange={(e) => {
+                              const next = [...editCtaBanners];
+                              next[cIdx] = { ...next[cIdx], image: e.target.value };
+                              setEditCtaBanners(next);
+                            }}
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                            placeholder="URL imagen de fondo"
+                          />
+                          <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? '...' : 'Subir'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                  const r = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const j = await r.json();
+                                  if (r.ok && j.success && j.data?.publicUrl) {
+                                    const next = [...editCtaBanners];
+                                    next[cIdx] = { ...next[cIdx], image: j.data.publicUrl };
+                                    setEditCtaBanners(next);
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloque CONSULTORIA (Proceso en 4 Pasos)
+                      </p>
+                      <label className="flex items-center gap-1.5 font-semibold text-emerald-700">
+                        <input
+                          type="checkbox"
+                          checked={editWorkProcessEnabled}
+                          onChange={(e) => setEditWorkProcessEnabled(e.target.checked)}
+                        />
+                        <span>Activar bloque</span>
+                      </label>
+                    </div>
+                    {editWorkProcessEnabled && (
+                      <div className="space-y-2.5 p-3 rounded-xl bg-emerald-50/40 border border-emerald-200">
+                        <input
+                          value={editWorkProcessEyebrow}
+                          onChange={(e) => setEditWorkProcessEyebrow(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Etiqueta (CONSULTORIA)"
+                        />
+                        <input
+                          value={editWorkProcessHeading}
+                          onChange={(e) => setEditWorkProcessHeading(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
+                          placeholder="Título principal (Nuestro proceso de trabajo en 4 pasos claros y efectivos)"
+                        />
+                        {[0, 1, 2, 3].map((sIdx) => (
+                          <div key={sIdx} className="p-2.5 rounded-lg bg-white border border-gray-200 space-y-1.5">
+                            <span className="font-bold text-brand-forest">Paso 0{sIdx + 1}</span>
+                            <input
+                              value={editWorkSteps[sIdx]?.title || ''}
+                              onChange={(e) => {
+                                const next = [...editWorkSteps];
+                                next[sIdx] = { ...next[sIdx], title: e.target.value };
+                                setEditWorkSteps(next);
+                              }}
+                              className="w-full px-2.5 py-1 rounded border border-gray-200"
+                              placeholder={`Título Paso 0${sIdx + 1}`}
+                            />
+                            <input
+                              value={editWorkSteps[sIdx]?.subtitle || ''}
+                              onChange={(e) => {
+                                const next = [...editWorkSteps];
+                                next[sIdx] = { ...next[sIdx], subtitle: e.target.value };
+                                setEditWorkSteps(next);
+                              }}
+                              className="w-full px-2.5 py-1 rounded border border-gray-200"
+                              placeholder={`Descripción Paso 0${sIdx + 1}`}
+                            />
+                            <div className="flex gap-2">
+                              <input
+                                value={editWorkSteps[sIdx]?.image || ''}
+                                onChange={(e) => {
+                                  const next = [...editWorkSteps];
+                                  next[sIdx] = { ...next[sIdx], image: e.target.value };
+                                  setEditWorkSteps(next);
+                                }}
+                                className="flex-1 px-2.5 py-1 rounded border border-gray-200"
+                                placeholder="URL imagen paso (opcional)"
+                              />
+                              <label className="cursor-pointer px-2.5 py-1 rounded border border-gray-200 font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                                <Upload className="w-3 h-3" />
+                                <span>{uploading ? '...' : 'Subir'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file || !accessToken) return;
+                                    setUploading(true);
+                                    try {
+                                      const fd = new FormData();
+                                      fd.append('file', file);
+                                      fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                      const r = await fetch('/api/storage/upload', {
+                                        method: 'POST',
+                                        headers: { Authorization: `Bearer ${accessToken}` },
+                                        body: fd,
+                                      });
+                                      const j = await r.json();
+                                      if (r.ok && j.success && j.data?.publicUrl) {
+                                        const next = [...editWorkSteps];
+                                        next[sIdx] = { ...next[sIdx], image: j.data.publicUrl };
+                                        setEditWorkSteps(next);
+                                      }
+                                    } finally {
+                                      setUploading(false);
+                                    }
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="pt-2 border-t border-gray-100">
+                    <label className="flex items-center gap-2 font-bold text-gray-800">
+                      <input
+                        type="checkbox"
+                        checked={editContactModuleEnabled}
+                        onChange={(e) => setEditContactModuleEnabled(e.target.checked)}
+                      />
+                      <span>
+                        Activar módulo &quot;Asesoría especializada con nuestros profesionales&quot;
+                      </span>
+                    </label>
+                  </div>
+                )}
+                <label className="flex items-center gap-2 font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={editActive}
+                    onChange={(e) => setEditActive(e.target.checked)}
+                  />
+                  <span>Activo / Visible</span>
+                </label>
+              </>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditingItem(null)}>
+                Cancelar
+              </Button>
+              <Button size="sm" onClick={handleSaveEdit}>
+                Guardar Cambios
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
