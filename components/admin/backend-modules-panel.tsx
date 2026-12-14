@@ -1151,18 +1151,21 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setFeedback('Orden actualizado en Supabase.');
   };
 
-  const handleDeleteProduct = async (id: string) => {
+  const handleDeleteItem = async (
+    module: 'products' | 'categories' | 'services',
+    id: string
+  ) => {
     if (!accessToken) return;
-    const res = await fetch(`/api/products/${id}`, {
+    const res = await fetch(`/api/${module}/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      setFeedback('Producto desactivado.');
+      setFeedback('Registro eliminado.');
       loadData();
     } else {
-      setFeedback(json.error || 'No se pudo desactivar.');
+      setFeedback(json.error || 'No se pudo eliminar.');
     }
   };
 
@@ -2114,11 +2117,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     </>
                   )}
 
-                  {subModule === 'products' && typeof item.id === 'string' && (
+                  {(subModule === 'products' || subModule === 'categories' || subModule === 'services') &&
+                    typeof item.id === 'string' && (
                     <button
-                      onClick={() => handleDeleteProduct(String(item.id))}
+                      onClick={() => handleDeleteItem(subModule, String(item.id))}
                       className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
-                      title="Desactivar producto"
+                      title="Eliminar"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

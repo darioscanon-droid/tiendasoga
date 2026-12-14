@@ -45,3 +45,30 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     return fail('Error al actualizar la categoría', 500);
   }
 }
+
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const auth = await verifyRequestRole(request.headers.get('authorization'), ['admin']);
+    if (!auth.authorized) {
+      return fail(auth.error, auth.status);
+    }
+
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from('categories').delete().eq('id', params.id);
+    if (error) return fail(error.message, 400);
+
+    await logActivity({
+      actorId: auth.actor.user.id,
+      actorEmail: auth.actor.user.email,
+      action: 'DELETE_CATEGORY',
+      entityType: 'category',
+      entityId: params.id,
+      ipAddress: getClientIp(request),
+    });
+
+    return ok({ id: params.id, deleted: true });
+  } catch (err) {
+    console.error('DELETE /api/categories/[id] error:', err);
+    return fail('Error al eliminar la categoría', 500);
+  }
+}
