@@ -213,6 +213,44 @@ export function Navbar() {
   const [mobileExpandedSubmenu, setMobileExpandedSubmenu] = useState<string | null>(null);
   const [mobileStoreExpanded, setMobileStoreExpanded] = useState(false);
   const [mobileStoreSolarExpanded, setMobileStoreSolarExpanded] = useState(false);
+  const [headerLogoUrl, setHeaderLogoUrl] = useState('/images/logo.jpg');
+  const [headerBrandText, setHeaderBrandText] = useState('TIENDA SOGA');
+  const [customNavLinks, setCustomNavLinks] = useState<typeof navLinks | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json.data)) return;
+        const entry = json.data.find((s: { key?: string }) => s.key === 'header_config');
+        const cfg = entry?.value as
+          | {
+              logoUrl?: string;
+              brandText?: string;
+              navItems?: { label: string; href: string; dropdownType?: 'services' | 'store'; visible?: boolean }[];
+            }
+          | undefined;
+        if (!cfg) return;
+        if (cfg.logoUrl) setHeaderLogoUrl(cfg.logoUrl);
+        if (cfg.brandText) setHeaderBrandText(cfg.brandText);
+        if (Array.isArray(cfg.navItems) && cfg.navItems.length > 0) {
+          setCustomNavLinks(
+            cfg.navItems
+              .filter((it) => it.visible !== false && it.label && it.href)
+              .map((it) =>
+                it.dropdownType
+                  ? { label: it.label, href: it.href, isDropdown: true, dropdownType: it.dropdownType }
+                  : { label: it.label, href: it.href }
+              )
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const servicesDropdownRef = useRef<HTMLDivElement>(null);
   const storeDropdownRef = useRef<HTMLDivElement>(null);
@@ -296,23 +334,24 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <div className="relative w-11 h-12 rounded-xl overflow-hidden border border-gray-100 shadow-sm flex items-center justify-center bg-white group-hover:scale-105 transition-transform p-1">
             <Image
-              src="/images/logo.jpg"
+              src={headerLogoUrl}
               alt="Mascota Oficial Tienda Soga"
               fill
+              unoptimized
               className="object-contain"
               priority
             />
           </div>
           <div>
             <span className="text-xl sm:text-2xl font-black tracking-tight text-brand-forest block leading-none font-display">
-              TIENDA SOGA<span className="text-brand-emerald">.</span>
+              {headerBrandText}<span className="text-brand-emerald">.</span>
             </span>
           </div>
         </Link>
 
         {/* Desktop Navigation Links (Visible from md / 768px onwards) */}
         <nav className="hidden md:flex items-center space-x-3 lg:space-x-6 xl:space-x-7 text-xs lg:text-sm font-medium">
-          {navLinks.map((link) => {
+          {(customNavLinks || navLinks).map((link) => {
             if (link.dropdownType === 'services') {
               return (
                 <div

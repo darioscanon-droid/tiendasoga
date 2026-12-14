@@ -27,6 +27,7 @@ import {
   ArrowUp,
   ArrowDown,
   GripVertical,
+  LayoutTemplate,
 } from 'lucide-react';
 
 type SubModule =
@@ -37,6 +38,7 @@ type SubModule =
   | 'quotations'
   | 'messages'
   | 'settings'
+  | 'header'
   | 'users'
   | 'logs';
 
@@ -115,6 +117,19 @@ export function BackendModulesPanel({ accessToken }: Props) {
   ]);
   const [editContactModuleEnabled, setEditContactModuleEnabled] = useState(false);
 
+  // Header Management Module state
+  const [headerLogoUrl, setHeaderLogoUrl] = useState('/images/logo.jpg');
+  const [headerBrandText, setHeaderBrandText] = useState('TIENDA SOGA');
+  const [headerNavItems, setHeaderNavItems] = useState<
+    { label: string; href: string; dropdownType?: 'services' | 'store'; visible: boolean }[]
+  >([
+    { label: 'Nosotros', href: '/#nosotros', visible: true },
+    { label: 'Línea de Servicios SOGA', href: '/#servicios', dropdownType: 'services', visible: true },
+    { label: 'Productos', href: '/#productos', dropdownType: 'store', visible: true },
+    { label: 'Contáctenos', href: '/contacto', visible: true },
+  ]);
+  const [headerDragIdx, setHeaderDragIdx] = useState<number | null>(null);
+
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
     switch (subModule) {
@@ -131,6 +146,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       case 'messages':
         return '/api/contact?limit=50';
       case 'settings':
+      case 'header':
         return '/api/settings';
       case 'users':
         return '/api/auth/users';
@@ -152,7 +168,32 @@ export function BackendModulesPanel({ accessToken }: Props) {
         setFeedback(json.error || 'No se pudo consultar el módulo en Supabase.');
         setItems([]);
       } else {
-        setItems(Array.isArray(json.data) ? json.data : []);
+        const rows = Array.isArray(json.data) ? json.data : [];
+        setItems(rows);
+        if (subModule === 'header') {
+          const entry = rows.find((s: { key?: string }) => s.key === 'header_config');
+          const cfg = entry?.value as
+            | {
+                logoUrl?: string;
+                brandText?: string;
+                navItems?: { label: string; href: string; dropdownType?: 'services' | 'store'; visible?: boolean }[];
+              }
+            | undefined;
+          if (cfg) {
+            if (cfg.logoUrl) setHeaderLogoUrl(cfg.logoUrl);
+            if (cfg.brandText) setHeaderBrandText(cfg.brandText);
+            if (Array.isArray(cfg.navItems) && cfg.navItems.length > 0) {
+              setHeaderNavItems(
+                cfg.navItems.map((it) => ({
+                  label: it.label,
+                  href: it.href,
+                  ...(it.dropdownType ? { dropdownType: it.dropdownType } : {}),
+                  visible: it.visible !== false,
+                }))
+              );
+            }
+          }
+        }
       }
 
       if (subModule === 'products') {
@@ -1069,6 +1110,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { id: 'quotations', label: 'Cotizaciones', icon: <FileSpreadsheet className="w-4 h-4" /> },
     { id: 'messages', label: 'Mensajes', icon: <MessageSquare className="w-4 h-4" /> },
     { id: 'settings', label: 'Configuración', icon: <Settings className="w-4 h-4" /> },
+    { id: 'header', label: 'Encabezado', icon: <LayoutTemplate className="w-4 h-4" /> },
     { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
     { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -1291,6 +1333,209 @@ export function BackendModulesPanel({ accessToken }: Props) {
         </Card>
       )}
 
+      {subModule === 'header' ? (
+        <Card className="p-6 bg-white border border-gray-200 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+            <div>
+              <h3 className="text-base font-extrabold text-brand-dark font-display">
+                Módulo de Gestión del Encabezado
+              </h3>
+              <p className="text-xs text-gray-500">
+                Modifica el logo, el texto de marca y arrastra con el mouse el orden del menú superior.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              onClick={async () => {
+                if (!accessToken) return;
+                setFeedback(null);
+                const res = await fetch('/api/settings', {
+                  method: 'PATCH',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${accessToken}`,
+                  },
+                  body: JSON.stringify({
+                    key: 'header_config',
+                    value: {
+                      logoUrl: headerLogoUrl.trim() || '/images/logo.jpg',
+                      brandText: headerBrandText.trim() || 'TIENDA SOGA',
+                      navItems: headerNavItems,
+                    },
+                    description: 'Configuración dinámica del encabezado (logo y orden de menú)',
+                    is_public: true,
+                  }),
+                });
+                const json = await res.json();
+                setFeedback(
+                  res.ok && json.success
+                    ? 'Encabezado guardado en Supabase. Recarga el sitio para ver los cambios.'
+                    : json.error || 'No se pudo guardar el encabezado.'
+                );
+              }}
+            >
+              Guardar Encabezado
+            </Button>
+          </div>
+
+          {/* Logo & Brand */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="space-y-2 text-xs">
+              <label className="font-bold text-gray-700 block">Logo del Encabezado (URL o subir)</label>
+              <div className="flex gap-2">
+                <input
+                  value={headerLogoUrl}
+                  onChange={(e) => setHeaderLogoUrl(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-white"
+                />
+                <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1 shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploading ? '...' : 'Subir Logo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file || !accessToken) return;
+                      setUploading(true);
+                      try {
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        fd.append('folder', 'categories');
+                        const r = await fetch('/api/storage/upload', {
+                          method: 'POST',
+                          headers: { Authorization: `Bearer ${accessToken}` },
+                          body: fd,
+                        });
+                        const j = await r.json();
+                        if (r.ok && j.success && j.data?.publicUrl) {
+                          setHeaderLogoUrl(j.data.publicUrl);
+                        }
+                      } finally {
+                        setUploading(false);
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <label className="font-bold text-gray-700 block">Nombre de Marca</label>
+              <div className="flex items-center gap-3">
+                <input
+                  value={headerBrandText}
+                  onChange={(e) => setHeaderBrandText(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-white"
+                />
+                <img
+                  src={headerLogoUrl || '/images/logo.jpg'}
+                  alt="Preview Logo"
+                  className="w-10 h-10 object-contain rounded-lg border border-gray-200 bg-white p-1"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Draggable Nav Items */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-gray-700">
+                Orden del Menú (arrastra con el mouse desde ⋮⋮)
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setHeaderNavItems((prev) => [
+                    ...prev,
+                    { label: 'Nuevo Enlace', href: '/', visible: true },
+                  ])
+                }
+                className="gap-1 text-[11px]"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Agregar Enlace</span>
+              </Button>
+            </div>
+            <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+              {headerNavItems.map((nav, nIdx) => (
+                <div
+                  key={nIdx}
+                  draggable
+                  onDragStart={() => setHeaderDragIdx(nIdx)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => {
+                    if (headerDragIdx === null || headerDragIdx === nIdx) return;
+                    const next = [...headerNavItems];
+                    const [moved] = next.splice(headerDragIdx, 1);
+                    next.splice(nIdx, 0, moved);
+                    setHeaderNavItems(next);
+                    setHeaderDragIdx(null);
+                  }}
+                  onDragEnd={() => setHeaderDragIdx(null)}
+                  className={`p-3 flex flex-wrap items-center gap-2 text-xs bg-white ${
+                    headerDragIdx === nIdx ? 'bg-emerald-50/70 opacity-70' : ''
+                  }`}
+                >
+                  <div
+                    className="p-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 cursor-grab active:cursor-grabbing"
+                    title="Arrastra para ordenar"
+                  >
+                    <GripVertical className="w-4 h-4" />
+                  </div>
+                  <input
+                    value={nav.label}
+                    onChange={(e) => {
+                      const next = [...headerNavItems];
+                      next[nIdx] = { ...next[nIdx], label: e.target.value };
+                      setHeaderNavItems(next);
+                    }}
+                    className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-gray-200"
+                    placeholder="Texto del menú"
+                  />
+                  <input
+                    value={nav.href}
+                    onChange={(e) => {
+                      const next = [...headerNavItems];
+                      next[nIdx] = { ...next[nIdx], href: e.target.value };
+                      setHeaderNavItems(next);
+                    }}
+                    className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-gray-200"
+                    placeholder="Ruta (/contacto)"
+                  />
+                  <label className="flex items-center gap-1 font-semibold text-gray-700 px-2">
+                    <input
+                      type="checkbox"
+                      checked={nav.visible}
+                      onChange={(e) => {
+                        const next = [...headerNavItems];
+                        next[nIdx] = { ...next[nIdx], visible: e.target.checked };
+                        setHeaderNavItems(next);
+                      }}
+                    />
+                    <span>Visible</span>
+                  </label>
+                  {!nav.dropdownType && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeaderNavItems((prev) => prev.filter((_, i) => i !== nIdx))
+                      }
+                      className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                      title="Eliminar enlace"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      ) : (
       <Card className="p-0 overflow-hidden border border-gray-200 bg-white">
         {loading ? (
           <div className="p-8 text-center text-xs text-gray-500">Consultando Supabase...</div>
@@ -1489,6 +1734,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           </div>
         )}
       </Card>
+      )}
 
       {editingItem && (
         <Modal
