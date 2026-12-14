@@ -200,6 +200,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'All-in-One LED Multióptica + Panel Solar Integrado',
         almacenamiento: 'Batería LiFePO4 Integrada de Ciclo Profundo',
         image: '/images/lampara-esl-37.png',
+        gallery: [{ id: 1, src: '/images/lampara-esl-37.png', alt: 'LAMPARA ESL-37' }],
       },
       {
         id: 'reflector-solar-portatil',
@@ -210,6 +211,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'Reflector LED 50W IP65 + Panel solar integrado 6V - 8W',
         almacenamiento: 'Autonomía de 10 horas continuas de uso',
         image: '/images/reflector-solar-portatil.jpg',
+        gallery: [{ id: 1, src: '/images/reflector-solar-portatil.jpg', alt: 'REFLECTOR SOLAR PORTÁTIL' }],
       },
       {
         id: 'lampara-300w',
@@ -220,6 +222,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'All-in-One LED 300W Multimódulo + Panel Solar Integrado + Sensor',
         almacenamiento: 'Batería LiFePO4 Integrada de Alta Capacidad',
         image: '/images/lampara-solar-300w.png',
+        gallery: [{ id: 1, src: '/images/lampara-solar-300w.png', alt: '300W LÁMPARA SOLAR EXTERIOR' }],
       },
       {
         id: '100w',
@@ -229,6 +232,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Vías internas, parqueaderos y conjuntos',
         sistema: 'All-in-One LED + Sensor Radar',
         almacenamiento: 'Batería LiFePO4 Integrada (14h+)',
+        gallery: [{ id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Luminaria Solar 100W (Vías / Conjuntos)' }],
       },
       {
         id: '150w',
@@ -238,6 +242,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Vías principales, perímetros industriales y fincas',
         sistema: 'Alta Potencia IP66 + Control Remoto',
         almacenamiento: 'Batería LiFePO4 de Alta Capacidad',
+        gallery: [{ id: 1, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar 150W (Alumbrado Público)' }],
       },
     ],
     specs: [
