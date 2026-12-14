@@ -144,6 +144,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [footerPhone, setFooterPhone] = useState('PBX: 601 9142100 • Cel: 316 5321122');
   const [footerEmail, setFooterEmail] = useState('Ventas@electromanfer.com');
   const [footerAddress, setFooterAddress] = useState('Calle 2 No. 25A- 55 BOGOTA');
+  const [footerServicesTitle, setFooterServicesTitle] = useState('Línea de Servicios SOGA');
+  const [footerContactTitle, setFooterContactTitle] = useState('Contacto & Sede');
   const [footerServiceLinks, setFooterServiceLinks] = useState<
     { label: string; href: string; visible: boolean }[]
   >([
@@ -243,6 +245,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 phone?: string;
                 email?: string;
                 address?: string;
+                servicesTitle?: string;
+                contactTitle?: string;
                 serviceLinks?: { label: string; href: string; visible?: boolean }[];
                 quickLinks?: { label: string; href: string; visible?: boolean }[];
               }
@@ -255,6 +259,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
             if (fcfg.phone !== undefined) setFooterPhone(fcfg.phone);
             if (fcfg.email !== undefined) setFooterEmail(fcfg.email);
             if (fcfg.address !== undefined) setFooterAddress(fcfg.address);
+            if (fcfg.servicesTitle !== undefined) setFooterServicesTitle(fcfg.servicesTitle);
+            if (fcfg.contactTitle !== undefined) setFooterContactTitle(fcfg.contactTitle);
             if (Array.isArray(fcfg.serviceLinks)) {
               setFooterServiceLinks(
                 fcfg.serviceLinks.map((l) => ({
@@ -1649,6 +1655,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       phone: footerPhone.trim(),
                       email: footerEmail.trim(),
                       address: footerAddress.trim(),
+                      servicesTitle: footerServicesTitle.trim(),
+                      contactTitle: footerContactTitle.trim(),
                       serviceLinks: footerServiceLinks,
                       quickLinks: footerQuickLinks,
                     },
@@ -1719,8 +1727,23 @@ export function BackendModulesPanel({ accessToken }: Props) {
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-gray-700">Línea de Servicios SOGA (Footer)</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+                <input
+                  value={footerServicesTitle}
+                  onChange={(e) => setFooterServicesTitle(e.target.value)}
+                  className="font-bold text-gray-700 px-2.5 py-1 rounded-lg border border-gray-200 bg-white flex-1"
+                  placeholder="Título sección servicios (vacío para ocultar)"
+                />
+                <button
+                  type="button"
+                  onClick={() => setFooterServicesTitle('')}
+                  className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                  title="Eliminar título"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <Button
                 type="button"
                 variant="outline"
@@ -1799,8 +1822,23 @@ export function BackendModulesPanel({ accessToken }: Props) {
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-gray-700">Enlaces Rápidos (Contacto & Sede)</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+                <input
+                  value={footerContactTitle}
+                  onChange={(e) => setFooterContactTitle(e.target.value)}
+                  className="font-bold text-gray-700 px-2.5 py-1 rounded-lg border border-gray-200 bg-white flex-1"
+                  placeholder="Título sección contacto (vacío para ocultar)"
+                />
+                <button
+                  type="button"
+                  onClick={() => setFooterContactTitle('')}
+                  className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                  title="Eliminar título"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <Button
                 type="button"
                 variant="outline"

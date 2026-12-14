@@ -106,9 +106,11 @@ export function Footer() {
 
           {/* Col 2: Línea de Servicios SOGA */}
           <div>
-            <h4 className="text-base font-bold text-white uppercase tracking-wider mb-4 border-b border-brand-forest/60 pb-2">
-              {cfg.servicesTitle || 'Línea de Servicios SOGA'}
-            </h4>
+            {(cfg.servicesTitle !== undefined ? cfg.servicesTitle : 'Línea de Servicios SOGA') && (
+              <h4 className="text-base font-bold text-white uppercase tracking-wider mb-4 border-b border-brand-forest/60 pb-2">
+                {cfg.servicesTitle !== undefined ? cfg.servicesTitle : 'Línea de Servicios SOGA'}
+              </h4>
+            )}
             <ul className="space-y-2.5 text-sm text-gray-300">
               {serviceLinks.map((lnk, idx) => (
                 <li key={`${lnk.href}-${idx}`}>
@@ -126,9 +128,11 @@ export function Footer() {
 
           {/* Col 3: Enlaces Rápidos & Contacto Directo */}
           <div>
-            <h4 className="text-base font-bold text-white uppercase tracking-wider mb-4 border-b border-brand-forest/60 pb-2">
-              {cfg.contactTitle || 'Contacto & Sede'}
-            </h4>
+            {(cfg.contactTitle !== undefined ? cfg.contactTitle : 'Contacto & Sede') && (
+              <h4 className="text-base font-bold text-white uppercase tracking-wider mb-4 border-b border-brand-forest/60 pb-2">
+                {cfg.contactTitle !== undefined ? cfg.contactTitle : 'Contacto & Sede'}
+              </h4>
+            )}
             <ul className="space-y-2.5 text-sm text-gray-300 mb-5">
               {quickLinks.map((lnk, idx) => (
                 <li key={`${lnk.href}-${idx}`}>
