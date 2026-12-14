@@ -543,7 +543,10 @@ export function SolarProductDetailView({
                   Configuración Seleccionada
                 </label>
                 <div className="grid grid-cols-1 gap-2">
-                  {data.configs.map((cfg) => (
+                  {(variant === 'lamparas-solares'
+                    ? data.configs.filter((cfg) => cfg.id === selectedConfig.id)
+                    : data.configs
+                  ).map((cfg) => (
                     <button
                       key={cfg.id}
                       type="button"
