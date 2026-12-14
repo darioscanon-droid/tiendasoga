@@ -24,6 +24,8 @@ import {
   Database,
   Copy,
   Power,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 
 type SubModule =
@@ -940,6 +942,41 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
+  const handleMoveItem = async (
+    module: 'services' | 'categories',
+    index: number,
+    direction: 'up' | 'down'
+  ) => {
+    if (!accessToken || items.length === 0) return;
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= items.length) return;
+
+    const reordered = [...items];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved);
+    setItems(reordered);
+
+    await Promise.all([
+      fetch(`/api/${module}/${reordered[index].id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ sort_order: index + 1 }),
+      }),
+      fetch(`/api/${module}/${reordered[targetIndex].id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ sort_order: targetIndex + 1 }),
+      }),
+    ]);
+    setFeedback('Orden actualizado en Supabase.');
+  };
+
   const handleDeleteProduct = async (id: string) => {
     if (!accessToken) return;
     const res = await fetch(`/api/products/${id}`, {
@@ -1329,6 +1366,28 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
+                  )}
+
+                  {(subModule === 'services' || subModule === 'categories') &&
+                    typeof item.id === 'string' && (
+                    <>
+                      <button
+                        onClick={() => handleMoveItem(subModule, idx, 'up')}
+                        disabled={idx === 0}
+                        className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 disabled:opacity-30"
+                        title="Mover arriba"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleMoveItem(subModule, idx, 'down')}
+                        disabled={idx === items.length - 1}
+                        className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 disabled:opacity-30"
+                        title="Mover abajo"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                    </>
                   )}
 
                   {(subModule === 'services' || subModule === 'categories' || subModule === 'products') &&
