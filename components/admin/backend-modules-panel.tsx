@@ -1744,58 +1744,49 @@ export function BackendModulesPanel({ accessToken }: Props) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200 text-xs">
-            <div className="space-y-2">
-              <label className="font-bold text-gray-700 block">Teléfono</label>
-              <input
-                value={tbPhone}
-                onChange={(e) => setTbPhone(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-              <label className="font-bold text-gray-700 block">Correo</label>
-              <input
-                value={tbEmail}
-                onChange={(e) => setTbEmail(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-              <label className="font-bold text-gray-700 block">Horario</label>
-              <input
-                value={tbSchedule}
-                onChange={(e) => setTbSchedule(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-              <label className="font-bold text-gray-700 block">Dirección</label>
-              <input
-                value={tbAddress}
-                onChange={(e) => setTbAddress(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="font-bold text-gray-700 block">Etiqueta derecha</label>
-              <input
-                value={tbBadgeText}
-                onChange={(e) => setTbBadgeText(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-              <label className="font-bold text-gray-700 block">Instagram URL</label>
-              <input
-                value={tbInstagram}
-                onChange={(e) => setTbInstagram(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-              <label className="font-bold text-gray-700 block">Facebook URL</label>
-              <input
-                value={tbFacebook}
-                onChange={(e) => setTbFacebook(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-              <label className="font-bold text-gray-700 block">LinkedIn URL</label>
-              <input
-                value={tbLinkedin}
-                onChange={(e) => setTbLinkedin(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
-              />
-            </div>
+            {[
+              { id: 'tb-phone', label: 'Teléfono', value: tbPhone, setter: setTbPhone },
+              { id: 'tb-email', label: 'Correo', value: tbEmail, setter: setTbEmail },
+              { id: 'tb-schedule', label: 'Horario', value: tbSchedule, setter: setTbSchedule },
+              { id: 'tb-address', label: 'Dirección', value: tbAddress, setter: setTbAddress },
+              { id: 'tb-badge', label: 'Etiqueta derecha', value: tbBadgeText, setter: setTbBadgeText },
+              { id: 'tb-ig', label: 'Instagram URL', value: tbInstagram, setter: setTbInstagram },
+              { id: 'tb-fb', label: 'Facebook URL', value: tbFacebook, setter: setTbFacebook },
+              { id: 'tb-li', label: 'LinkedIn URL', value: tbLinkedin, setter: setTbLinkedin },
+            ].map((field) => (
+              <div key={field.id} className="space-y-1.5">
+                <label className="font-bold text-gray-700 block">{field.label}</label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id={field.id}
+                    value={field.value}
+                    onChange={(e) => field.setter(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-white"
+                    placeholder={`Sin ${field.label.toLowerCase()} (oculto)`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById(field.id) as HTMLInputElement | null;
+                      el?.focus();
+                      el?.select();
+                    }}
+                    className="p-2 rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+                    title={`Editar ${field.label}`}
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => field.setter('')}
+                    className="p-2 rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50"
+                    title={`Eliminar ${field.label}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </Card>
       ) : subModule === 'footer' ? (
