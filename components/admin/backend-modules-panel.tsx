@@ -851,10 +851,13 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
-  const handleToggleServiceActive = async (item: Record<string, unknown>) => {
+  const handleToggleItemActive = async (
+    module: 'services' | 'categories' | 'products',
+    item: Record<string, unknown>
+  ) => {
     if (!accessToken || typeof item.id !== 'string') return;
     const nextActive = item.is_active === false;
-    const res = await fetch(`/api/services/${item.id}`, {
+    const res = await fetch(`/api/${module}/${item.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -864,24 +867,24 @@ export function BackendModulesPanel({ accessToken }: Props) {
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      setFeedback(nextActive ? 'Servicio activado.' : 'Servicio desactivado.');
+      setFeedback(nextActive ? 'Registro activado.' : 'Registro desactivado.');
       loadData();
     } else {
-      setFeedback(json.error || 'No se pudo cambiar el estado del servicio.');
+      setFeedback(json.error || 'No se pudo cambiar el estado.');
     }
   };
 
-  const handleDuplicateService = async (item: Record<string, unknown>) => {
+  const handleDuplicateItem = async (
+    module: 'services' | 'categories' | 'products',
+    item: Record<string, unknown>
+  ) => {
     if (!accessToken) return;
-    const baseSlug = String(item.slug || 'servicio');
+    const baseSlug = String(item.slug || module);
     const uniqueSuffix = Date.now().toString().slice(-5);
-    const res = await fetch('/api/services', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
+    let payload: Record<string, unknown> = {};
+
+    if (module === 'services') {
+      payload = {
         slug: `${baseSlug}-copia-${uniqueSuffix}`,
         title: `${String(item.title || 'Servicio')} (Copia)`,
         category: String(item.category || 'Gestión Ambiental'),
@@ -892,14 +895,48 @@ export function BackendModulesPanel({ accessToken }: Props) {
         base_price: Number(item.base_price || 0),
         duration: item.duration ? String(item.duration) : null,
         is_active: true,
-      }),
+      };
+    } else if (module === 'categories') {
+      payload = {
+        slug: `${baseSlug}-copia-${uniqueSuffix}`,
+        name: `${String(item.name || 'Categoría')} (Copia)`,
+        description: String(item.description || ''),
+        image_url: item.image_url ? String(item.image_url) : null,
+        sort_order: Number(item.sort_order || 0),
+        is_active: true,
+      };
+    } else {
+      payload = {
+        slug: `${baseSlug}-copia-${uniqueSuffix}`,
+        title: `${String(item.title || 'Producto')} (Copia)`,
+        category: String(item.category || 'Lámparas Solares'),
+        category_id: item.category_id ? String(item.category_id) : null,
+        sku: item.sku ? `${String(item.sku)}-${uniqueSuffix}` : undefined,
+        badge: item.badge ? String(item.badge) : null,
+        short_desc: String(item.short_desc || item.title || 'Producto Tienda SOGA'),
+        full_desc: String(item.full_desc || item.short_desc || 'Producto Tienda SOGA'),
+        image_url: String(item.image_url || '/images/lampara-solar-1.jpg'),
+        base_price: Number(item.base_price || 0),
+        stock: Number(item.stock || 0),
+        is_featured: Boolean(item.is_featured),
+        is_active: true,
+      };
+    }
+
+    const res = await fetch(`/api/${module}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(payload),
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      setFeedback('Servicio duplicado correctamente.');
+      setFeedback('Registro duplicado correctamente.');
       loadData();
     } else {
-      setFeedback(json.error || 'No se pudo duplicar el servicio.');
+      setFeedback(json.error || 'No se pudo duplicar el registro.');
     }
   };
 
@@ -1294,23 +1331,24 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     </button>
                   )}
 
-                  {subModule === 'services' && typeof item.id === 'string' && (
+                  {(subModule === 'services' || subModule === 'categories' || subModule === 'products') &&
+                    typeof item.id === 'string' && (
                     <>
                       <button
-                        onClick={() => handleDuplicateService(item)}
+                        onClick={() => handleDuplicateItem(subModule, item)}
                         className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700"
-                        title="Duplicar servicio"
+                        title="Duplicar"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => handleToggleServiceActive(item)}
+                        onClick={() => handleToggleItemActive(subModule, item)}
                         className={`p-1.5 rounded-lg border ${
                           item.is_active === false
                             ? 'border-emerald-200 hover:bg-emerald-50 text-emerald-700'
                             : 'border-amber-200 hover:bg-amber-50 text-amber-700'
                         }`}
-                        title={item.is_active === false ? 'Activar servicio' : 'Desactivar servicio'}
+                        title={item.is_active === false ? 'Activar' : 'Desactivar'}
                       >
                         <Power className="w-3.5 h-3.5" />
                       </button>
