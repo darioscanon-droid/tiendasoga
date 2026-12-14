@@ -336,6 +336,22 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 ? (ncfg.nuestros_cards as { title: string; description: string; image: string; detailsText: string }[])
                 : []
             );
+            setEditCtaBanners(
+              Array.isArray(ncfg.cta_banners)
+                ? (ncfg.cta_banners as { eyebrow: string; quote: string; buttonText: string; buttonHref: string; image: string }[])
+                : []
+            );
+            setEditWorkProcessEnabled(Boolean(ncfg.work_process_enabled));
+            if (typeof ncfg.work_process_eyebrow === 'string') {
+              setEditWorkProcessEyebrow(ncfg.work_process_eyebrow);
+            }
+            if (typeof ncfg.work_process_heading === 'string') {
+              setEditWorkProcessHeading(ncfg.work_process_heading);
+            }
+            if (Array.isArray(ncfg.work_steps) && ncfg.work_steps.length > 0) {
+              setEditWorkSteps(ncfg.work_steps as { title: string; subtitle: string; image: string }[]);
+            }
+            setEditContactModuleEnabled(Boolean(ncfg.contact_module_enabled));
           }
         }
         if (subModule === 'topbar') {
@@ -2008,6 +2024,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         asesoria_blocks: editAsesoriaBlocks,
                         nuestros_subheading: editNuestrosSubheading,
                         nuestros_cards: editNuestrosCards,
+                        cta_banners: editCtaBanners,
+                        work_process_enabled: editWorkProcessEnabled,
+                        work_process_eyebrow: editWorkProcessEyebrow,
+                        work_process_heading: editWorkProcessHeading,
+                        work_steps: editWorkSteps,
+                        contact_module_enabled: editContactModuleEnabled,
                       },
                     }),
                   });
@@ -2207,7 +2229,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-gray-700">
-                Bloques de Contenido (Varios)
+                Bloques Asesoría TIENDA SOGA (Múltiples)
               </label>
               <Button
                 type="button"
@@ -2318,7 +2340,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-gray-700">
-                Tarjetas (Estilo Nuestros Servicios)
+                Bloque Nuestros Servicios (Múltiples Tarjetas)
               </label>
               <Button
                 type="button"
@@ -2396,6 +2418,190 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Bloques Banner CTA (Cita + Contáctenos) */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-gray-700">
+                Bloques Banner CTA (Cita + Contáctenos)
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1"
+                onClick={() =>
+                  setEditCtaBanners((prev) => [
+                    ...prev,
+                    { eyebrow: '', quote: '', buttonText: 'Contáctenos', buttonHref: '#contacto', image: '' },
+                  ])
+                }
+              >
+                <Plus className="w-3.5 h-3.5" /> Agregar Banner CTA
+              </Button>
+            </div>
+            <div className="space-y-3">
+              {editCtaBanners.map((cta, idx) => (
+                <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-gray-500">Banner CTA #{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => setEditCtaBanners((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-red-500 hover:text-red-700 p-1"
+                      title="Eliminar Banner CTA"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={cta.eyebrow}
+                      onChange={(e) =>
+                        setEditCtaBanners((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, eyebrow: e.target.value } : item))
+                        )
+                      }
+                      placeholder="Etiqueta superior (ej. CITA)"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={cta.buttonText}
+                      onChange={(e) =>
+                        setEditCtaBanners((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, buttonText: e.target.value } : item))
+                        )
+                      }
+                      placeholder="Texto del botón"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={cta.quote}
+                    onChange={(e) =>
+                      setEditCtaBanners((prev) =>
+                        prev.map((item, i) => (i === idx ? { ...item, quote: e.target.value } : item))
+                      )
+                    }
+                    placeholder="Texto o frase principal"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={cta.buttonHref}
+                      onChange={(e) =>
+                        setEditCtaBanners((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, buttonHref: e.target.value } : item))
+                        )
+                      }
+                      placeholder="Enlace del botón (ej. #contacto)"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={cta.image}
+                      onChange={(e) =>
+                        setEditCtaBanners((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, image: e.target.value } : item))
+                        )
+                      }
+                      placeholder="URL imagen de fondo"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bloque CONSULTORIA (Proceso en 4 Pasos) */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-gray-700">
+                Bloque CONSULTORIA (Proceso en 4 Pasos)
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editWorkProcessEnabled}
+                  onChange={(e) => setEditWorkProcessEnabled(e.target.checked)}
+                />
+                Activar bloque
+              </label>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={editWorkProcessEyebrow}
+                onChange={(e) => setEditWorkProcessEyebrow(e.target.value)}
+                placeholder="Etiqueta (ej. CONSULTORIA)"
+                className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs"
+              />
+              <input
+                type="text"
+                value={editWorkProcessHeading}
+                onChange={(e) => setEditWorkProcessHeading(e.target.value)}
+                placeholder="Título principal"
+                className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {editWorkSteps.map((step, idx) => (
+                <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
+                  <span className="text-[11px] font-bold text-gray-500">Paso #{idx + 1}</span>
+                  <input
+                    type="text"
+                    value={step.title}
+                    onChange={(e) =>
+                      setEditWorkSteps((prev) =>
+                        prev.map((s, i) => (i === idx ? { ...s, title: e.target.value } : s))
+                      )
+                    }
+                    placeholder="Título del paso"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={step.subtitle}
+                    onChange={(e) =>
+                      setEditWorkSteps((prev) =>
+                        prev.map((s, i) => (i === idx ? { ...s, subtitle: e.target.value } : s))
+                      )
+                    }
+                    placeholder="Descripción corta"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={step.image}
+                    onChange={(e) =>
+                      setEditWorkSteps((prev) =>
+                        prev.map((s, i) => (i === idx ? { ...s, image: e.target.value } : s))
+                      )
+                    }
+                    placeholder="URL imagen"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Activar módulo "Asesoría especializada con nuestros profesionales" */}
+          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <label className="flex items-center gap-2.5 text-xs font-bold text-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={editContactModuleEnabled}
+                onChange={(e) => setEditContactModuleEnabled(e.target.checked)}
+              />
+              Activar módulo &quot;Asesoría especializada con nuestros profesionales&quot;
+            </label>
           </div>
         </Card>
       ) : subModule === 'topbar' ? (
