@@ -28,6 +28,7 @@ import {
   ArrowDown,
   GripVertical,
   LayoutTemplate,
+  PanelBottom,
 } from 'lucide-react';
 
 type SubModule =
@@ -39,6 +40,7 @@ type SubModule =
   | 'messages'
   | 'settings'
   | 'header'
+  | 'footer'
   | 'users'
   | 'logs';
 
@@ -130,6 +132,41 @@ export function BackendModulesPanel({ accessToken }: Props) {
   ]);
   const [headerDragIdx, setHeaderDragIdx] = useState<number | null>(null);
 
+  // Footer & Institutional Contact Module state
+  const [footerLogoUrl, setFooterLogoUrl] = useState('/images/logo.jpg');
+  const [footerBrandText, setFooterBrandText] = useState('TIENDA SOGA');
+  const [footerDescription, setFooterDescription] = useState(
+    'Líderes en soluciones ambientales, biofilia arquitectónica, energía solar, tratamiento de aguas y seguridad laboral en Colombia.'
+  );
+  const [footerCertText, setFooterCertText] = useState(
+    '✦ Empresa Certificada ISO 14001 Medio Ambiente'
+  );
+  const [footerPhone, setFooterPhone] = useState('PBX: 601 9142100 • Cel: 316 5321122');
+  const [footerEmail, setFooterEmail] = useState('Ventas@electromanfer.com');
+  const [footerAddress, setFooterAddress] = useState('Calle 2 No. 25A- 55 BOGOTA');
+  const [footerServiceLinks, setFooterServiceLinks] = useState<
+    { label: string; href: string; visible: boolean }[]
+  >([
+    { label: 'SG-SST - Seguridad y Salud Laboral', href: '/servicios/sg-sst-seguridad-salud-laboral', visible: true },
+    { label: 'Limpieza Verde', href: '/servicios/limpieza-verde', visible: true },
+    { label: 'Tratamiento de Aguas', href: '/servicios/tratamiento-de-aguas', visible: true },
+    { label: 'Energía Solar (Paneles & Kits)', href: '/servicios/energia-solar-paneles-kits', visible: true },
+    { label: 'Reciclaje & Bioingeniería', href: '/servicios/reciclaje-bioingenieria', visible: true },
+    { label: 'Canecas Inoxidables', href: '/servicios/canecas-inoxidables', visible: true },
+    { label: 'Contención & Montajes', href: '/servicios/contencion', visible: true },
+    { label: 'Gabinetes de Seguridad', href: '/servicios/gabinetes-seguridad', visible: true },
+    { label: 'Linternas Antiexplosión Fulton', href: '/servicios/linternas-antiexplosion-fulton', visible: true },
+    { label: 'Absorbentes para Derrames', href: '/servicios/absorbentes-para-derrames', visible: true },
+  ]);
+  const [footerQuickLinks, setFooterQuickLinks] = useState<
+    { label: string; href: string; visible: boolean }[]
+  >([
+    { label: 'Nosotros', href: '/#nosotros', visible: true },
+    { label: 'Tienda de Productos & Soluciones', href: '/#process', visible: true },
+    { label: 'Contáctenos & Cotización', href: '/contacto', visible: true },
+    { label: 'Portal de Gestión Interna (Admin)', href: '/admin', visible: true },
+  ]);
+
   const buildUrl = useCallback(() => {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
     switch (subModule) {
@@ -147,6 +184,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
         return '/api/contact?limit=50';
       case 'settings':
       case 'header':
+      case 'footer':
         return '/api/settings';
       case 'users':
         return '/api/auth/users';
@@ -189,6 +227,49 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   href: it.href,
                   ...(it.dropdownType ? { dropdownType: it.dropdownType } : {}),
                   visible: it.visible !== false,
+                }))
+              );
+            }
+          }
+        }
+        if (subModule === 'footer') {
+          const entry = rows.find((s: { key?: string }) => s.key === 'footer_config');
+          const fcfg = entry?.value as
+            | {
+                logoUrl?: string;
+                brandText?: string;
+                description?: string;
+                certificationText?: string;
+                phone?: string;
+                email?: string;
+                address?: string;
+                serviceLinks?: { label: string; href: string; visible?: boolean }[];
+                quickLinks?: { label: string; href: string; visible?: boolean }[];
+              }
+            | undefined;
+          if (fcfg) {
+            if (fcfg.logoUrl) setFooterLogoUrl(fcfg.logoUrl);
+            if (fcfg.brandText) setFooterBrandText(fcfg.brandText);
+            if (fcfg.description !== undefined) setFooterDescription(fcfg.description);
+            if (fcfg.certificationText !== undefined) setFooterCertText(fcfg.certificationText);
+            if (fcfg.phone !== undefined) setFooterPhone(fcfg.phone);
+            if (fcfg.email !== undefined) setFooterEmail(fcfg.email);
+            if (fcfg.address !== undefined) setFooterAddress(fcfg.address);
+            if (Array.isArray(fcfg.serviceLinks)) {
+              setFooterServiceLinks(
+                fcfg.serviceLinks.map((l) => ({
+                  label: l.label,
+                  href: l.href,
+                  visible: l.visible !== false,
+                }))
+              );
+            }
+            if (Array.isArray(fcfg.quickLinks)) {
+              setFooterQuickLinks(
+                fcfg.quickLinks.map((l) => ({
+                  label: l.label,
+                  href: l.href,
+                  visible: l.visible !== false,
                 }))
               );
             }
@@ -1111,6 +1192,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { id: 'messages', label: 'Mensajes', icon: <MessageSquare className="w-4 h-4" /> },
     { id: 'settings', label: 'Configuración', icon: <Settings className="w-4 h-4" /> },
     { id: 'header', label: 'Encabezado', icon: <LayoutTemplate className="w-4 h-4" /> },
+    { id: 'footer', label: 'Footer y Contacto', icon: <PanelBottom className="w-4 h-4" /> },
     { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
     { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -1530,6 +1612,217 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      ) : subModule === 'footer' ? (
+        <Card className="p-6 bg-white border border-gray-200 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+            <div>
+              <h3 className="text-base font-extrabold text-brand-dark font-display">
+                Módulo de Gestión del Footer y Contacto Institucional
+              </h3>
+              <p className="text-xs text-gray-500">
+                Modifica o quita enlaces, textos de marca y datos institucionales (teléfono, correo y dirección).
+              </p>
+            </div>
+            <Button
+              size="sm"
+              onClick={async () => {
+                if (!accessToken) return;
+                setFeedback(null);
+                const res = await fetch('/api/settings', {
+                  method: 'PATCH',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${accessToken}`,
+                  },
+                  body: JSON.stringify({
+                    key: 'footer_config',
+                    value: {
+                      logoUrl: footerLogoUrl.trim() || '/images/logo.jpg',
+                      brandText: footerBrandText.trim() || 'TIENDA SOGA',
+                      description: footerDescription.trim(),
+                      certificationText: footerCertText.trim(),
+                      phone: footerPhone.trim(),
+                      email: footerEmail.trim(),
+                      address: footerAddress.trim(),
+                      serviceLinks: footerServiceLinks,
+                      quickLinks: footerQuickLinks,
+                    },
+                    description: 'Configuración dinámica del Footer y Contacto Institucional',
+                    is_public: true,
+                  }),
+                });
+                const json = await res.json();
+                setFeedback(
+                  res.ok && json.success
+                    ? 'Footer y contacto institucional guardados en Supabase.'
+                    : json.error || 'No se pudo guardar el footer.'
+                );
+              }}
+            >
+              Guardar Footer
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200 text-xs">
+            <div className="space-y-2">
+              <label className="font-bold text-gray-700 block">Logo Footer (URL)</label>
+              <input
+                value={footerLogoUrl}
+                onChange={(e) => setFooterLogoUrl(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Nombre de Marca</label>
+              <input
+                value={footerBrandText}
+                onChange={(e) => setFooterBrandText(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Descripción Institucional</label>
+              <textarea
+                rows={3}
+                value={footerDescription}
+                onChange={(e) => setFooterDescription(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="font-bold text-gray-700 block">Certificación (ej: ISO 14001)</label>
+              <input
+                value={footerCertText}
+                onChange={(e) => setFooterCertText(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Teléfono / PBX / Celular</label>
+              <input
+                value={footerPhone}
+                onChange={(e) => setFooterPhone(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Correo Institucional</label>
+              <input
+                value={footerEmail}
+                onChange={(e) => setFooterEmail(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Dirección Sede</label>
+              <input
+                value={footerAddress}
+                onChange={(e) => setFooterAddress(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-gray-700">Línea de Servicios SOGA (Footer)</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setFooterServiceLinks((prev) => [
+                    ...prev,
+                    { label: 'Nuevo Servicio', href: '/servicios/', visible: true },
+                  ])
+                }
+                className="gap-1 text-[11px]"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Agregar</span>
+              </Button>
+            </div>
+            <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+              {footerServiceLinks.map((lnk, idx) => (
+                <div key={idx} className="p-2.5 flex flex-wrap items-center gap-2 bg-white">
+                  <input
+                    value={lnk.label}
+                    onChange={(e) => {
+                      const next = [...footerServiceLinks];
+                      next[idx] = { ...next[idx], label: e.target.value };
+                      setFooterServiceLinks(next);
+                    }}
+                    className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-gray-200"
+                  />
+                  <input
+                    value={lnk.href}
+                    onChange={(e) => {
+                      const next = [...footerServiceLinks];
+                      next[idx] = { ...next[idx], href: e.target.value };
+                      setFooterServiceLinks(next);
+                    }}
+                    className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFooterServiceLinks((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                    title="Quitar enlace"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-gray-700">Enlaces Rápidos (Contacto & Sede)</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setFooterQuickLinks((prev) => [
+                    ...prev,
+                    { label: 'Nuevo Enlace', href: '/', visible: true },
+                  ])
+                }
+                className="gap-1 text-[11px]"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Agregar</span>
+              </Button>
+            </div>
+            <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+              {footerQuickLinks.map((lnk, idx) => (
+                <div key={idx} className="p-2.5 flex flex-wrap items-center gap-2 bg-white">
+                  <input
+                    value={lnk.label}
+                    onChange={(e) => {
+                      const next = [...footerQuickLinks];
+                      next[idx] = { ...next[idx], label: e.target.value };
+                      setFooterQuickLinks(next);
+                    }}
+                    className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-gray-200"
+                  />
+                  <input
+                    value={lnk.href}
+                    onChange={(e) => {
+                      const next = [...footerQuickLinks];
+                      next[idx] = { ...next[idx], href: e.target.value };
+                      setFooterQuickLinks(next);
+                    }}
+                    className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFooterQuickLinks((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                    title="Quitar enlace"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               ))}
             </div>
