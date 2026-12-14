@@ -1741,6 +1741,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               {footerServiceLinks.map((lnk, idx) => (
                 <div key={idx} className="p-2.5 flex flex-wrap items-center gap-2 bg-white">
                   <input
+                    id={`footer-srv-label-${idx}`}
                     value={lnk.label}
                     onChange={(e) => {
                       const next = [...footerServiceLinks];
@@ -1770,6 +1771,18 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     />
                     <span>Visible</span>
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById(`footer-srv-label-${idx}`) as HTMLInputElement | null;
+                      el?.focus();
+                      el?.select();
+                    }}
+                    className="p-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+                    title="Editar enlace"
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -1808,6 +1821,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               {footerQuickLinks.map((lnk, idx) => (
                 <div key={idx} className="p-2.5 flex flex-wrap items-center gap-2 bg-white">
                   <input
+                    id={`footer-srv-label-${idx}`}
                     value={lnk.label}
                     onChange={(e) => {
                       const next = [...footerQuickLinks];
@@ -1837,6 +1851,18 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     />
                     <span>Visible</span>
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById(`footer-srv-label-${idx}`) as HTMLInputElement | null;
+                      el?.focus();
+                      el?.select();
+                    }}
+                    className="p-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+                    title="Editar enlace"
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
