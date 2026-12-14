@@ -66,6 +66,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [f3, setF3] = useState('');
   const [f4, setF4] = useState('');
   const [f5, setF5] = useState('');
+  const [prodSummary, setProdSummary] = useState('');
+  const [prodHighlights, setProdHighlights] = useState('');
+  const [prodSpecs, setProdSpecs] = useState('');
+  const [prodComponents, setProdComponents] = useState('');
+  const [prodWarranty, setProdWarranty] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState('/images/lampara-solar-1.jpg');
 
@@ -87,6 +92,10 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editImageUrl, setEditImageUrl] = useState('');
   const [editBanners, setEditBanners] = useState<string[]>([]);
   const [editFeatured, setEditFeatured] = useState(false);
+  const [editHighlights, setEditHighlights] = useState('');
+  const [editSpecs, setEditSpecs] = useState('');
+  const [editComponents, setEditComponents] = useState('');
+  const [editWarranty, setEditWarranty] = useState('');
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
   const [editActive, setEditActive] = useState(true);
@@ -438,11 +447,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
         category: selectedCat ? String(selectedCat.name) : f3 || 'Lámparas Solares',
         category_id: selectedCat ? String(selectedCat.id) : null,
         sku: f4 || undefined,
-        short_desc: f1,
-        full_desc: `${f1} — Catálogo oficial Tienda SOGA`,
+        short_desc: prodSummary.trim() || f1,
+        full_desc: prodSummary.trim() || `${f1} — Catálogo oficial Tienda SOGA`,
         image_url: uploadedUrl,
         base_price: Number(f5) || 0,
         stock: 10,
+        metadata: {
+          highlights: prodHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
+          specs: prodSpecs.split('\n').map((s) => s.trim()).filter(Boolean),
+          components: prodComponents.split('\n').map((s) => s.trim()).filter(Boolean),
+          warranty: prodWarranty.trim(),
+        },
       };
     } else if (subModule === 'categories') {
       url = '/api/categories';
@@ -507,6 +522,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
         setF3('');
         setF4('');
         setF5('');
+        setProdSummary('');
+        setProdHighlights('');
+        setProdSpecs('');
+        setProdComponents('');
+        setProdWarranty('');
         setQuoteItemDesc('');
         setQuoteNotes('');
         setFeedback('Registro guardado en Supabase.');
@@ -528,6 +548,16 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditImageUrl(String(item.image_url || ''));
     setEditBanners(item.image_url ? [String(item.image_url)] : []);
     setEditFeatured(Boolean(item.is_featured));
+    const meta = (item.metadata || {}) as {
+      highlights?: string[];
+      specs?: string[];
+      components?: string[];
+      warranty?: string;
+    };
+    setEditHighlights(Array.isArray(meta.highlights) ? meta.highlights.join('\n') : '');
+    setEditSpecs(Array.isArray(meta.specs) ? meta.specs.join('\n') : '');
+    setEditComponents(Array.isArray(meta.components) ? meta.components.join('\n') : '');
+    setEditWarranty(String(meta.warranty || ''));
     setEditPrice(String(item.base_price ?? '0'));
     setEditStock(String(item.stock ?? '0'));
     setEditActive(item.is_active !== false);
@@ -704,10 +734,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
             }
           : {}),
         ...(editImageUrl ? { image_url: editImageUrl } : {}),
+        ...(editDesc ? { short_desc: editDesc, full_desc: editDesc } : {}),
         base_price: Number(editPrice) || 0,
         stock: Number(editStock) || 0,
         is_featured: editFeatured,
         is_active: editActive,
+        metadata: {
+          highlights: editHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
+          specs: editSpecs.split('\n').map((s) => s.trim()).filter(Boolean),
+          components: editComponents.split('\n').map((s) => s.trim()).filter(Boolean),
+          warranty: editWarranty.trim(),
+        },
       };
     } else if (subModule === 'categories') {
       url = `/api/categories/${editingItem.id}`;
@@ -1419,6 +1456,69 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 <span>Registrar</span>
               </Button>
             </div>
+            {subModule === 'products' && (
+              <div className="md:col-span-6 grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
+                <div>
+                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                    Resumen del producto
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={prodSummary}
+                    onChange={(e) => setProdSummary(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                    placeholder="Resumen descriptivo del producto..."
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                    Características destacadas (una por línea)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={prodHighlights}
+                    onChange={(e) => setProdHighlights(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                    placeholder="Ej: Alta eficiencia energética..."
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                    Especificaciones (una por línea)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={prodSpecs}
+                    onChange={(e) => setProdSpecs(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                    placeholder="Ej: Potencia: 300W / Protección: IP66"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                    Componentes Incluidos (uno por línea)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={prodComponents}
+                    onChange={(e) => setProdComponents(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                    placeholder="Ej: Panel solar integrado, soporte, control remoto"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
+                    Garantía y Normativa
+                  </label>
+                  <input
+                    value={prodWarranty}
+                    onChange={(e) => setProdWarranty(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                    placeholder="Ej: 2 años de garantía · Certificación RETIE / IP66"
+                  />
+                </div>
+              </div>
+            )}
           </form>
         </Card>
       )}
@@ -2841,6 +2941,56 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         type="number"
                         value={editStock}
                         onChange={(e) => setEditStock(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">Resumen del producto</label>
+                      <textarea
+                        rows={2}
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">
+                        Características destacadas (una por línea)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={editHighlights}
+                        onChange={(e) => setEditHighlights(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">
+                        Especificaciones (una por línea)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={editSpecs}
+                        onChange={(e) => setEditSpecs(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">
+                        Componentes Incluidos (uno por línea)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={editComponents}
+                        onChange={(e) => setEditComponents(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">Garantía y Normativa</label>
+                      <input
+                        value={editWarranty}
+                        onChange={(e) => setEditWarranty(e.target.value)}
                         className="w-full px-3 py-2 rounded-lg border border-gray-200"
                       />
                     </div>
