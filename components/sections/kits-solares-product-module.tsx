@@ -169,11 +169,6 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
     gallery: [
       { id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Lámpara Solar LED Compacta SOGA' },
       { id: 2, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar LED Doble Fila SOGA' },
-      { id: 3, src: '/images/lampara-esl-96.jpg', alt: 'Lámpara Solar LED ESL-96 SOGA' },
-      { id: 4, src: '/images/lampara-esl-37.png', alt: 'Lámpara Solar LED ESL-37 SOGA' },
-      { id: 5, src: '/images/lampara-esl-37-2.jpg', alt: 'Lámpara Solar LED ESL-37 Vista Compacta SOGA' },
-      { id: 6, src: '/images/reflector-solar-portatil.jpg', alt: 'Reflector Solar Portátil 50W IP65 SOGA' },
-      { id: 7, src: '/images/lampara-solar-300w.png', alt: '300W Lámpara Solar Exterior SOGA' },
     ],
     configs: [
       {
