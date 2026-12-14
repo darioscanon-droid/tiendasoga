@@ -327,7 +327,9 @@ export function KitsSolaresProductModule({
                   : 'text-3xl sm:text-4xl lg:text-5xl'
               } font-black text-brand-dark font-display tracking-tight`}
             >
-              {data.catalogTitle}
+              {variant === 'paneles-solares'
+                ? data.configs[0]?.label || data.catalogTitle
+                : data.catalogTitle}
             </h2>
             <span className="text-xs font-bold text-gray-500 block pt-1">
               {data.configs.length} configuraciones disponibles
