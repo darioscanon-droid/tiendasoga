@@ -161,7 +161,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
   'lamparas-solares': {
     catalogTitle: 'Lámparas Solares',
     sku: 'SOGA-LUM-LED-150W',
-    mainTitle: 'Lámparas y Luminarias Solares LED para Alumbrado Público e Industrial',
+    mainTitle: 'LAMP SOLAR ESL 06M',
     whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Lámparas%20y%20Luminarias%20Solares',
     summaryTitle: 'Lámparas y Luminarias Solares SOGA',
     summaryText:
