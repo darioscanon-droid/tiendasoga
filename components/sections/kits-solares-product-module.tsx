@@ -189,6 +189,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         sistema: 'All-in-One LED de Alta Eficiencia + Panel Solar Integrado',
         almacenamiento: 'Batería LiFePO4 Integrada de Ciclo Profundo',
         image: '/images/lampara-esl-96.jpg',
+        gallery: [{ id: 1, src: '/images/lampara-esl-96.jpg', alt: 'LAMPARA ESL-96' }],
       },
       {
         id: 'esl-37',
