@@ -179,7 +179,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       {
         id: '60w',
         label: 'LAMP SOLAR ESL 06M',
-        price: '$ 490.000',
+        price: 'Cotizar',
         badge: 'Parques',
         uso: 'Senderos peatonales, parques y zonas comunes',
         sistema: 'All-in-One LED + Panel Solar',
