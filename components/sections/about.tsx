@@ -7,6 +7,7 @@ import { PesvCarouselSection } from '@/components/sections/pesv-carousel-section
 import { TratamientoAguasCitaBanner } from '@/components/sections/tratamiento-aguas-cita-banner';
 import { AbsorbentesInteractiveCard } from '@/components/sections/absorbentes-interactive-card';
 import { LineaSolarInteractiveCard } from '@/components/sections/linea-solar-interactive-card';
+import { NosotrosCustomBlocks } from '@/components/sections/nosotros-custom-blocks';
 
 interface AboutSectionProps {
   customImage?: string;
@@ -146,6 +147,7 @@ export function AboutSection({
   return (
     <section id="nosotros" className="py-20 bg-brand-cream/60 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <NosotrosCustomBlocks />
         {/* First Block: La Tienda Ambiental SOGA */}
         {!hideTiendaSogaOnly && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">

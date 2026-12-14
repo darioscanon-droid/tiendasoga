@@ -43,6 +43,7 @@ type SubModule =
   | 'footer'
   | 'topbar'
   | 'contactenos'
+  | 'nosotros'
   | 'users'
   | 'logs';
 
@@ -227,6 +228,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       case 'footer':
       case 'topbar':
       case 'contactenos':
+      case 'nosotros':
         return '/api/settings';
       case 'users':
         return '/api/auth/users';
@@ -299,6 +301,41 @@ export function BackendModulesPanel({ accessToken }: Props) {
             if (ccfg.address !== undefined) setCsAddress(ccfg.address);
             if (ccfg.phoneMobile !== undefined) setCsPhoneMobile(ccfg.phoneMobile);
             if (ccfg.phonePbx !== undefined) setCsPhonePbx(ccfg.phonePbx);
+          }
+        }
+        if (subModule === 'nosotros') {
+          const entry = rows.find((s: { key?: string }) => s.key === 'nosotros_config');
+          const ncfg = entry?.value as Record<string, unknown> | undefined;
+          if (ncfg) {
+            const banners = Array.isArray(ncfg.banners)
+              ? (ncfg.banners as string[]).filter(Boolean)
+              : typeof ncfg.banner_url === 'string' && ncfg.banner_url
+                ? [ncfg.banner_url]
+                : [];
+            setEditBanners(banners.length > 0 ? banners : ['']);
+            const blocks = Array.isArray(ncfg.blocks) ? (ncfg.blocks as { title: string; desc: string; image: string }[]) : [];
+            setEditBlocks(
+              blocks.length >= 3
+                ? blocks
+                : [
+                    blocks[0] || { title: '', desc: '', image: '' },
+                    blocks[1] || { title: '', desc: '', image: '' },
+                    blocks[2] || { title: '', desc: '', image: '' },
+                  ]
+            );
+            setEditAsesoriaBlocks(
+              Array.isArray(ncfg.asesoria_blocks)
+                ? (ncfg.asesoria_blocks as { eyebrow: string; title: string; description: string; image: string; bulletsText: string }[])
+                : []
+            );
+            if (typeof ncfg.nuestros_subheading === 'string') {
+              setEditNuestrosSubheading(ncfg.nuestros_subheading);
+            }
+            setEditNuestrosCards(
+              Array.isArray(ncfg.nuestros_cards)
+                ? (ncfg.nuestros_cards as { title: string; description: string; image: string; detailsText: string }[])
+                : []
+            );
           }
         }
         if (subModule === 'topbar') {
@@ -1340,6 +1377,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { id: 'footer', label: 'Footer y Contacto', icon: <PanelBottom className="w-4 h-4" /> },
     { id: 'topbar', label: 'SOGA TopBar', icon: <LayoutTemplate className="w-4 h-4" /> },
     { id: 'contactenos', label: 'Contáctenos', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'nosotros', label: 'Nosotros', icon: <Users className="w-4 h-4" /> },
     { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
     { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -1932,6 +1970,395 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 </div>
               </div>
             ))}
+          </div>
+        </Card>
+      ) : subModule === 'nosotros' ? (
+        <Card className="p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+            <div>
+              <h3 className="text-base font-bold text-gray-900">
+                Módulo de Gestión: Nosotros (Banner y Bloques)
+              </h3>
+              <p className="text-xs text-gray-500">
+                Configura el banner principal y los bloques de contenido para la sección Nosotros, igual que en Servicios.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              className="gap-1.5"
+              onClick={async () => {
+                if (!accessToken) return;
+                setSyncing(true);
+                setFeedback(null);
+                try {
+                  const cleanBanners = editBanners.map((b) => b.trim()).filter(Boolean);
+                  const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${accessToken}`,
+                    },
+                    body: JSON.stringify({
+                      key: 'nosotros_config',
+                      is_public: true,
+                      value: {
+                        banner_url: cleanBanners[0] || '',
+                        banners: cleanBanners,
+                        blocks: editBlocks.filter((b) => b.title || b.desc || b.image),
+                        asesoria_blocks: editAsesoriaBlocks,
+                        nuestros_subheading: editNuestrosSubheading,
+                        nuestros_cards: editNuestrosCards,
+                      },
+                    }),
+                  });
+                  if (!res.ok) throw new Error('Error al guardar Nosotros');
+                  setFeedback('Configuración de Nosotros guardada en base de datos.');
+                } catch (err) {
+                  setFeedback(err instanceof Error ? err.message : 'Error');
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+              disabled={syncing}
+            >
+              {syncing ? 'Guardando...' : 'Guardar Nosotros'}
+            </Button>
+          </div>
+
+          {/* Banners Principales */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-gray-700">
+                Banners Principales (URL o subir imagen)
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1"
+                onClick={() => setEditBanners((prev) => [...prev, ''])}
+              >
+                <Plus className="w-3.5 h-3.5" /> Añadir Banner
+              </Button>
+            </div>
+            <div className="space-y-2">
+              {editBanners.map((bUrl, idx) => (
+                <div key={idx} className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={bUrl}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditBanners((prev) => prev.map((item, i) => (i === idx ? val : item)));
+                    }}
+                    placeholder="https://... o /images/..."
+                    className="flex-1 min-w-[200px] px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs"
+                  />
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium hover:bg-gray-100">
+                    <Upload className="w-3.5 h-3.5" /> Subir
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file || !accessToken) return;
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        fd.append('folder', 'nosotros');
+                        const res = await fetch('/api/upload', {
+                          method: 'POST',
+                          headers: { Authorization: `Bearer ${accessToken}` },
+                          body: fd,
+                        });
+                        const data = await res.json();
+                        if (data?.url) {
+                          setEditBanners((prev) =>
+                            prev.map((item, i) => (i === idx ? data.url : item))
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    title="Eliminar banner"
+                    onClick={() => {
+                      setEditBanners((prev) => {
+                        const next = prev.filter((_, i) => i !== idx);
+                        return next.length > 0 ? next : [''];
+                      });
+                    }}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg border border-red-200 bg-white"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 3 Bloques Destacados */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-gray-700">
+                Bloques Destacados (3 Bloques)
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1"
+                onClick={() => setEditBlocks((prev) => [...prev, { title: '', desc: '', image: '' }])}
+              >
+                <Plus className="w-3.5 h-3.5" /> Agregar Bloque
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {editBlocks.map((blk, idx) => (
+                <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-gray-500">Bloque #{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => setEditBlocks((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-red-500 hover:text-red-700 p-1"
+                      title="Eliminar bloque"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={blk.title}
+                    onChange={(e) =>
+                      setEditBlocks((prev) =>
+                        prev.map((b, i) => (i === idx ? { ...b, title: e.target.value } : b))
+                      )
+                    }
+                    placeholder="Título del bloque"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <textarea
+                    rows={2}
+                    value={blk.desc}
+                    onChange={(e) =>
+                      setEditBlocks((prev) =>
+                        prev.map((b, i) => (i === idx ? { ...b, desc: e.target.value } : b))
+                      )
+                    }
+                    placeholder="Descripción"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={blk.image}
+                    onChange={(e) =>
+                      setEditBlocks((prev) =>
+                        prev.map((b, i) => (i === idx ? { ...b, image: e.target.value } : b))
+                      )
+                    }
+                    placeholder="URL imagen"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bloques Varios / Asesoría */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-gray-700">
+                Bloques de Contenido (Varios)
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1"
+                onClick={() =>
+                  setEditAsesoriaBlocks((prev) => [
+                    ...prev,
+                    { eyebrow: '', title: '', description: '', image: '', bulletsText: '' },
+                  ])
+                }
+              >
+                <Plus className="w-3.5 h-3.5" /> Agregar Bloque
+              </Button>
+            </div>
+            <div className="space-y-3">
+              {editAsesoriaBlocks.map((ab, idx) => (
+                <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-gray-500">Bloque #{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditAsesoriaBlocks((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="text-red-500 hover:text-red-700 p-1"
+                      title="Eliminar bloque"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={ab.eyebrow}
+                      onChange={(e) =>
+                        setEditAsesoriaBlocks((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, eyebrow: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="Etiqueta superior"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={ab.title}
+                      onChange={(e) =>
+                        setEditAsesoriaBlocks((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, title: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="Título"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={ab.description}
+                    onChange={(e) =>
+                      setEditAsesoriaBlocks((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, description: e.target.value } : item
+                        )
+                      )
+                    }
+                    placeholder="Descripción"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={ab.image}
+                      onChange={(e) =>
+                        setEditAsesoriaBlocks((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, image: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="URL de imagen"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={ab.bulletsText}
+                      onChange={(e) =>
+                        setEditAsesoriaBlocks((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, bulletsText: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="Viñetas separadas por |"
+                      className="px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bloque NUESTROS SERVICIOS / TARJETAS */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-gray-700">
+                Tarjetas (Estilo Nuestros Servicios)
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1"
+                onClick={() =>
+                  setEditNuestrosCards((prev) => [
+                    ...prev,
+                    { title: '', description: '', image: '', detailsText: '' },
+                  ])
+                }
+              >
+                <Plus className="w-3.5 h-3.5" /> Agregar Tarjeta
+              </Button>
+            </div>
+            <input
+              type="text"
+              value={editNuestrosSubheading}
+              onChange={(e) => setEditNuestrosSubheading(e.target.value)}
+              placeholder="Subtítulo de la sección"
+              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {editNuestrosCards.map((card, idx) => (
+                <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-gray-500">Tarjeta #{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditNuestrosCards((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="text-red-500 hover:text-red-700 p-1"
+                      title="Eliminar tarjeta"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={card.title}
+                    onChange={(e) =>
+                      setEditNuestrosCards((prev) =>
+                        prev.map((c, i) => (i === idx ? { ...c, title: e.target.value } : c))
+                      )
+                    }
+                    placeholder="Título"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <textarea
+                    rows={2}
+                    value={card.description}
+                    onChange={(e) =>
+                      setEditNuestrosCards((prev) =>
+                        prev.map((c, i) =>
+                          i === idx ? { ...c, description: e.target.value } : c
+                        )
+                      )
+                    }
+                    placeholder="Descripción"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={card.image}
+                    onChange={(e) =>
+                      setEditNuestrosCards((prev) =>
+                        prev.map((c, i) => (i === idx ? { ...c, image: e.target.value } : c))
+                      )
+                    }
+                    placeholder="URL imagen"
+                    className="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </Card>
       ) : subModule === 'topbar' ? (
