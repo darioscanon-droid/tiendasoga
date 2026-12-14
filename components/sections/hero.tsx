@@ -92,11 +92,11 @@ const HERO_SLIDES: Slide[] = [
   },
   {
     id: 6,
-    badge: 'Gabinetes de Seguridad Industrial SOGA',
+    badge: 'Puntos de Acopio & Trazabilidad PGIRS',
     badgeIcon: Sparkles,
     cleanSlide: true,
-    image: '/images/banner-soga-gabinetes-6.jpg',
-    imageAlt: 'Especialista SOGA inspeccionando gabinete de seguridad para sustancias inflamables',
+    image: '/images/banner-pgirs-2.jpg',
+    imageAlt: 'Punto de Acopio PGIRS y equipo técnico SOGA en planta industrial',
   },
   {
     id: 7,
