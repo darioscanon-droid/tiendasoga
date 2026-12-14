@@ -2044,6 +2044,43 @@ export function BackendModulesPanel({ accessToken }: Props) {
             <div className="space-y-2">
               {editBanners.map((bUrl, idx) => (
                 <div key={idx} className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold text-gray-500 w-6 text-center">
+                    #{idx + 1}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      title="Subir posición"
+                      disabled={idx === 0}
+                      onClick={() => {
+                        if (idx === 0) return;
+                        setEditBanners((prev) => {
+                          const next = [...prev];
+                          [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                          return next;
+                        });
+                      }}
+                      className="p-1.5 bg-white border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Bajar posición"
+                      disabled={idx === editBanners.length - 1}
+                      onClick={() => {
+                        if (idx === editBanners.length - 1) return;
+                        setEditBanners((prev) => {
+                          const next = [...prev];
+                          [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                          return next;
+                        });
+                      }}
+                      className="p-1.5 bg-white border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={bUrl}
