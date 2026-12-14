@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -14,6 +14,8 @@ import {
   Check,
   Clock,
   Info,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +35,38 @@ const iconMap: Record<string, React.ElementType> = {
 
 export function ServicesGridSection() {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES_DATA);
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const ITEMS_PER_PAGE = 6; // 2 filas x 3 tarjetas
+
+  useEffect(() => {
+    fetch('/api/services')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          const active = rows.filter((s: ServiceItem & { active?: boolean }) => s.active !== false);
+          if (active.length > 0) setServices(active);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const totalPages = Math.max(1, Math.ceil(services.length / ITEMS_PER_PAGE));
+
+  useEffect(() => {
+    if (paused || totalPages <= 1) return;
+    const timer = setInterval(() => {
+      setPage((prev) => (prev + 1) % totalPages);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [paused, totalPages]);
+
+  const visibleServices = services.slice(
+    page * ITEMS_PER_PAGE,
+    page * ITEMS_PER_PAGE + ITEMS_PER_PAGE
+  );
 
   return (
     <section id="services" className="py-24 bg-[#142314] relative overflow-hidden">
@@ -54,9 +88,13 @@ export function ServicesGridSection() {
           </p>
         </div>
 
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {SERVICES_DATA.map((service) => {
+        {/* Services Grid: 2 filas de 3 tarjetas dinámicas */}
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {visibleServices.map((service) => {
             const Icon = iconMap[service.icon] || Trees;
             return (
               <Card
@@ -131,6 +169,40 @@ export function ServicesGridSection() {
             );
           })}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setPage((prev) => (prev - 1 + totalPages) % totalPages)}
+              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+              aria-label="Servicios anteriores"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2">
+              {Array.from({ length: totalPages }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setPage(idx)}
+                  aria-label={`Página ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all ${
+                    idx === page ? 'w-7 bg-brand-gold' : 'w-2.5 bg-white/30 hover:bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setPage((prev) => (prev + 1) % totalPages)}
+              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+              aria-label="Siguientes servicios"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Modal with Service Details */}
