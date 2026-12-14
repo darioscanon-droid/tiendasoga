@@ -22,6 +22,8 @@ import {
   AlertCircle,
   Power,
   Copy,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -144,6 +146,36 @@ export default function AdminPage() {
     if (res.ok) {
       fetchDbServices();
     }
+  };
+
+  const handleMoveCatalogService = async (index: number, direction: 'up' | 'down') => {
+    if (!accessToken || dbServices.length === 0) return;
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= dbServices.length) return;
+
+    const reordered = [...dbServices];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved);
+    setDbServices(reordered);
+
+    await Promise.all([
+      fetch(`/api/services/${reordered[index].id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ sort_order: index + 1 }),
+      }),
+      fetch(`/api/services/${reordered[targetIndex].id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ sort_order: targetIndex + 1 }),
+      }),
+    ]);
   };
 
   const handleSaveCatalogService = async () => {
@@ -710,7 +742,7 @@ export default function AdminPage() {
                 duration: s.duration || null,
                 is_active: true,
               }))
-          ).map((srv) => (
+          ).map((srv, srvIdx) => (
             <Card key={srv.id} className="p-6 bg-white border border-gray-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3 gap-2">
@@ -718,6 +750,26 @@ export default function AdminPage() {
                     {srv.is_active ? 'Servicio Activo' : 'Inactivo'}
                   </Badge>
                   <div className="flex items-center gap-1.5">
+                    {dbServices.length > 0 && (
+                      <>
+                        <button
+                          onClick={() => handleMoveCatalogService(srvIdx, 'up')}
+                          disabled={srvIdx === 0}
+                          className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 disabled:opacity-30"
+                          title="Mover arriba"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleMoveCatalogService(srvIdx, 'down')}
+                          disabled={srvIdx === dbServices.length - 1}
+                          className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 disabled:opacity-30"
+                          title="Mover abajo"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    )}
                     <button
                       onClick={() =>
                         setEditingService({
