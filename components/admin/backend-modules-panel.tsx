@@ -42,6 +42,7 @@ type SubModule =
   | 'header'
   | 'footer'
   | 'topbar'
+  | 'contactenos'
   | 'users'
   | 'logs';
 
@@ -168,6 +169,21 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [tbInstagram, setTbInstagram] = useState('https://instagram.com');
   const [tbFacebook, setTbFacebook] = useState('https://facebook.com');
   const [tbLinkedin, setTbLinkedin] = useState('https://linkedin.com');
+
+  // Contáctenos (Canal Directo de Asesoría Técnica) state
+  const [csVisible, setCsVisible] = useState(true);
+  const [csBadgeText, setCsBadgeText] = useState('Canal Directo de Asesoría Técnica');
+  const [csTitle, setCsTitle] = useState('Asesoría especializada con nuestros profesionales.');
+  const [csSubtitle, setCsSubtitle] = useState(
+    'Diligencie el formulario para una asesoría técnica con nuestros profesionales'
+  );
+  const [csOfficeTitle, setCsOfficeTitle] = useState('Oficina Principal');
+  const [csOfficeDesc, setCsOfficeDesc] = useState(
+    'Atendemos proyectos de energía solar, asesoría especializada, diseño e instalación de paneles solares, así como soluciones y servicios ambientales para empresas.'
+  );
+  const [csAddress, setCsAddress] = useState('Calle 2 No. 25A- 55 BOGOTA');
+  const [csPhoneMobile, setCsPhoneMobile] = useState('Móvil / WhatsApp: 316 5321122');
+  const [csPhonePbx, setCsPhonePbx] = useState('PBX: 601 9142100');
   const [footerServiceLinks, setFooterServiceLinks] = useState<
     { label: string; href: string; visible: boolean }[]
   >([
@@ -210,6 +226,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       case 'header':
       case 'footer':
       case 'topbar':
+      case 'contactenos':
         return '/api/settings';
       case 'users':
         return '/api/auth/users';
@@ -255,6 +272,33 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 }))
               );
             }
+          }
+        }
+        if (subModule === 'contactenos') {
+          const entry = rows.find((s: { key?: string }) => s.key === 'contact_section_config');
+          const ccfg = entry?.value as
+            | {
+                visible?: boolean;
+                badgeText?: string;
+                title?: string;
+                subtitle?: string;
+                officeTitle?: string;
+                officeDesc?: string;
+                address?: string;
+                phoneMobile?: string;
+                phonePbx?: string;
+              }
+            | undefined;
+          if (ccfg) {
+            setCsVisible(ccfg.visible !== false);
+            if (ccfg.badgeText !== undefined) setCsBadgeText(ccfg.badgeText);
+            if (ccfg.title !== undefined) setCsTitle(ccfg.title);
+            if (ccfg.subtitle !== undefined) setCsSubtitle(ccfg.subtitle);
+            if (ccfg.officeTitle !== undefined) setCsOfficeTitle(ccfg.officeTitle);
+            if (ccfg.officeDesc !== undefined) setCsOfficeDesc(ccfg.officeDesc);
+            if (ccfg.address !== undefined) setCsAddress(ccfg.address);
+            if (ccfg.phoneMobile !== undefined) setCsPhoneMobile(ccfg.phoneMobile);
+            if (ccfg.phonePbx !== undefined) setCsPhonePbx(ccfg.phonePbx);
           }
         }
         if (subModule === 'topbar') {
@@ -1295,6 +1339,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { id: 'header', label: 'Encabezado', icon: <LayoutTemplate className="w-4 h-4" /> },
     { id: 'footer', label: 'Footer y Contacto', icon: <PanelBottom className="w-4 h-4" /> },
     { id: 'topbar', label: 'SOGA TopBar', icon: <LayoutTemplate className="w-4 h-4" /> },
+    { id: 'contactenos', label: 'Contáctenos', icon: <MessageSquare className="w-4 h-4" /> },
     { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
     { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -1780,6 +1825,113 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 </div>
               ))}
             </div>
+          </div>
+        </Card>
+      ) : subModule === 'contactenos' ? (
+        <Card className="p-6 bg-white border border-gray-200 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+            <div>
+              <h3 className="text-base font-extrabold text-brand-dark font-display">
+                Módulo de Contáctenos (Canal Directo de Asesoría Técnica)
+              </h3>
+              <p className="text-xs text-gray-500">
+                Edita o elimina cualquier texto de &quot;Canal Directo de Asesoría Técnica&quot; y &quot;Asesoría especializada con nuestros profesionales.&quot;
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                <input
+                  type="checkbox"
+                  checked={csVisible}
+                  onChange={(e) => setCsVisible(e.target.checked)}
+                />
+                <span>Visible</span>
+              </label>
+              <Button
+                size="sm"
+                onClick={async () => {
+                  if (!accessToken) return;
+                  setFeedback(null);
+                  const res = await fetch('/api/settings', {
+                    method: 'PATCH',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${accessToken}`,
+                    },
+                    body: JSON.stringify({
+                      key: 'contact_section_config',
+                      value: {
+                        visible: csVisible,
+                        badgeText: csBadgeText.trim(),
+                        title: csTitle.trim(),
+                        subtitle: csSubtitle.trim(),
+                        officeTitle: csOfficeTitle.trim(),
+                        officeDesc: csOfficeDesc.trim(),
+                        address: csAddress.trim(),
+                        phoneMobile: csPhoneMobile.trim(),
+                        phonePbx: csPhonePbx.trim(),
+                      },
+                      description: 'Configuración de sección Contáctenos / Canal Directo de Asesoría Técnica',
+                      is_public: true,
+                    }),
+                  });
+                  const json = await res.json();
+                  setFeedback(
+                    res.ok && json.success
+                      ? 'Sección Contáctenos guardada en Supabase.'
+                      : json.error || 'No se pudo guardar.'
+                  );
+                }}
+              >
+                Guardar Contáctenos
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200 text-xs">
+            {[
+              { id: 'cs-badge', label: 'Etiqueta superior', value: csBadgeText, setter: setCsBadgeText },
+              { id: 'cs-title', label: 'Título principal', value: csTitle, setter: setCsTitle },
+              { id: 'cs-subtitle', label: 'Subtítulo', value: csSubtitle, setter: setCsSubtitle },
+              { id: 'cs-office-title', label: 'Título Oficina', value: csOfficeTitle, setter: setCsOfficeTitle },
+              { id: 'cs-office-desc', label: 'Descripción Oficina', value: csOfficeDesc, setter: setCsOfficeDesc },
+              { id: 'cs-address', label: 'Dirección', value: csAddress, setter: setCsAddress },
+              { id: 'cs-mobile', label: 'Móvil / WhatsApp', value: csPhoneMobile, setter: setCsPhoneMobile },
+              { id: 'cs-pbx', label: 'PBX', value: csPhonePbx, setter: setCsPhonePbx },
+            ].map((field) => (
+              <div key={field.id} className="space-y-1.5">
+                <label className="font-bold text-gray-700 block">{field.label}</label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id={field.id}
+                    value={field.value}
+                    onChange={(e) => field.setter(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-white"
+                    placeholder={`Sin ${field.label.toLowerCase()} (oculto)`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById(field.id) as HTMLInputElement | null;
+                      el?.focus();
+                      el?.select();
+                    }}
+                    className="p-2 rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+                    title={`Editar ${field.label}`}
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => field.setter('')}
+                    className="p-2 rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50"
+                    title={`Eliminar ${field.label}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </Card>
       ) : subModule === 'topbar' ? (

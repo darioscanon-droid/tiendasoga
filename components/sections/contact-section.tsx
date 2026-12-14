@@ -25,6 +25,34 @@ export function ContactSection() {
   const [submissionSuccess, setSubmissionSuccess] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const [contactCfg, setContactCfg] = useState<{
+    visible?: boolean;
+    badgeText?: string;
+    title?: string;
+    subtitle?: string;
+    officeTitle?: string;
+    officeDesc?: string;
+    address?: string;
+    phoneMobile?: string;
+    phonePbx?: string;
+  }>({});
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json.data)) return;
+        const entry = json.data.find((s: { key?: string }) => s.key === 'contact_section_config');
+        if (entry?.value && typeof entry.value === 'object') {
+          setContactCfg(entry.value);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const {
     register,
@@ -109,64 +137,88 @@ export function ContactSection() {
     }
   };
 
+  if (contactCfg.visible === false) return null;
+
+  const badgeText = contactCfg.badgeText !== undefined ? contactCfg.badgeText : 'Canal Directo de Asesoría Técnica';
+  const mainTitle = contactCfg.title !== undefined ? contactCfg.title : 'Asesoría especializada con nuestros profesionales.';
+  const mainSubtitle = contactCfg.subtitle !== undefined ? contactCfg.subtitle : 'Diligencie el formulario para una asesoría técnica con nuestros profesionales';
+  const officeTitle = contactCfg.officeTitle !== undefined ? contactCfg.officeTitle : 'Oficina Principal';
+  const officeDesc = contactCfg.officeDesc !== undefined ? contactCfg.officeDesc : 'Atendemos proyectos de energía solar, asesoría especializada, diseño e instalación de paneles solares, así como soluciones y servicios ambientales para empresas.';
+  const address = contactCfg.address !== undefined ? contactCfg.address : 'Calle 2 No. 25A- 55 BOGOTA';
+  const phoneMobile = contactCfg.phoneMobile !== undefined ? contactCfg.phoneMobile : 'Móvil / WhatsApp: 316 5321122';
+
   return (
     <section id="contact" className="py-24 bg-white relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <Badge variant="gold" className="mb-3">
-            Canal Directo de Asesoría Técnica
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-dark tracking-tight font-display">
-            Asesoría especializada con nuestros profesionales.
-          </h2>
-          <p className="mt-4 text-base text-gray-600 leading-relaxed">
-            Diligencie el formulario para una asesoría técnica con nuestros profesionales
-          </p>
+          {badgeText && (
+            <Badge variant="gold" className="mb-3">
+              {badgeText}
+            </Badge>
+          )}
+          {mainTitle && (
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-dark tracking-tight font-display">
+              {mainTitle}
+            </h2>
+          )}
+          {mainSubtitle && (
+            <p className="mt-4 text-base text-gray-600 leading-relaxed">
+              {mainSubtitle}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Contact Details & Office info */}
           <div className="lg:col-span-5 space-y-8">
             <div className="bg-brand-cream/80 border border-brand-200 rounded-3xl p-8 space-y-6">
-              <h3 className="text-2xl font-bold text-brand-dark font-display">
-                Oficina Principal
-              </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
-                Atendemos proyectos de energía solar, asesoría especializada, diseño e instalación de paneles solares, así como soluciones y servicios ambientales para empresas.
-              </p>
+              {officeTitle && (
+                <h3 className="text-2xl font-bold text-brand-dark font-display">
+                  {officeTitle}
+                </h3>
+              )}
+              {officeDesc && (
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  {officeDesc}
+                </p>
+              )}
 
               <div className="space-y-4 pt-2">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5" />
+                {address && (
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold flex items-center justify-center shrink-0">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
+                        Dirección Sede Bogotá
+                      </span>
+                      <span className="text-sm font-semibold text-brand-dark block">
+                        {address}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
-                      Dirección Sede Bogotá
-                    </span>
-                    <span className="text-sm font-semibold text-brand-dark block">
-                      Calle 2 No. 25A- 55 BOGOTA
-                    </span>
-                  </div>
-                </div>
+                )}
 
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" />
+                {phoneMobile && (
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold flex items-center justify-center shrink-0">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
+                        Líneas de Atención
+                      </span>
+                      <a href="tel:+573165321122" className="text-sm font-semibold text-brand-dark hover:underline block">
+                        {phoneMobile}
+                      </a>
+                      <a href="tel:+576019142100" className="text-xs text-gray-500 hover:underline block">
+                        {contactCfg.phonePbx !== undefined ? contactCfg.phonePbx : 'PBX: 601 9142100'}
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
-                      Líneas de Atención
-                    </span>
-                    <a href="tel:+573165321122" className="text-sm font-semibold text-brand-dark hover:underline block">
-                      Móvil / WhatsApp: 316 5321122
-                    </a>
-                    <a href="tel:+576019142100" className="text-xs text-gray-500 hover:underline block">
-                      PBX Bogotá: 601 9142100
-                    </a>
-                  </div>
-                </div>
+                )}
 
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold flex items-center justify-center shrink-0">
