@@ -55,7 +55,7 @@ export function DynamicServiceHero({
   const pathname = usePathname();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [customBanner, setCustomBanner] = useState<string | null>(null);
+  const [customBanners, setCustomBanners] = useState<string[]>([]);
 
   useEffect(() => {
     if (!pathname) return;
@@ -65,11 +65,13 @@ export function DynamicServiceHero({
       .then((json) => {
         if (!active || !json?.success || !Array.isArray(json.data)) return;
         const entry = json.data.find((s: { key?: string }) => s.key === 'category_banners');
-        const map = (entry?.value || {}) as Record<string, string>;
+        const map = (entry?.value || {}) as Record<string, string | string[]>;
         const slug = pathname.split('/').filter(Boolean).pop() || '';
-        const url = map[pathname] || map[slug] || null;
-        if (url && typeof url === 'string') {
-          setCustomBanner(url);
+        const found = map[pathname] || map[slug];
+        if (Array.isArray(found)) {
+          setCustomBanners(found.filter((u) => typeof u === 'string' && u.trim()));
+        } else if (found && typeof found === 'string' && found.trim()) {
+          setCustomBanners([found.trim()]);
         }
       })
       .catch(() => {});
@@ -78,23 +80,32 @@ export function DynamicServiceHero({
     };
   }, [pathname]);
 
+  const effectiveSlides =
+    customBanners.length > 0
+      ? customBanners.map((url, idx) => ({
+          ...(slides[idx % slides.length] || slides[0]),
+          id: `custom-${idx}`,
+          image: url,
+        }))
+      : slides;
+
   useEffect(() => {
-    if (isPaused || slides.length <= 1) return;
+    if (isPaused || effectiveSlides.length <= 1) return;
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
+      setCurrentSlide((prev) => (prev + 1) % effectiveSlides.length);
     }, autoPlayInterval);
     return () => clearInterval(interval);
-  }, [isPaused, slides.length, autoPlayInterval]);
+  }, [isPaused, effectiveSlides.length, autoPlayInterval]);
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+    setCurrentSlide((prev) => (prev === 0 ? effectiveSlides.length - 1 : prev - 1));
   };
 
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
+    setCurrentSlide((prev) => (prev + 1) % effectiveSlides.length);
   };
 
-  const slide = slides[currentSlide];
+  const slide = effectiveSlides[currentSlide] || effectiveSlides[0];
 
   return (
     <section
@@ -107,7 +118,7 @@ export function DynamicServiceHero({
     >
       {/* Background Slides with smooth fade and sharp rendering */}
       <div className="absolute inset-0 z-0 bg-[#090b0e]">
-        {slides.map((s, index) => (
+        {effectiveSlides.map((s, index) => (
           <div
             key={s.id}
             className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out ${
@@ -126,7 +137,7 @@ export function DynamicServiceHero({
               </div>
             )}
             <Image
-              src={index === 0 && customBanner ? customBanner : s.image}
+              src={s.image}
               alt={s.imageAlt}
               fill
               priority={index === 0}

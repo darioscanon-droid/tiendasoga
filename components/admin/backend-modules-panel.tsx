@@ -84,6 +84,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editCategoryId, setEditCategoryId] = useState('');
   const [editSortOrder, setEditSortOrder] = useState('0');
   const [editImageUrl, setEditImageUrl] = useState('');
+  const [editBanners, setEditBanners] = useState<string[]>([]);
   const [editFeatured, setEditFeatured] = useState(false);
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
@@ -485,6 +486,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditCategoryId(String(item.category_id || ''));
     setEditSortOrder(String(item.sort_order ?? '0'));
     setEditImageUrl(String(item.image_url || ''));
+    setEditBanners(item.image_url ? [String(item.image_url)] : []);
     setEditFeatured(Boolean(item.is_featured));
     setEditPrice(String(item.base_price ?? '0'));
     setEditStock(String(item.stock ?? '0'));
@@ -525,10 +527,20 @@ export function BackendModulesPanel({ accessToken }: Props) {
       fetch('/api/settings', { headers: { Authorization: `Bearer ${accessToken}` } })
         .then((r) => r.json())
         .then((j) => {
+          const rawSlug = String(item.slug);
+          const cbEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'category_banners')
+            : null;
+          const savedCb = cbEntry?.value?.[rawSlug] || cbEntry?.value?.[catRouteMap[rawSlug]];
+          if (Array.isArray(savedCb)) {
+            setEditBanners(savedCb.filter((u: unknown) => typeof u === 'string' && u.trim()));
+          } else if (typeof savedCb === 'string' && savedCb.trim()) {
+            setEditBanners([savedCb.trim()]);
+          }
+
           const entry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'service_blocks')
             : null;
-          const rawSlug = String(item.slug);
           const saved = entry?.value?.[rawSlug] || entry?.value?.[catRouteMap[rawSlug]];
           if (Array.isArray(saved)) {
             setEditBlocks(
@@ -659,21 +671,23 @@ export function BackendModulesPanel({ accessToken }: Props) {
       };
     } else if (subModule === 'categories') {
       url = `/api/categories/${editingItem.id}`;
+      const primaryImg = editBanners.find((b) => b.trim()) || editImageUrl || null;
       body = {
         name: editTitle,
         ...(editSlug ? { slug: editSlug } : {}),
         description: editDesc,
         sort_order: Number(editSortOrder) || 0,
-        image_url: editImageUrl || null,
+        image_url: primaryImg,
         is_active: editActive,
       };
     } else if (subModule === 'services') {
       url = `/api/services/${editingItem.id}`;
+      const primaryImg = editBanners.find((b) => b.trim()) || editImageUrl;
       body = {
         title: editTitle,
         ...(editSlug ? { slug: editSlug } : {}),
         ...(editDesc ? { short_desc: editDesc } : {}),
-        ...(editImageUrl ? { image_url: editImageUrl } : {}),
+        ...(primaryImg ? { image_url: primaryImg } : {}),
         base_price: Number(editPrice) || 0,
         is_active: editActive,
       };
@@ -702,8 +716,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
     });
     const json = await res.json();
     if (res.ok && json.success) {
-      // Sync category/service banner image into public site_settings.category_banners
-      if ((subModule === 'categories' || subModule === 'services') && editImageUrl) {
+      // Sync category/service banner images into public site_settings.category_banners
+      const cleanBanners = editBanners.map((b) => b.trim()).filter(Boolean);
+      if (subModule === 'categories' || subModule === 'services') {
         const slugToRouteSlug: Record<string, string> = {
           'lamparas-solares': 'lamparas-solares-alumbrado-publico',
           'kit-solar': 'kits-solares-autonomos-hibridos',
@@ -725,10 +740,10 @@ export function BackendModulesPanel({ accessToken }: Props) {
               ? sJson.data.find((s: { key?: string }) => s.key === 'category_banners')?.value
               : null) || {};
           const slugKey = editSlug || String(editingItem.slug || '');
-          const nextMap: Record<string, string> = {
+          const nextMap: Record<string, unknown> = {
             ...currentMap,
-            ...(slugKey ? { [slugKey]: editImageUrl } : {}),
-            ...(slugKey && slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: editImageUrl } : {}),
+            ...(slugKey ? { [slugKey]: cleanBanners } : {}),
+            ...(slugKey && slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: cleanBanners } : {}),
           };
           await fetch('/api/settings', {
             method: 'PATCH',
@@ -2180,44 +2195,82 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         </div>
                       )}
                       <div>
-                        <label className="font-bold text-gray-700 block mb-1">Banner Principal (URL o subir imagen)</label>
-                        <div className="flex gap-2">
-                          <input
-                            value={editImageUrl}
-                            onChange={(e) => setEditImageUrl(e.target.value)}
-                            className="flex-1 px-3 py-2 rounded-lg border border-gray-200"
-                            placeholder="https://... o /images/..."
-                          />
-                          <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-1 shrink-0">
-                            <Upload className="w-3.5 h-3.5" />
-                            <span>{uploading ? '...' : 'Subir'}</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              className="hidden"
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (!file || !accessToken) return;
-                                setUploading(true);
-                                try {
-                                  const fd = new FormData();
-                                  fd.append('file', file);
-                                  fd.append('folder', subModule === 'services' ? 'services' : 'categories');
-                                  const r = await fetch('/api/storage/upload', {
-                                    method: 'POST',
-                                    headers: { Authorization: `Bearer ${accessToken}` },
-                                    body: fd,
-                                  });
-                                  const j = await r.json();
-                                  if (r.ok && j.success && j.data?.publicUrl) {
-                                    setEditImageUrl(j.data.publicUrl);
-                                  }
-                                } finally {
-                                  setUploading(false);
-                                }
-                              }}
-                            />
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="font-bold text-gray-700">
+                            Banners Principales (URL o subir imagen)
                           </label>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setEditBanners((prev) => [...prev, ''])}
+                            className="gap-1 text-[11px]"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Agregar Banner</span>
+                          </Button>
+                        </div>
+                        <div className="space-y-2">
+                          {editBanners.map((bUrl, bIdx) => (
+                            <div key={bIdx} className="flex gap-2 items-center">
+                              <input
+                                value={bUrl}
+                                onChange={(e) => {
+                                  const next = [...editBanners];
+                                  next[bIdx] = e.target.value;
+                                  setEditBanners(next);
+                                  if (bIdx === 0) setEditImageUrl(e.target.value);
+                                }}
+                                className="flex-1 px-3 py-2 rounded-lg border border-gray-200"
+                                placeholder={`Banner #${bIdx + 1}: https://... o /images/...`}
+                              />
+                              <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-1 shrink-0">
+                                <Upload className="w-3.5 h-3.5" />
+                                <span>{uploading ? '...' : 'Subir'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file || !accessToken) return;
+                                    setUploading(true);
+                                    try {
+                                      const fd = new FormData();
+                                      fd.append('file', file);
+                                      fd.append('folder', subModule === 'services' ? 'services' : 'categories');
+                                      const r = await fetch('/api/storage/upload', {
+                                        method: 'POST',
+                                        headers: { Authorization: `Bearer ${accessToken}` },
+                                        body: fd,
+                                      });
+                                      const j = await r.json();
+                                      if (r.ok && j.success && j.data?.publicUrl) {
+                                        const next = [...editBanners];
+                                        next[bIdx] = j.data.publicUrl;
+                                        setEditBanners(next);
+                                        if (bIdx === 0) setEditImageUrl(j.data.publicUrl);
+                                      }
+                                    } finally {
+                                      setUploading(false);
+                                    }
+                                  }}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = editBanners.filter((_, i) => i !== bIdx);
+                                  setEditBanners(next);
+                                  setEditImageUrl(next[0] || '');
+                                }}
+                                className="p-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                                title="Eliminar banner"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>
