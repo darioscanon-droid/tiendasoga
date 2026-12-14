@@ -36,6 +36,16 @@ interface Slide {
 
 const HERO_SLIDES: Slide[] = [
   {
+    id: 8,
+    titlePrefix: 'Lámparas y Luminarias Solares All-in-One',
+    description:
+      'Luminarias solares LED autónomas para parqueaderos, perímetros industriales, condominios, vías rurales y parques.',
+    primaryCtaText: 'Solicitar Asesoría y Cotización',
+    primaryCtaLink: '#contact',
+    image: '/images/banner-lamparas-solares.png',
+    imageAlt: 'Lámparas y Luminarias Solares All-in-One SOGA',
+  },
+  {
     id: 1,
     badge: 'Ingeniería Fotovoltaica & Energía Solar SOGA',
     badgeIcon: Sparkles,
@@ -97,16 +107,6 @@ const HERO_SLIDES: Slide[] = [
     primaryCtaLink: '#contact',
     image: '/images/banner-tratamiento-aguas-hd.png',
     imageAlt: 'Tratamiento de Aguas PTAR y PTAP - Ingeniería Hídrica SOGA',
-  },
-  {
-    id: 8,
-    titlePrefix: 'Lámparas y Luminarias Solares All-in-One',
-    description:
-      'Luminarias solares LED autónomas para parqueaderos, perímetros industriales, condominios, vías rurales y parques.',
-    primaryCtaText: 'Solicitar Asesoría y Cotización',
-    primaryCtaLink: '#contact',
-    image: '/images/banner-lamparas-solares.png',
-    imageAlt: 'Lámparas y Luminarias Solares All-in-One SOGA',
   },
 ];
 
