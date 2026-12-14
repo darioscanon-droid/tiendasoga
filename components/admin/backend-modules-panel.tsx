@@ -41,6 +41,7 @@ type SubModule =
   | 'settings'
   | 'header'
   | 'footer'
+  | 'topbar'
   | 'users'
   | 'logs';
 
@@ -147,6 +148,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [footerAddress, setFooterAddress] = useState('Calle 2 No. 25A- 55 BOGOTA');
   const [footerServicesTitle, setFooterServicesTitle] = useState('Línea de Servicios SOGA');
   const [footerContactTitle, setFooterContactTitle] = useState('Contacto & Sede');
+
+  // SOGA TopBar state
+  const [tbVisible, setTbVisible] = useState(true);
+  const [tbPhone, setTbPhone] = useState('316 5321122');
+  const [tbEmail, setTbEmail] = useState('Ventas@electromanfer.com');
+  const [tbSchedule, setTbSchedule] = useState('Lun - Sáb: 7:00 AM - 6:00 PM');
+  const [tbAddress, setTbAddress] = useState('Calle 2 No. 25A- 55 BOGOTA');
+  const [tbBadgeText, setTbBadgeText] = useState('Certificación Eco-Sostenible');
+  const [tbInstagram, setTbInstagram] = useState('https://instagram.com');
+  const [tbFacebook, setTbFacebook] = useState('https://facebook.com');
+  const [tbLinkedin, setTbLinkedin] = useState('https://linkedin.com');
   const [footerServiceLinks, setFooterServiceLinks] = useState<
     { label: string; href: string; visible: boolean }[]
   >([
@@ -188,6 +200,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       case 'settings':
       case 'header':
       case 'footer':
+      case 'topbar':
         return '/api/settings';
       case 'users':
         return '/api/auth/users';
@@ -233,6 +246,33 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 }))
               );
             }
+          }
+        }
+        if (subModule === 'topbar') {
+          const entry = rows.find((s: { key?: string }) => s.key === 'topbar_config');
+          const tcfg = entry?.value as
+            | {
+                visible?: boolean;
+                phone?: string;
+                email?: string;
+                schedule?: string;
+                address?: string;
+                badgeText?: string;
+                instagramUrl?: string;
+                facebookUrl?: string;
+                linkedinUrl?: string;
+              }
+            | undefined;
+          if (tcfg) {
+            setTbVisible(tcfg.visible !== false);
+            if (tcfg.phone !== undefined) setTbPhone(tcfg.phone);
+            if (tcfg.email !== undefined) setTbEmail(tcfg.email);
+            if (tcfg.schedule !== undefined) setTbSchedule(tcfg.schedule);
+            if (tcfg.address !== undefined) setTbAddress(tcfg.address);
+            if (tcfg.badgeText !== undefined) setTbBadgeText(tcfg.badgeText);
+            if (tcfg.instagramUrl !== undefined) setTbInstagram(tcfg.instagramUrl);
+            if (tcfg.facebookUrl !== undefined) setTbFacebook(tcfg.facebookUrl);
+            if (tcfg.linkedinUrl !== undefined) setTbLinkedin(tcfg.linkedinUrl);
           }
         }
         if (subModule === 'footer') {
@@ -1217,6 +1257,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { id: 'settings', label: 'Configuración', icon: <Settings className="w-4 h-4" /> },
     { id: 'header', label: 'Encabezado', icon: <LayoutTemplate className="w-4 h-4" /> },
     { id: 'footer', label: 'Footer y Contacto', icon: <PanelBottom className="w-4 h-4" /> },
+    { id: 'topbar', label: 'SOGA TopBar', icon: <LayoutTemplate className="w-4 h-4" /> },
     { id: 'users', label: 'Usuarios', icon: <Shield className="w-4 h-4" /> },
     { id: 'logs', label: 'Auditoría', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -1638,6 +1679,122 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+        </Card>
+      ) : subModule === 'topbar' ? (
+        <Card className="p-6 bg-white border border-gray-200 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+            <div>
+              <h3 className="text-base font-extrabold text-brand-dark font-display">
+                SOGA TopBar – Barra Superior Institucional
+              </h3>
+              <p className="text-xs text-gray-500">
+                Edita teléfono, correo, horario, dirección, etiqueta y redes sociales de la barra superior.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                <input
+                  type="checkbox"
+                  checked={tbVisible}
+                  onChange={(e) => setTbVisible(e.target.checked)}
+                />
+                <span>Visible</span>
+              </label>
+              <Button
+                size="sm"
+                onClick={async () => {
+                  if (!accessToken) return;
+                  setFeedback(null);
+                  const res = await fetch('/api/settings', {
+                    method: 'PATCH',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${accessToken}`,
+                    },
+                    body: JSON.stringify({
+                      key: 'topbar_config',
+                      value: {
+                        visible: tbVisible,
+                        phone: tbPhone.trim(),
+                        email: tbEmail.trim(),
+                        schedule: tbSchedule.trim(),
+                        address: tbAddress.trim(),
+                        badgeText: tbBadgeText.trim(),
+                        instagramUrl: tbInstagram.trim(),
+                        facebookUrl: tbFacebook.trim(),
+                        linkedinUrl: tbLinkedin.trim(),
+                      },
+                      description: 'Configuración SOGA TopBar – Barra Superior Institucional',
+                      is_public: true,
+                    }),
+                  });
+                  const json = await res.json();
+                  setFeedback(
+                    res.ok && json.success
+                      ? 'SOGA TopBar guardado en Supabase.'
+                      : json.error || 'No se pudo guardar TopBar.'
+                  );
+                }}
+              >
+                Guardar TopBar
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200 text-xs">
+            <div className="space-y-2">
+              <label className="font-bold text-gray-700 block">Teléfono</label>
+              <input
+                value={tbPhone}
+                onChange={(e) => setTbPhone(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Correo</label>
+              <input
+                value={tbEmail}
+                onChange={(e) => setTbEmail(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Horario</label>
+              <input
+                value={tbSchedule}
+                onChange={(e) => setTbSchedule(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Dirección</label>
+              <input
+                value={tbAddress}
+                onChange={(e) => setTbAddress(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="font-bold text-gray-700 block">Etiqueta derecha</label>
+              <input
+                value={tbBadgeText}
+                onChange={(e) => setTbBadgeText(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Instagram URL</label>
+              <input
+                value={tbInstagram}
+                onChange={(e) => setTbInstagram(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">Facebook URL</label>
+              <input
+                value={tbFacebook}
+                onChange={(e) => setTbFacebook(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
+              <label className="font-bold text-gray-700 block">LinkedIn URL</label>
+              <input
+                value={tbLinkedin}
+                onChange={(e) => setTbLinkedin(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white"
+              />
             </div>
           </div>
         </Card>
