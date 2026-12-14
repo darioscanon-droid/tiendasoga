@@ -21,6 +21,7 @@ import {
   Tag,
   AlertCircle,
   Power,
+  Copy,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -105,6 +106,40 @@ export default function AdminPage() {
         Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify({ is_active: !currentActive }),
+    });
+    if (res.ok) {
+      fetchDbServices();
+    }
+  };
+
+  const handleDuplicateCatalogService = async (srv: {
+    slug: string;
+    title: string;
+    category: string;
+    short_desc: string;
+    base_price: number;
+    duration: string | null;
+  }) => {
+    if (!accessToken) return;
+    const suffix = Date.now().toString().slice(-5);
+    const res = await fetch('/api/services', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        slug: `${srv.slug}-copia-${suffix}`,
+        title: `${srv.title} (Copia)`,
+        category: srv.category,
+        short_desc: srv.short_desc,
+        full_desc: srv.short_desc,
+        icon_name: 'ShieldCheck',
+        image_url: '/images/hero-bg.jpg',
+        base_price: Number(srv.base_price || 0),
+        duration: srv.duration || null,
+        is_active: true,
+      }),
     });
     if (res.ok) {
       fetchDbServices();
@@ -699,6 +734,13 @@ export default function AdminPage() {
                       title="Editar servicio"
                     >
                       <Edit className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDuplicateCatalogService(srv)}
+                      className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700"
+                      title="Duplicar servicio"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleToggleCatalogService(srv.id, srv.is_active)}
