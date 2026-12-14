@@ -2199,20 +2199,35 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         </div>
                       )}
                       <div>
-                        <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center justify-between mb-1 gap-2">
                           <label className="font-bold text-gray-700">
                             Banners Principales (URL o subir imagen)
                           </label>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setEditBanners((prev) => [...prev, ''])}
-                            className="gap-1 text-[11px]"
-                          >
-                            <Plus className="w-3 h-3" />
-                            <span>Agregar Banner</span>
-                          </Button>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setEditBanners((prev) => [...prev, ''])}
+                              className="gap-1 text-[11px]"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>Agregar Banner</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setEditBanners([]);
+                                setEditImageUrl('');
+                              }}
+                              className="gap-1 text-[11px] border-red-200 text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Eliminar Banner</span>
+                            </Button>
+                          </div>
                         </div>
                         <div className="space-y-2">
                           {editBanners.map((bUrl, bIdx) => (
