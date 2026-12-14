@@ -1758,13 +1758,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     }}
                     className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-gray-200"
                   />
+                  <label className="flex items-center gap-1 font-semibold text-gray-700 px-1.5">
+                    <input
+                      type="checkbox"
+                      checked={lnk.visible}
+                      onChange={(e) => {
+                        const next = [...footerServiceLinks];
+                        next[idx] = { ...next[idx], visible: e.target.checked };
+                        setFooterServiceLinks(next);
+                      }}
+                    />
+                    <span>Visible</span>
+                  </label>
                   <button
                     type="button"
                     onClick={() =>
                       setFooterServiceLinks((prev) => prev.filter((_, i) => i !== idx))
                     }
                     className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
-                    title="Quitar enlace"
+                    title="Eliminar enlace"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1813,13 +1825,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     }}
                     className="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-gray-200"
                   />
+                  <label className="flex items-center gap-1 font-semibold text-gray-700 px-1.5">
+                    <input
+                      type="checkbox"
+                      checked={lnk.visible}
+                      onChange={(e) => {
+                        const next = [...footerQuickLinks];
+                        next[idx] = { ...next[idx], visible: e.target.checked };
+                        setFooterQuickLinks(next);
+                      }}
+                    />
+                    <span>Visible</span>
+                  </label>
                   <button
                     type="button"
                     onClick={() =>
                       setFooterQuickLinks((prev) => prev.filter((_, i) => i !== idx))
                     }
                     className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
-                    title="Quitar enlace"
+                    title="Eliminar enlace"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
