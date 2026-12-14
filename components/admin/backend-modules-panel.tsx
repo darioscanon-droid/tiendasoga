@@ -26,6 +26,7 @@ import {
   Power,
   ArrowUp,
   ArrowDown,
+  GripVertical,
 } from 'lucide-react';
 
 type SubModule =
@@ -49,6 +50,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [customersList, setCustomersList] = useState<Record<string, unknown>[]>([]);
   const [categoriesList, setCategoriesList] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -942,6 +944,35 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
+  const handleDropReorder = async (
+    module: 'services' | 'categories',
+    fromIndex: number,
+    toIndex: number
+  ) => {
+    if (!accessToken || fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+    const reordered = [...items];
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+    setItems(reordered);
+    setDraggedIndex(null);
+
+    await Promise.all(
+      reordered.map((it, idx) =>
+        typeof it.id === 'string'
+          ? fetch(`/api/${module}/${it.id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({ sort_order: idx + 1 }),
+            })
+          : Promise.resolve()
+      )
+    );
+    setFeedback('Orden guardado en Supabase.');
+  };
+
   const handleMoveItem = async (
     module: 'services' | 'categories',
     index: number,
@@ -1274,9 +1305,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
           </div>
         ) : (
           <div className="divide-y divide-gray-100">
-            {items.map((item, idx) => (
-              <div key={String(item.id || item.key || idx)} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="space-y-0.5">
+            {items.map((item, idx) => {
+              const isReorderable = subModule === 'services' || subModule === 'categories';
+              return (
+              <div
+                key={String(item.id || item.key || idx)}
+                draggable={isReorderable}
+                onDragStart={() => isReorderable && setDraggedIndex(idx)}
+                onDragOver={(e) => {
+                  if (isReorderable) e.preventDefault();
+                }}
+                onDrop={() => {
+                  if (isReorderable && draggedIndex !== null) {
+                    handleDropReorder(subModule, draggedIndex, idx);
+                  }
+                }}
+                onDragEnd={() => setDraggedIndex(null)}
+                className={`p-4 flex flex-wrap items-center justify-between gap-3 text-xs transition-colors ${
+                  draggedIndex === idx ? 'bg-emerald-50/70 opacity-70' : ''
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  {isReorderable && (
+                    <div
+                      className="p-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 hover:text-brand-forest hover:border-brand-forest cursor-grab active:cursor-grabbing shrink-0"
+                      title="Arrastra con el mouse para cambiar el orden"
+                    >
+                      <GripVertical className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className="space-y-0.5">
                   <p className="font-bold text-brand-dark">
                     {String(
                       item.title ||
@@ -1305,6 +1363,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                             ''
                         )}
                   </p>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -1425,7 +1484,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>
