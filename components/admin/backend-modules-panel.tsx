@@ -1375,10 +1375,35 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 )}
                 {(subModule === 'services' || subModule === 'categories') && (
                   <div className="space-y-3 pt-2 border-t border-gray-100">
-                    <p className="font-bold text-gray-800">3 Bloques (Tarjetas Interactivas)</p>
-                    {[0, 1, 2].map((bIdx) => (
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">3 Bloques (Tarjetas Interactivas)</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditBlocks((prev) => [...prev, { title: '', desc: '', image: '' }])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Bloque</span>
+                      </Button>
+                    </div>
+                    {editBlocks.map((_, bIdx) => (
                       <div key={bIdx} className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
-                        <span className="font-bold text-brand-forest block">Bloque {bIdx + 1}</span>
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-brand-forest">Bloque {bIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditBlocks((prev) => prev.filter((_, i) => i !== bIdx))
+                            }
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
                         <input
                           value={editBlocks[bIdx]?.title || ''}
                           onChange={(e) => {
@@ -1910,9 +1935,34 @@ export function BackendModulesPanel({ accessToken }: Props) {
                           className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
                           placeholder="Título principal (Nuestro proceso de trabajo en 4 pasos claros y efectivos)"
                         />
-                        {[0, 1, 2, 3].map((sIdx) => (
+                        <div className="flex justify-end">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setEditWorkSteps((prev) => [...prev, { title: '', subtitle: '', image: '' }])
+                            }
+                            className="gap-1 text-[11px]"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Agregar Paso</span>
+                          </Button>
+                        </div>
+                        {editWorkSteps.map((_, sIdx) => (
                           <div key={sIdx} className="p-2.5 rounded-lg bg-white border border-gray-200 space-y-1.5">
-                            <span className="font-bold text-brand-forest">Paso 0{sIdx + 1}</span>
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-brand-forest">Paso 0{sIdx + 1}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditWorkSteps((prev) => prev.filter((_, i) => i !== sIdx))
+                                }
+                                className="text-red-600 hover:underline text-[11px] font-semibold"
+                              >
+                                Eliminar
+                              </button>
+                            </div>
                             <input
                               value={editWorkSteps[sIdx]?.title || ''}
                               onChange={(e) => {

@@ -71,7 +71,7 @@ export function DynamicWorkProcess() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {config.steps.slice(0, 4).map((step, idx) => (
+          {config.steps.map((step, idx) => (
             <div key={idx} className="flex flex-col items-center text-center space-y-4">
               <div className="relative w-40 h-40 rounded-2xl bg-white shadow-md border border-gray-100 overflow-hidden flex items-center justify-center p-2">
                 <Image
