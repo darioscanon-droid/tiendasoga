@@ -130,7 +130,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
   'paneles-solares': {
     catalogTitle: 'Paneles Solares',
     sku: 'SOGA-PV-MONO-585W',
-    mainTitle: 'Paneles Solares Fotovoltaicos Monocristalinos Tier-1 SOGA',
+    mainTitle: 'PANEL SOLAR BIFACIAL 720W',
     whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Paneles%20Solares%20Fotovoltaicos',
     summaryTitle: 'Paneles Solares Fotovoltaicos SOGA',
     summaryText:
