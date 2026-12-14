@@ -3974,8 +3974,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         <span>Activar bloque</span>
                       </label>
                     </div>
-                    {editWorkProcessEnabled && (
-                      <div className="space-y-2.5 p-3 rounded-xl bg-emerald-50/40 border border-emerald-200">
+                    <div className="space-y-2.5 p-3 rounded-xl bg-emerald-50/40 border border-emerald-200">
                         <input
                           value={editWorkProcessEyebrow}
                           onChange={(e) => setEditWorkProcessEyebrow(e.target.value)}
@@ -4083,7 +4082,6 @@ export function BackendModulesPanel({ accessToken }: Props) {
                           </div>
                         ))}
                       </div>
-                    )}
                   </div>
                 )}
                 {(subModule === 'services' || subModule === 'categories') && (
