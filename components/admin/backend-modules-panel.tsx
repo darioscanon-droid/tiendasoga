@@ -22,6 +22,8 @@ import {
   Edit,
   Trash2,
   Database,
+  Copy,
+  Power,
 } from 'lucide-react';
 
 type SubModule =
@@ -849,6 +851,58 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
+  const handleToggleServiceActive = async (item: Record<string, unknown>) => {
+    if (!accessToken || typeof item.id !== 'string') return;
+    const nextActive = item.is_active === false;
+    const res = await fetch(`/api/services/${item.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ is_active: nextActive }),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback(nextActive ? 'Servicio activado.' : 'Servicio desactivado.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo cambiar el estado del servicio.');
+    }
+  };
+
+  const handleDuplicateService = async (item: Record<string, unknown>) => {
+    if (!accessToken) return;
+    const baseSlug = String(item.slug || 'servicio');
+    const uniqueSuffix = Date.now().toString().slice(-5);
+    const res = await fetch('/api/services', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        slug: `${baseSlug}-copia-${uniqueSuffix}`,
+        title: `${String(item.title || 'Servicio')} (Copia)`,
+        category: String(item.category || 'Gestión Ambiental'),
+        short_desc: String(item.short_desc || item.title || 'Servicio Tienda SOGA'),
+        full_desc: String(item.full_desc || item.short_desc || 'Servicio Tienda SOGA'),
+        icon_name: String(item.icon_name || 'ShieldCheck'),
+        image_url: String(item.image_url || '/images/hero-bg.jpg'),
+        base_price: Number(item.base_price || 0),
+        duration: item.duration ? String(item.duration) : null,
+        is_active: true,
+      }),
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      setFeedback('Servicio duplicado correctamente.');
+      loadData();
+    } else {
+      setFeedback(json.error || 'No se pudo duplicar el servicio.');
+    }
+  };
+
   const handleDeleteProduct = async (id: string) => {
     if (!accessToken) return;
     const res = await fetch(`/api/products/${id}`, {
@@ -1238,6 +1292,29 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
+                  )}
+
+                  {subModule === 'services' && typeof item.id === 'string' && (
+                    <>
+                      <button
+                        onClick={() => handleDuplicateService(item)}
+                        className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700"
+                        title="Duplicar servicio"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleToggleServiceActive(item)}
+                        className={`p-1.5 rounded-lg border ${
+                          item.is_active === false
+                            ? 'border-emerald-200 hover:bg-emerald-50 text-emerald-700'
+                            : 'border-amber-200 hover:bg-amber-50 text-amber-700'
+                        }`}
+                        title={item.is_active === false ? 'Activar servicio' : 'Desactivar servicio'}
+                      >
+                        <Power className="w-3.5 h-3.5" />
+                      </button>
+                    </>
                   )}
 
                   {subModule === 'products' && typeof item.id === 'string' && (
