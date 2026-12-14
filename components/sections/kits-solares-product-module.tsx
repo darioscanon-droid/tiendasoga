@@ -227,7 +227,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       {
         id: '100w',
         label: 'Luminaria Solar 100W (Vías / Conjuntos)',
-        price: '$ 720.000',
+        price: 'Cotizar',
         badge: 'Más Vendido',
         uso: 'Vías internas, parqueaderos y conjuntos',
         sistema: 'All-in-One LED + Sensor Radar',
