@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Tag,
   AlertCircle,
+  Power,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +50,89 @@ export default function AdminPage() {
   const [editStatus, setEditStatus] = useState<StoredLead['status']>('NEW');
   const [editNotes, setEditNotes] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
+
+  // Live DB Services state
+  const [dbServices, setDbServices] = useState<
+    {
+      id: string;
+      slug: string;
+      title: string;
+      category: string;
+      short_desc: string;
+      base_price: number;
+      duration: string | null;
+      is_active: boolean;
+    }[]
+  >([]);
+  const [editingService, setEditingService] = useState<{
+    id: string;
+    title: string;
+    category: string;
+    short_desc: string;
+    base_price: string;
+    duration: string;
+    is_active: boolean;
+  } | null>(null);
+
+  const fetchDbServices = useCallback(async (tokenOverride?: string) => {
+    const token = tokenOverride || accessToken;
+    if (!token) return;
+    try {
+      const res = await fetch('/api/services?includeInactive=true&limit=100', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (res.ok && json.success && Array.isArray(json.data) && json.data.length > 0) {
+        setDbServices(json.data);
+      }
+    } catch {
+      // Fallback to SERVICES_DATA
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    if (accessToken && activeTab === 'services') {
+      fetchDbServices(accessToken);
+    }
+  }, [accessToken, activeTab, fetchDbServices]);
+
+  const handleToggleCatalogService = async (id: string, currentActive: boolean) => {
+    if (!accessToken) return;
+    const res = await fetch(`/api/services/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ is_active: !currentActive }),
+    });
+    if (res.ok) {
+      fetchDbServices();
+    }
+  };
+
+  const handleSaveCatalogService = async () => {
+    if (!accessToken || !editingService) return;
+    const res = await fetch(`/api/services/${editingService.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        title: editingService.title,
+        category: editingService.category,
+        short_desc: editingService.short_desc,
+        base_price: Number(editingService.base_price) || 0,
+        duration: editingService.duration || null,
+        is_active: editingService.is_active,
+      }),
+    });
+    if (res.ok) {
+      setEditingService(null);
+      fetchDbServices();
+    }
+  };
 
   const fetchLeads = useCallback(async (tokenOverride?: string) => {
     const token = tokenOverride || accessToken;
@@ -579,26 +663,71 @@ export default function AdminPage() {
       {/* TAB 2: SERVICES MANAGEMENT */}
       {activeTab === 'services' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {SERVICES_DATA.map((srv) => (
+          {(dbServices.length > 0
+            ? dbServices
+            : SERVICES_DATA.map((s) => ({
+                id: s.id,
+                slug: s.slug,
+                title: s.title,
+                category: s.category,
+                short_desc: s.shortDesc,
+                base_price: s.basePrice,
+                duration: s.duration || null,
+                is_active: true,
+              }))
+          ).map((srv) => (
             <Card key={srv.id} className="p-6 bg-white border border-gray-200 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <Badge variant="success">Servicio Activo</Badge>
-                  <span className="text-xs font-mono text-gray-400">{srv.id}</span>
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <Badge variant={srv.is_active ? 'success' : 'default'}>
+                    {srv.is_active ? 'Servicio Activo' : 'Inactivo'}
+                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() =>
+                        setEditingService({
+                          id: srv.id,
+                          title: srv.title,
+                          category: srv.category,
+                          short_desc: srv.short_desc,
+                          base_price: String(srv.base_price || 0),
+                          duration: srv.duration || '',
+                          is_active: srv.is_active,
+                        })
+                      }
+                      className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700"
+                      title="Editar servicio"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleToggleCatalogService(srv.id, srv.is_active)}
+                      className={`p-1.5 rounded-lg border ${
+                        srv.is_active
+                          ? 'border-amber-200 hover:bg-amber-50 text-amber-700'
+                          : 'border-emerald-200 hover:bg-emerald-50 text-emerald-700'
+                      }`}
+                      title={srv.is_active ? 'Desactivar servicio' : 'Activar servicio'}
+                    >
+                      <Power className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
                 <h3 className="text-lg font-bold text-brand-dark mb-1 font-display">
                   {srv.title}
                 </h3>
-                <p className="text-xs text-gray-500 mb-4">{srv.shortDesc}</p>
+                <p className="text-xs text-gray-500 mb-4">{srv.short_desc}</p>
                 <div className="text-xs space-y-1 text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-100">
                   <p><strong>Categoría:</strong> {srv.category}</p>
-                  <p><strong>Tarifa Base:</strong> ${srv.basePrice.toLocaleString('es-CO')} COP</p>
-                  <p><strong>Duración Estimada:</strong> {srv.duration}</p>
+                  <p><strong>Tarifa Base:</strong> ${Number(srv.base_price || 0).toLocaleString('es-CO')} COP</p>
+                  <p><strong>Duración Estimada:</strong> {srv.duration || 'Según alcance'}</p>
                 </div>
               </div>
               <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-xs">
-                <span className="text-emerald-700 font-semibold">✓ Visible en portal público</span>
-                <span className="text-gray-400">Modo Producción</span>
+                <span className={srv.is_active ? 'text-emerald-700 font-semibold' : 'text-gray-400 font-semibold'}>
+                  {srv.is_active ? '✓ Visible en portal público' : 'Oculto en portal público'}
+                </span>
+                <span className="text-gray-400 font-mono">{srv.id}</span>
               </div>
             </Card>
           ))}
@@ -607,6 +736,79 @@ export default function AdminPage() {
 
       {/* Tab Content 3: Módulos Backend Supabase */}
       {activeTab === 'backend' && <BackendModulesPanel accessToken={accessToken} />}
+
+      {/* Edit Service Modal */}
+      {editingService && (
+        <Modal
+          isOpen={Boolean(editingService)}
+          onClose={() => setEditingService(null)}
+          title={`Editar Servicio: ${editingService.title}`}
+          maxWidth="md"
+        >
+          <div className="space-y-4 text-xs">
+            <div>
+              <label className="font-bold text-gray-700 block mb-1">Título</label>
+              <input
+                value={editingService.title}
+                onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Categoría</label>
+                <input
+                  value={editingService.category}
+                  onChange={(e) => setEditingService({ ...editingService, category: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Tarifa Base (COP)</label>
+                <input
+                  type="number"
+                  value={editingService.base_price}
+                  onChange={(e) => setEditingService({ ...editingService, base_price: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="font-bold text-gray-700 block mb-1">Duración Estimada</label>
+              <input
+                value={editingService.duration}
+                onChange={(e) => setEditingService({ ...editingService, duration: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200"
+              />
+            </div>
+            <div>
+              <label className="font-bold text-gray-700 block mb-1">Descripción corta</label>
+              <textarea
+                rows={3}
+                value={editingService.short_desc}
+                onChange={(e) => setEditingService({ ...editingService, short_desc: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200"
+              />
+            </div>
+            <label className="flex items-center gap-2 font-semibold">
+              <input
+                type="checkbox"
+                checked={editingService.is_active}
+                onChange={(e) => setEditingService({ ...editingService, is_active: e.target.checked })}
+              />
+              <span>Servicio Activo</span>
+            </label>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditingService(null)}>
+                Cancelar
+              </Button>
+              <Button size="sm" onClick={handleSaveCatalogService}>
+                Guardar Cambios
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {/* Edit / Manage Lead Modal */}
       {selectedLead && (
