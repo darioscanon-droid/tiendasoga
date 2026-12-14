@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria';
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica';
 
 interface GalleryImg {
   id: number;
@@ -301,6 +301,54 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { label: 'Configuraciones', value: 'Puntos ecológicos de 2, 3 y 4 puestos, y contenedores con ruedas' },
       { label: 'Señalización', value: 'Rótulos, pictogramas y personalización con identidad SOGA' },
       { label: 'Aplicaciones', value: 'Empresas, industrias, instituciones, centros comerciales y zonas comunes' },
+    ],
+  },
+  'linea-ecologica': {
+    catalogTitle: 'Línea Ecológica',
+    sku: 'SOGA-ECO-BIO',
+    mainTitle: 'Línea Ecológica e Insumos Biodegradables',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Línea%20Ecológica%20e%20Insumos%20Biodegradables',
+    summaryTitle: 'Insumos Biodegradables SOGA',
+    summaryText:
+      'ofrecen alternativas 100% biodegradables, compostables y libres de plásticos de un solo uso para empresas, restaurantes, hoteles e instituciones comprometidas con la sostenibilidad ambiental.',
+    gallery: [
+      { id: 1, src: '/images/linea-ecologica-1.jpg', alt: 'Línea Ecológica SOGA' },
+      { id: 2, src: '/images/linea-ecologica-2.jpg', alt: 'Insumos Biodegradables SOGA' },
+    ],
+    configs: [
+      {
+        id: 'empaques-biodegradables',
+        label: 'Empaques y Contenedores Biodegradables',
+        price: 'Cotizar',
+        badge: '100% Compostable',
+        uso: 'Restaurantes, casinos empresariales, hoteles y catering',
+        sistema: 'Fibra de caña de azúcar (bagazo) y papel kraft certificado',
+        almacenamiento: 'Apto para alimentos calientes y fríos, libre de BPA',
+      },
+      {
+        id: 'menaje-ecologico',
+        label: 'Menaje y Cubiertos Ecológicos',
+        price: 'Cotizar',
+        badge: 'Cero Plástico',
+        uso: 'Eventos corporativos, cafeterías e instituciones',
+        sistema: 'PLA vegetal, bambú y madera certificada FSC',
+        almacenamiento: 'Degradación rápida bajo compostaje industrial y doméstico',
+      },
+      {
+        id: 'aseo-biodegradable',
+        label: 'Insumos de Aseo Biodegradables',
+        price: 'Cotizar',
+        badge: 'Eco-Certificado',
+        uso: 'Limpieza institucional, oficinas, industrias y conjuntos',
+        sistema: 'Fórmulas biodegradables libres de fosfatos y solventes tóxicos',
+        almacenamiento: 'Presentaciones en galón, garrafa 20L y caneca',
+      },
+    ],
+    specs: [
+      { label: 'Certificación', value: 'Materiales 100% biodegradables y compostables (libre de plásticos de un solo uso)' },
+      { label: 'Materiales', value: 'Bagazo de caña de azúcar, PLA vegetal, bambú y papel kraft' },
+      { label: 'Aplicaciones', value: 'Empresas, hoteles, restaurantes, casinos, eventos e instituciones' },
+      { label: 'Normativa', value: 'Cumplimiento Ley 2232 de 2022 (Reducción de plásticos de un solo uso)' },
     ],
   },
 };

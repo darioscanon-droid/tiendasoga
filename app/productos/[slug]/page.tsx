@@ -267,6 +267,7 @@ export default function ProductDetailPage({ params }: Props) {
           <InteractiveLineaEcologicaCards />
           <AboutSection isLineaEcologica hideMisionAndVision hideFeaturePillarsOnly hideWorkProcessOnly />
           <LineaEcologicaCarouselSection />
+          <KitsSolaresProductModule variant="linea-ecologica" />
         </>
       )}
 
