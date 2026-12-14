@@ -463,7 +463,9 @@ export function SolarProductDetailView({
                 <span>Energía Renovable Certificada</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-brand-dark font-display tracking-tight">
-                {data.mainTitle}
+                {variant === 'lamparas-solares' || variant === 'paneles-solares'
+                  ? selectedConfig.label
+                  : data.mainTitle}
               </h2>
               <div className="flex items-center gap-2 pt-1">
                 <div className="flex items-center text-amber-400">
