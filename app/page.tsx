@@ -10,8 +10,9 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <AboutSection />
+      <AboutSection hideWorkProcessOnly />
       <ServicesGridSection />
+      <AboutSection hideTiendaSogaOnly hideMisionAndVision hideFeaturePillarsOnly />
       <ProjectsCarouselSection />
       <StatsCounterSection />
       <ContactSection />
