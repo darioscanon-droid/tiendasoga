@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { ArrowRight, ChevronRight, ChevronLeft, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, ChevronLeft, Play, Pause, X } from 'lucide-react';
 
 interface AsesoriaCard {
   id: number;
@@ -168,19 +168,48 @@ export function AuditoriaAsesoriaSection() {
   );
 
   return (
-    <section id="auditoria-asesoria" className="py-20 bg-white relative overflow-hidden">
+    <section id="auditoria-asesoria" className="py-20 bg-[#142314] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <span className="text-2xl">🌟</span>
-            <span className="text-xl sm:text-2xl font-black text-brand-dark font-display tracking-tight">
-              Nuestros servicios
-            </span>
+        {/* Header with Play/Prev/Next controls */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2">
+              <span className="text-amber-400 text-lg">🌟</span>
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-400">
+                Nuestros servicios
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white font-display tracking-tight leading-tight">
+              Servicios de Asesoría a nuestros clientes
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-dark font-display tracking-tight leading-tight">
-            Servicios de Asesoría a nuestros clientes
-          </h2>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Reproducir carrusel' : 'Pausar carrusel'}
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-emerald-400 flex items-center justify-center transition-colors"
+            >
+              {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage((prev) => (prev - 1 + totalPages) % totalPages)}
+              aria-label="Servicios anteriores"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage((prev) => (prev + 1) % totalPages)}
+              aria-label="Siguientes servicios"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* 2 Filas Dinámicas (6 tarjetas por vista) */}
