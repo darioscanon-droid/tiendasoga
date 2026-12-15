@@ -116,9 +116,19 @@ const HERO_SLIDES: Slide[] = [
     image: '/images/banner-pesv.jpg',
     imageAlt: 'Planes Estratégicos de Seguridad Vial (PESV) SOGA',
   },
+  {
+    id: 9,
+    titlePrefix: 'Planes de Emergencia por Derrames de Hidrocarburos (PEC)',
+    description:
+      'Planes de Contingencia para el manejo y control de derrames de hidrocarburos y sustancias nocivas (Decreto 1076 / 321).',
+    primaryCtaText: 'Cotice Aquí',
+    primaryCtaLink: '#contact',
+    image: '/images/banner-absorbentes-3.png',
+    imageAlt: 'Planes de Emergencia por Derrames de Hidrocarburos (PEC) SOGA',
+  },
 ];
 
-const BOTTOM_OVERLAY_SLIDE_IDS = new Set([1, 3, 5, 6, 7, 8]);
+const BOTTOM_OVERLAY_SLIDE_IDS = new Set([1, 3, 5, 6, 7, 8, 9]);
 
 export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
