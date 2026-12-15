@@ -100,9 +100,9 @@ const HERO_SLIDES: Slide[] = [
   },
   {
     id: 7,
-    titlePrefix: 'Tratamiento de Aguas',
+    titlePrefix: 'Gestión Integral de Residuos (PGIRS)',
     description:
-      'Plantas PTAR, PTAP, potabilización y reutilización de aguas residuales e industriales.',
+      'Diseño, actualización y ejecución del Plan de Gestión Integral de Residuos Sólidos institucionales y peligrosos.',
     primaryCtaText: 'Solicitar Asesoría y Cotización',
     primaryCtaLink: '#contact',
     image: '/images/banner-tratamiento-aguas-hd.png',
