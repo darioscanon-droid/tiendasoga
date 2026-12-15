@@ -102,13 +102,13 @@ const HERO_SLIDES: Slide[] = [
   },
   {
     id: 7,
-    titlePrefix: 'Gestión Integral de Residuos (PGIRS)',
+    titlePrefix: 'Planes Estratégicos de Seguridad Vial (PESV)',
     description:
-      'Diseño, actualización y ejecución del Plan de Gestión Integral de Residuos Sólidos institucionales y peligrosos.',
+      'Diseño, actualización y articulación del PESV bajo la Resolución 40595 de 2022 del Ministerio de Transporte.',
     primaryCtaText: 'Solicitar Asesoría y Cotización',
     primaryCtaLink: '#contact',
-    image: '/images/banner-tratamiento-aguas-hd.png',
-    imageAlt: 'Tratamiento de Aguas PTAR y PTAP - Ingeniería Hídrica SOGA',
+    image: '/images/banner-pesv.jpg',
+    imageAlt: 'Planes Estratégicos de Seguridad Vial (PESV) SOGA',
   },
 ];
 
