@@ -8,8 +8,6 @@ import {
   ShieldCheck,
   Activity,
   HeartHandshake,
-  ChevronLeft,
-  ChevronRight,
   Play,
   Pause,
   Users2,
@@ -389,7 +387,6 @@ export function SgSstAsesoriaServicesSection() {
             />
           ))}
         </div>
-      </div>
 
       {/* Interactive Detail Modal */}
       {selectedService && (
