@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   FileText,
@@ -8,6 +8,10 @@ import {
   ShieldCheck,
   Activity,
   HeartHandshake,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Pause,
   Users2,
   ArrowRight,
   CheckCircle2,
@@ -199,45 +203,78 @@ export function SgSstAsesoriaServicesSection() {
   const [selectedService, setSelectedService] = useState<AsesoriaService | null>(null);
   const [activeCategory, setActiveCategory] = useState<'all' | 'implementacion' | 'auditoria' | 'salud'>('all');
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [startIndex, setStartIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   const filteredServices = ASESORIA_SERVICES.filter(
     (item) => activeCategory === 'all' || item.category === activeCategory
   );
 
-  return (
-    <section className="py-20 bg-[#f4f7f4]/80 relative overflow-hidden border-t border-gray-100">
-      {/* Background soft ambient accents */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-600/5 rounded-full blur-3xl pointer-events-none" />
+  useEffect(() => {
+    if (!isPlaying || filteredServices.length <= 1) return;
+    const timer = setInterval(() => {
+      setStartIndex((prev) => (prev + 1) % filteredServices.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isPlaying, filteredServices.length]);
 
+  const safeStart = filteredServices.length > 0 ? startIndex % filteredServices.length : 0;
+  const orderedServices = [
+    ...filteredServices.slice(safeStart),
+    ...filteredServices.slice(0, safeStart),
+  ];
+
+  return (
+    <section className="py-20 bg-[#142314] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with twin leaves badge */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <div className="relative w-8 h-8">
-              <Image
-                src="/images/futuro-verde-badge.png"
-                alt="Icono hojas SOGA"
-                fill
-                className="object-contain"
-              />
-            </div>
+        {/* Section Header with Play/Prev/Next controls */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+          <div className="space-y-2">
+            <p className="text-xs sm:text-sm font-extrabold text-emerald-400 uppercase tracking-widest font-display">
+              AUDITORÍAS DE CUMPLIMIENTO LEGAL
+            </p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white font-display tracking-tight leading-tight">
+              Servicios que Asesoramos
+            </h2>
+            <p className="text-sm sm:text-base text-gray-300 font-medium max-w-2xl pt-1">
+              Soluciones integrales y acompañamiento especializado para estructurar, auditar y operar con total tranquilidad el Sistema de Gestión de Seguridad y Salud en el Trabajo.
+            </p>
           </div>
 
-          <p className="text-xs sm:text-sm font-extrabold text-emerald-800 uppercase tracking-widest font-display">
-            AUDITORÍAS DE CUMPLIMIENTO LEGAL
-          </p>
+          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              aria-label={isPlaying ? 'Pausar carrusel' : 'Reproducir carrusel'}
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-emerald-400 flex items-center justify-center transition-colors"
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setStartIndex((prev) => (prev - 1 + filteredServices.length) % Math.max(1, filteredServices.length))
+              }
+              aria-label="Anterior"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setStartIndex((prev) => (prev + 1) % Math.max(1, filteredServices.length))
+              }
+              aria-label="Siguiente"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-dark font-display tracking-tight leading-tight">
-            Servicios que Asesoramos
-          </h2>
-
-          <p className="text-sm sm:text-base text-gray-600 font-medium max-w-2xl mx-auto pt-1">
-            Soluciones integrales y acompañamiento especializado para estructurar, auditar y operar con total tranquilidad el Sistema de Gestión de Seguridad y Salud en el Trabajo.
-          </p>
-
-          {/* Interactive Category Filter Pills */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        {/* Interactive Category Filter Pills */}
+        <div className="mb-10 flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setActiveCategory('all')}
@@ -287,7 +324,7 @@ export function SgSstAsesoriaServicesSection() {
 
         {/* 6 Cards Interactive Responsive Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-          {filteredServices.map((service, index) => (
+          {orderedServices.map((service, index) => (
             <div
               key={service.id}
               className="bg-white rounded-2xl border border-gray-100/90 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-6 sm:p-8 flex flex-col justify-between text-center relative group overflow-hidden"
