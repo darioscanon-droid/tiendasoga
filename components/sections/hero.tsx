@@ -49,7 +49,9 @@ const HERO_SLIDES: Slide[] = [
     id: 1,
     badge: 'Ingeniería Fotovoltaica & Energía Solar SOGA',
     badgeIcon: Sparkles,
-    cleanSlide: true,
+    titlePrefix: 'Instalación de paneles solares',
+    primaryCtaText: 'Cotice Aquí',
+    primaryCtaLink: '#contact',
     image: '/images/banner-soga-solar-nosotros.jpg',
     imageAlt: 'Ingenieros SOGA instalando paneles solares fotovoltaicos',
   },
@@ -112,7 +114,7 @@ const HERO_SLIDES: Slide[] = [
   },
 ];
 
-const BOTTOM_OVERLAY_SLIDE_IDS = new Set([5, 6, 7, 8]);
+const BOTTOM_OVERLAY_SLIDE_IDS = new Set([1, 5, 6, 7, 8]);
 
 export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
