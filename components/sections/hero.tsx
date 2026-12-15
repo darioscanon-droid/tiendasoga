@@ -92,9 +92,11 @@ const HERO_SLIDES: Slide[] = [
   },
   {
     id: 6,
-    badge: 'Puntos de Acopio & Trazabilidad PGIRS',
-    badgeIcon: Sparkles,
-    cleanSlide: true,
+    titlePrefix: 'Gestión Integral de Residuos (PGIRS)',
+    description:
+      'Diseño, actualización y ejecución del Plan de Gestión Integral de Residuos Sólidos institucionales y peligrosos.',
+    primaryCtaText: 'Solicitar Asesoría y Cotización',
+    primaryCtaLink: '#contact',
     image: '/images/banner-pgirs-2.jpg',
     imageAlt: 'Punto de Acopio PGIRS y equipo técnico SOGA en planta industrial',
   },
@@ -110,7 +112,7 @@ const HERO_SLIDES: Slide[] = [
   },
 ];
 
-const BOTTOM_OVERLAY_SLIDE_IDS = new Set([5, 7, 8]);
+const BOTTOM_OVERLAY_SLIDE_IDS = new Set([5, 6, 7, 8]);
 
 export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
