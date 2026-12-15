@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { ArrowRight, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, ChevronLeft, X } from 'lucide-react';
 
 interface AsesoriaCard {
   id: number;
@@ -148,6 +148,24 @@ const AUDITORIA_ASESORIA_CARDS: AsesoriaCard[] = [
 
 export function AuditoriaAsesoriaSection() {
   const [activeCard, setActiveCard] = useState<AsesoriaCard | null>(null);
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const ITEMS_PER_PAGE = 6; // 2 filas x 3 tarjetas
+  const totalPages = Math.max(1, Math.ceil(AUDITORIA_ASESORIA_CARDS.length / ITEMS_PER_PAGE));
+
+  useEffect(() => {
+    if (paused || totalPages <= 1) return;
+    const timer = setInterval(() => {
+      setPage((prev) => (prev + 1) % totalPages);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [paused, totalPages]);
+
+  const visibleCards = AUDITORIA_ASESORIA_CARDS.slice(
+    page * ITEMS_PER_PAGE,
+    page * ITEMS_PER_PAGE + ITEMS_PER_PAGE
+  );
 
   return (
     <section id="auditoria-asesoria" className="py-20 bg-white relative overflow-hidden">
@@ -165,9 +183,13 @@ export function AuditoriaAsesoriaSection() {
           </h2>
         </div>
 
-        {/* 8 Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {AUDITORIA_ASESORIA_CARDS.map((card) => (
+        {/* 2 Filas Dinámicas (6 tarjetas por vista) */}
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {visibleCards.map((card) => (
             <div
               key={card.id}
               className="bg-white rounded-2xl border border-gray-100 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden group"
@@ -232,6 +254,40 @@ export function AuditoriaAsesoriaSection() {
             </div>
           ))}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setPage((prev) => (prev - 1 + totalPages) % totalPages)}
+              className="p-2.5 rounded-full bg-gray-100 hover:bg-emerald-50 text-brand-dark border border-gray-200 transition-colors"
+              aria-label="Servicios anteriores"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2">
+              {Array.from({ length: totalPages }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setPage(idx)}
+                  aria-label={`Página ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all ${
+                    idx === page ? 'w-7 bg-emerald-600' : 'w-2.5 bg-gray-300 hover:bg-gray-400'
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setPage((prev) => (prev + 1) % totalPages)}
+              className="p-2.5 rounded-full bg-gray-100 hover:bg-emerald-50 text-brand-dark border border-gray-200 transition-colors"
+              aria-label="Siguientes servicios"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Expanded Details Modal */}
