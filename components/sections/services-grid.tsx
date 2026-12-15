@@ -46,7 +46,10 @@ export function ServicesGridSection() {
       .then((r) => (r.ok ? r.json() : null))
       .then((rows) => {
         if (Array.isArray(rows) && rows.length > 0) {
-          const active = rows.filter((s: ServiceItem & { active?: boolean }) => s.active !== false);
+          const active = rows.filter(
+            (s: ServiceItem & { active?: boolean; is_active?: boolean }) =>
+              s.is_active !== false && s.active !== false
+          );
           if (active.length > 0) setServices(active);
         }
       })

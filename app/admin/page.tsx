@@ -805,6 +805,23 @@ export default function AdminPage() {
                     >
                       <Power className="w-3.5 h-3.5" />
                     </button>
+                    <button
+                      onClick={async () => {
+                        if (!accessToken) return;
+                        if (!confirm(`¿Quitar "${srv.title}" del catálogo?`)) return;
+                        const res = await fetch(`/api/services?id=${encodeURIComponent(srv.id)}`, {
+                          method: 'DELETE',
+                          headers: { Authorization: `Bearer ${accessToken}` },
+                        });
+                        if (res.ok) {
+                          fetchDbServices();
+                        }
+                      }}
+                      className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
+                      title="Quitar servicio"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
                 <h3 className="text-lg font-bold text-brand-dark mb-1 font-display">
