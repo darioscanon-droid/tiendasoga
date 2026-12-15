@@ -12,8 +12,8 @@ export default function HomePage() {
     <>
       <HeroSection />
       <AboutSection />
-      <FeaturesSection />
       <ServicesGridSection />
+      <FeaturesSection />
       <ProjectsCarouselSection />
       <StatsCounterSection />
       <ContactSection />
