@@ -102,13 +102,13 @@ const HERO_SLIDES: Slide[] = [
   },
   {
     id: 7,
-    titlePrefix: 'Gestión Integral de Residuos (PGIRS)',
+    titlePrefix: 'Auditoría de Estándares Mínimos del SG-SST',
     description:
-      'Diseño, actualización y ejecución del Plan de Gestión Integral de Residuos Sólidos institucionales y peligrosos.',
+      'Revisión y auditoría de cumplimiento normativo bajo los estándares mínimos de la Resolución 0312 de 2019.',
     primaryCtaText: 'Solicitar Asesoría y Cotización',
     primaryCtaLink: '#contact',
-    image: '/images/banner-tratamiento-aguas-hd.png',
-    imageAlt: 'Tratamiento de Aguas PTAR y PTAP - Ingeniería Hídrica SOGA',
+    image: '/images/banner-auditoria-estandares-sgsst.jpg',
+    imageAlt: 'Auditoría de Estándares Mínimos del SG-SST SOGA',
   },
 ];
 
