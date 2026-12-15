@@ -70,7 +70,11 @@ const HERO_SLIDES: Slide[] = [
     id: 3,
     badge: 'Seguridad y Salud Laboral & Gestión de Riesgos',
     badgeIcon: Sparkles,
-    cleanSlide: true,
+    titlePrefix: 'SG-SST - Seguridad y Salud Laboral',
+    description:
+      'Implementación, auditoría y administración integral del Sistema de Gestión de Seguridad y Salud en el Trabajo.',
+    primaryCtaText: 'Cotice Aquí',
+    primaryCtaLink: '#contact',
     image: '/images/sg-sst-collage.jpg',
     imageAlt: 'SOGA SG-SST - Auditoría y gestión de seguridad y salud en el trabajo',
   },
@@ -114,7 +118,7 @@ const HERO_SLIDES: Slide[] = [
   },
 ];
 
-const BOTTOM_OVERLAY_SLIDE_IDS = new Set([1, 5, 6, 7, 8]);
+const BOTTOM_OVERLAY_SLIDE_IDS = new Set([1, 3, 5, 6, 7, 8]);
 
 export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
