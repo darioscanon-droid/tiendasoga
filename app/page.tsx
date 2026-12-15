@@ -1,6 +1,5 @@
 import React from 'react';
 import { HeroSection } from '@/components/sections/hero';
-import { FeaturesSection } from '@/components/sections/features';
 import { AboutSection } from '@/components/sections/about';
 import { ServicesGridSection } from '@/components/sections/services-grid';
 import { ProjectsCarouselSection } from '@/components/sections/projects-carousel';
@@ -13,7 +12,6 @@ export default function HomePage() {
       <HeroSection />
       <AboutSection />
       <ServicesGridSection />
-      <FeaturesSection />
       <ProjectsCarouselSection />
       <StatsCounterSection />
       <ContactSection />
