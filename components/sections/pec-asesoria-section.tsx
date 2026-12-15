@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
 
 interface PecAsesoriaCard {
   id: number;
@@ -116,30 +116,76 @@ const PEC_ASESORIA_CARDS: PecAsesoriaCard[] = [
 
 export function PecAsesoriaSection() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [startIndex, setStartIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  useEffect(() => {
+    if (!isPlaying || PEC_ASESORIA_CARDS.length <= 1) return;
+    const timer = setInterval(() => {
+      setStartIndex((prev) => (prev + 1) % PEC_ASESORIA_CARDS.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
+
+  const orderedCards = [
+    ...PEC_ASESORIA_CARDS.slice(startIndex),
+    ...PEC_ASESORIA_CARDS.slice(0, startIndex),
+  ];
 
   const toggleExpand = (id: number) => {
     setExpandedId((prev) => (prev === id ? null : id));
   };
 
   return (
-    <section className="py-16 sm:py-20 bg-gray-50/50 border-t border-gray-100 relative overflow-hidden">
+    <section className="py-16 sm:py-20 bg-[#142314] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header centered */}
-        <div className="text-center space-y-3 mb-14">
-          <div className="inline-flex items-center gap-2">
-            <span className="text-amber-500 text-xl">☀️</span>
-            <span className="text-2xl sm:text-3xl font-black text-gray-900 font-display tracking-tight">
-              Nuestros servicios
-            </span>
+        {/* Header with Play/Prev/Next controls */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2">
+              <span className="text-amber-400 text-lg">☀️</span>
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-400">
+                Nuestros servicios
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white font-display tracking-tight">
+              Servicios de Asesoría a nuestros clientes
+            </h2>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-emerald-800 font-display tracking-tight">
-            Servicios de Asesoría a nuestros clientes
-          </h2>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              aria-label={isPlaying ? 'Pausar carrusel' : 'Reproducir carrusel'}
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-emerald-400 flex items-center justify-center transition-colors"
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setStartIndex((prev) => (prev - 1 + PEC_ASESORIA_CARDS.length) % PEC_ASESORIA_CARDS.length)
+              }
+              aria-label="Anterior"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setStartIndex((prev) => (prev + 1) % PEC_ASESORIA_CARDS.length)}
+              aria-label="Siguiente"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* 6 Interactive Dynamic Cards Grid (3 columns on desktop) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {PEC_ASESORIA_CARDS.map((card) => {
+          {orderedCards.map((card) => {
             const isExpanded = expandedId === card.id;
 
             return (
