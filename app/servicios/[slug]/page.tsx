@@ -553,14 +553,16 @@ export default function ServiceDetailPage({ params }: Props) {
                 service.slug === 'auditoria-estandares-minimos-sg-sst' ||
                 service.slug === 'planes-estrategicos-seguridad-vial-pesv' ||
                 service.slug === 'sistema-gestion-ambiental-sga' ||
-                service.slug === 'auditoria-ambiental'
+                service.slug === 'auditoria-ambiental' ||
+                service.slug === 'diseno-implementacion-sg-sst'
                   ? 'object-cover opacity-100 contrast-[1.05]'
                   : 'object-cover opacity-60 brightness-90'
               }`}
               sizes="100vw"
             />
             {service.slug !== 'sistema-gestion-ambiental-sga' &&
-              service.slug !== 'auditoria-ambiental' && (
+              service.slug !== 'auditoria-ambiental' &&
+              service.slug !== 'diseno-implementacion-sg-sst' && (
               <div
                 className={`absolute inset-0 ${
                   service.slug === 'linternas-antiexplosion-fulton' ||
