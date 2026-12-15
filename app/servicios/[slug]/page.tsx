@@ -559,7 +559,8 @@ export default function ServiceDetailPage({ params }: Props) {
               }`}
               sizes="100vw"
             />
-            {service.slug !== 'sistema-gestion-ambiental-sga' && (
+            {service.slug !== 'sistema-gestion-ambiental-sga' &&
+              service.slug !== 'auditoria-ambiental' && (
               <div
                 className={`absolute inset-0 ${
                   service.slug === 'linternas-antiexplosion-fulton' ||
