@@ -2,6 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getSupabaseAdmin } from '@/lib/supabase';
 import { Metadata } from 'next';
 import {
   ShieldCheck,
@@ -410,10 +411,39 @@ export default function ServiceDetailPage({ params }: Props) {
   // Related other services
   const relatedServices = SERVICES_DATA.filter((s) => s.id !== service.id).slice(0, 3);
 
+  let customBanners: string[] = [];
+  try {
+    const sb = getSupabaseAdmin();
+    const { data: blockRow } = await sb
+      .from('site_settings')
+      .select('value')
+      .eq('key', `page_blocks_${service.slug}`)
+      .maybeSingle();
+    const val = blockRow?.value as { custom_banners?: string[] } | null;
+    if (Array.isArray(val?.custom_banners)) {
+      customBanners = val.custom_banners.filter((u) => typeof u === 'string' && u.trim());
+    }
+  } catch {
+    // ignore
+  }
+
   return (
     <main className="min-h-screen bg-gray-50">
       {/* Hero Banner for the Service */}
-      {service.slug === 'gestion-integral-residuos-pgirs' ? (
+      {customBanners.length > 0 ? (
+        <DynamicServiceHero
+          slides={customBanners.map((url, idx) => ({
+            id: idx + 1,
+            image: url,
+            imageAlt: service.title,
+            title: service.title,
+            description: service.shortDesc,
+            imageFit: 'cover',
+          }))}
+          categoryTitle={service.title}
+          breadcrumbCategory={service.category || 'Servicios Ambientales'}
+        />
+      ) : service.slug === 'gestion-integral-residuos-pgirs' ? (
         <DynamicServiceHero
           slides={PGIRS_HERO_SLIDES}
           categoryTitle={service.title}
