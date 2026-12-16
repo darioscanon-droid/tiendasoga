@@ -43,15 +43,21 @@ export function CategoryDbProducts({
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .trim();
+        const stem = (w: string) => w.replace(/(es|s)$/, '');
         const targetName = norm(categoryName);
         const targetSlug = norm(categorySlug);
+        const targetWords = `${targetName} ${targetSlug.replace(/-/g, ' ')}`
+          .split(/\s+/)
+          .map(stem)
+          .filter((w) => w.length > 2);
         const matched = rows.filter((p) => {
           const c = norm(p.category || '');
-          return (
-            c === targetName ||
-            c === targetSlug ||
-            (c && (targetName.includes(c) || c.includes(targetName)))
-          );
+          if (!c) return false;
+          if (c === targetName || c === targetSlug || targetName.includes(c) || c.includes(targetName)) {
+            return true;
+          }
+          const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
+          return cWords.length > 0 && cWords.every((w) => targetWords.includes(w));
         });
         setProducts(matched);
       })
