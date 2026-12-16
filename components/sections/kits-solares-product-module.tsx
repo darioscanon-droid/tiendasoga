@@ -374,14 +374,18 @@ export function KitsSolaresProductModule({
             const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
             return cWords.length > 0 && cWords.every((w) => targetWords.includes(w));
           })
-          .map((p: { id: string; title: string; base_price?: number; short_desc?: string; image_url?: string; metadata?: { specs?: string[]; datasheet_url?: string } }) => ({
+          .map((p: { id: string; title: string; base_price?: number; short_desc?: string; full_desc?: string; image_url?: string; metadata?: { highlights?: string[]; specs?: string[]; components?: string[]; warranty?: string; datasheet_url?: string } }) => ({
             id: p.id,
             label: p.title,
             price: p.base_price && Number(p.base_price) > 0 ? `$ ${Number(p.base_price).toLocaleString('es-CO')}` : 'Cotizar',
             badge: 'Nuevo',
-            uso: p.short_desc || p.title,
-            sistema: p.metadata?.specs?.[0] || 'Catálogo SOGA',
-            almacenamiento: p.metadata?.specs?.[1] || 'Consultar ficha técnica',
+            uso: p.short_desc || p.full_desc || p.title,
+            sistema: p.metadata?.highlights?.join(' • ') || p.metadata?.specs?.[0] || 'Catálogo SOGA',
+            almacenamiento: [
+              p.metadata?.specs?.length ? `Especificaciones: ${p.metadata.specs.join(' | ')}` : '',
+              p.metadata?.components?.length ? `Componentes: ${p.metadata.components.join(' | ')}` : '',
+              p.metadata?.warranty ? `Garantía y Normativa: ${p.metadata.warranty}` : '',
+            ].filter(Boolean).join(' • ') || 'Consultar ficha técnica',
             image: p.image_url || undefined,
             fichaTecnicaUrl: p.metadata?.datasheet_url || undefined,
           }));
