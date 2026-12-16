@@ -1486,6 +1486,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
                 placeholder={subModule === 'customers' ? 'correo@empresa.com' : 'lampara-esl-96'}
               />
+              {(subModule === 'categories' || subModule === 'services') && (
+                <p className="text-[10px] text-emerald-700 font-medium mt-1 truncate">
+                  URL completa: https://tiendasoga1.vercel.app/{subModule === 'categories' ? 'productos' : 'servicios'}/{f2 ? slugify(f2) : slugify(f1) || '...'}
+                </p>
+              )}
             </div>
             <div>
               <label className="text-[11px] font-bold text-gray-600 block mb-1">
