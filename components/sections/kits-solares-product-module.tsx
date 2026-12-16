@@ -413,6 +413,8 @@ export function KitsSolaresProductModule({
 
   const allConfigs = [...data.configs, ...dbConfigs];
 
+  if (allConfigs.length === 0) return null;
+
   return (
     <section id="catalogo-especializado" className="py-12 sm:py-16 bg-white border-t border-gray-100 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
