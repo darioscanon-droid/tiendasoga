@@ -786,22 +786,20 @@ export function SolarProductDetailView({
               Características destacadas
             </h3>
             <ul className="space-y-3 text-sm text-gray-700">
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>Tecnología fotovoltaica de última generación con alta eficiencia de conversión.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>Ahorro significativo en costos de energía y respaldo confiable ante cortes.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>Componentes certificados y resistentes a condiciones climáticas exigentes.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>Asesoría, instalación y soporte técnico especializado bajo normativa RETIE.</span>
-              </li>
+              {(dbDetail?.highlights && dbDetail.highlights.length > 0
+                ? dbDetail.highlights
+                : [
+                    'Tecnología fotovoltaica de última generación con alta eficiencia de conversión.',
+                    'Ahorro significativo en costos de energía y respaldo confiable ante cortes.',
+                    'Componentes certificados y resistentes a condiciones climáticas exigentes.',
+                    'Asesoría, instalación y soporte técnico especializado bajo normativa RETIE.',
+                  ]
+              ).map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -809,20 +807,15 @@ export function SolarProductDetailView({
             <h3 className="text-lg font-extrabold text-brand-dark border-b-2 border-emerald-600 pb-2 inline-block">
               Resumen del producto
             </h3>
-            <p className="text-sm text-gray-600 leading-relaxed text-justify">
-              Los <strong className="text-brand-dark">{data.summaryTitle}</strong> {data.summaryText}
-            </p>
-            <div>
-              <a
-                href={`https://wa.me/573165321122?text=${data.whatsappMsg}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs sm:text-sm shadow-md transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Asesoría por WhatsApp</span>
-              </a>
-            </div>
+            {dbDetail?.summary ? (
+              <p className="text-sm text-gray-600 leading-relaxed text-justify whitespace-pre-line">
+                {dbDetail.summary}
+              </p>
+            ) : (
+              <p className="text-sm text-gray-600 leading-relaxed text-justify">
+                Los <strong className="text-brand-dark">{data.summaryTitle}</strong> {data.summaryText}
+              </p>
+            )}
           </div>
         </div>
 
