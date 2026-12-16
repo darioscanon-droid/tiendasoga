@@ -1011,6 +1011,9 @@ export default function ServiceDetailPage({ params }: Props) {
       {service.slug === 'estibas-antiderrame' && (
         <KitsSolaresProductModule variant="estibas-antiderrame" />
       )}
+      {service.slug === 'barreras-de-contencion' && (
+        <KitsSolaresProductModule variant="barreras-de-contencion" />
+      )}
 
       {/* Carrusel Dinámico Especializado Limpieza Verde */}
       {service.slug === 'limpieza-verde' && (

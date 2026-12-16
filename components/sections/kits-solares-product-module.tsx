@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame';
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame' | 'barreras-de-contencion';
 
 interface GalleryImg {
   id: number;
@@ -355,6 +355,23 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
     specs: [
       { label: 'Normativa', value: 'EPA 40 CFR 264.175 / Decreto 1076 de 2015' },
       { label: 'Material', value: 'Polietileno de alta densidad (HDPE) resistente a químicos y rayos UV' },
+    ],
+  },
+  'barreras-de-contencion': {
+    catalogTitle: 'Barreras de Contención',
+    sku: 'SOGA-BAR-CONT',
+    mainTitle: 'Barreras de Contención de Derrames SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Barreras%20de%20Contención',
+    summaryTitle: 'Barreras de Contención SOGA',
+    summaryText:
+      'ofrecen control inmediato de derrames en cuerpos de agua, suelos y áreas industriales, evitando la dispersión de hidrocarburos y sustancias peligrosas.',
+    gallery: [
+      { id: 1, src: '/images/barreras-contencion-banner.png', alt: 'Barreras de Contención SOGA' },
+    ],
+    configs: [],
+    specs: [
+      { label: 'Aplicaciones', value: 'Ríos, lagos, puertos, plantas industriales y zonas de carga' },
+      { label: 'Normativa', value: 'Decreto 1076 / Decreto 321 (Planes de Contingencia PEC)' },
     ],
   },
 };
