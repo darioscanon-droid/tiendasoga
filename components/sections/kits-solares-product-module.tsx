@@ -518,14 +518,63 @@ export function SolarProductDetailView({
   configId?: string;
 }) {
   const data = VARIANT_DATA[variant];
-  const initialIdx = configId ? Math.max(0, data.configs.findIndex((c) => c.id === configId)) : 0;
+  const foundStaticIdx = configId ? data.configs.findIndex((c) => c.id === configId) : 0;
+  const initialIdx = foundStaticIdx >= 0 ? foundStaticIdx : 0;
   const initialConfig = data.configs[initialIdx] || data.configs[0];
   const [selectedConfig, setSelectedConfig] = useState(initialConfig);
+  const [dbDetail, setDbDetail] = useState<{
+    highlights?: string[];
+    summary?: string;
+    specs?: { label: string; value: string }[];
+    components?: string[];
+    warranty?: string;
+  } | null>(null);
   const activeGallery = selectedConfig.gallery ?? data.gallery;
-  const activeSpecs = selectedConfig.specs ?? data.specs;
+  const activeSpecs = dbDetail?.specs && dbDetail.specs.length > 0 ? dbDetail.specs : (selectedConfig.specs ?? data.specs);
   const [selectedImage, setSelectedImage] = useState(
     selectedConfig.gallery ? selectedConfig.gallery[0] : data.gallery[initialIdx % data.gallery.length]
   );
+
+  React.useEffect(() => {
+    if (!configId || foundStaticIdx >= 0) return;
+    fetch('/api/products?limit=200')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        const rows = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        const p = rows.find((item: { id?: string; slug?: string }) => item.id === configId || item.slug === configId);
+        if (!p) return;
+        const imgObj = { id: 1, src: p.image_url || '/images/logo.jpg', alt: p.title };
+        setSelectedConfig({
+          id: p.id,
+          label: p.title,
+          price: p.base_price && Number(p.base_price) > 0 ? `$ ${Number(p.base_price).toLocaleString('es-CO')}` : 'Cotizar',
+          badge: 'Nuevo',
+          uso: p.short_desc || p.title,
+          sistema: p.metadata?.highlights?.[0] || 'Catálogo SOGA',
+          almacenamiento: p.metadata?.warranty || 'Consultar ficha técnica',
+          image: p.image_url || undefined,
+          fichaTecnicaUrl: p.metadata?.datasheet_url || undefined,
+          gallery: [imgObj],
+        });
+        setSelectedImage(imgObj);
+        const parsedSpecs = Array.isArray(p.metadata?.specs)
+          ? p.metadata.specs.map((line: string, i: number) => {
+              const parts = line.split(':');
+              return parts.length > 1
+                ? { label: parts[0].trim(), value: parts.slice(1).join(':').trim() }
+                : { label: `Especificación ${i + 1}`, value: line };
+            })
+          : [];
+        setDbDetail({
+          highlights: Array.isArray(p.metadata?.highlights) ? p.metadata.highlights : [],
+          summary: p.short_desc || p.full_desc || '',
+          specs: parsedSpecs,
+          components: Array.isArray(p.metadata?.components) ? p.metadata.components : [],
+          warranty: p.metadata?.warranty || '',
+        });
+      })
+      .catch(() => {});
+  }, [configId, foundStaticIdx]);
   const [deliveryMode, setDeliveryMode] = useState<'envio' | 'instalacion'>('instalacion');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'specs' | 'components' | 'warranty'>('specs');
