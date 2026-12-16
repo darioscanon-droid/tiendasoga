@@ -1332,7 +1332,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     id: string
   ) => {
     if (!accessToken) return;
-    const res = await fetch(`/api/${module}/${id}`, {
+    const res = await fetch(`/api/${module}/${id}?hard=true`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${accessToken}` },
     });
