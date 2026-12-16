@@ -113,7 +113,7 @@ const STORE_CATEGORIES: ServiceCategory[] = [
     subcategories: [
       {
         title: 'Paneles Solares',
-        href: '/servicios/energia-solar-paneles-kits',
+        href: '/paneles-solares',
         icon: Zap,
       },
       {

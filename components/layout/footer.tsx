@@ -29,7 +29,7 @@ const DEFAULT_SERVICE_LINKS: FooterLink[] = [
   { label: 'SG-SST - Seguridad y Salud Laboral', href: '/servicios/sg-sst-seguridad-salud-laboral', visible: true },
   { label: 'Limpieza Verde', href: '/servicios/limpieza-verde', visible: true },
   { label: 'Tratamiento de Aguas', href: '/servicios/tratamiento-de-aguas', visible: true },
-  { label: 'Energía Solar (Paneles & Kits)', href: '/servicios/energia-solar-paneles-kits', visible: true },
+  { label: 'Energía Solar (Paneles & Kits)', href: '/paneles-solares', visible: true },
   { label: 'Reciclaje & Bioingeniería', href: '/servicios/reciclaje-bioingenieria', visible: true },
   { label: 'Canecas Inoxidables', href: '/servicios/canecas-inoxidables', visible: true },
   { label: 'Contención & Montajes', href: '/servicios/contencion', visible: true },
