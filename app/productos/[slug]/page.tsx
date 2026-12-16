@@ -131,7 +131,7 @@ export default function ProductDetailPage({ params }: Props) {
       <section
         className={`relative w-full ${
           product.slug === 'paneles-solares-fotovoltaicos' ||
-          product.slug === 'kits-solares-autonomos-hibridos' ||
+          product.slug === 'kit-solar' ||
           product.slug === 'lamparas-solares-alumbrado-publico' ||
           product.slug === 'linea-ecologica-insumos-biodegradables' ||
           product.slug === 'linea-contencion-control-erosion'
@@ -151,7 +151,7 @@ export default function ProductDetailPage({ params }: Props) {
             className={`object-center ${
               product.slug === 'linea-contencion-control-erosion' ||
               product.slug === 'paneles-solares-fotovoltaicos' ||
-              product.slug === 'kits-solares-autonomos-hibridos' ||
+              product.slug === 'kit-solar' ||
               product.slug === 'lamparas-solares-alumbrado-publico' ||
               product.slug === 'linea-ecologica-insumos-biodegradables'
                 ? 'object-cover opacity-100 contrast-[1.05]'
@@ -162,7 +162,7 @@ export default function ProductDetailPage({ params }: Props) {
           <div
             className={`absolute inset-0 ${
               product.slug === 'paneles-solares-fotovoltaicos' ||
-              product.slug === 'kits-solares-autonomos-hibridos' ||
+              product.slug === 'kit-solar' ||
               product.slug === 'lamparas-solares-alumbrado-publico' ||
               product.slug === 'linea-ecologica-insumos-biodegradables' ||
               product.slug === 'linea-contencion-control-erosion'
@@ -175,7 +175,7 @@ export default function ProductDetailPage({ params }: Props) {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb Navigation (Omitido en paneles, kits, lamparas, linea-ecologica y contencion) */}
           {product.slug !== 'paneles-solares-fotovoltaicos' &&
-            product.slug !== 'kits-solares-autonomos-hibridos' &&
+            product.slug !== 'kit-solar' &&
             product.slug !== 'lamparas-solares-alumbrado-publico' &&
             product.slug !== 'linea-ecologica-insumos-biodegradables' &&
             product.slug !== 'linea-contencion-control-erosion' && (
@@ -197,7 +197,7 @@ export default function ProductDetailPage({ params }: Props) {
 
           <div className="max-w-3xl space-y-5">
             {product.slug !== 'paneles-solares-fotovoltaicos' &&
-              product.slug !== 'kits-solares-autonomos-hibridos' &&
+              product.slug !== 'kit-solar' &&
               product.slug !== 'lamparas-solares-alumbrado-publico' &&
               product.slug !== 'linea-ecologica-insumos-biodegradables' &&
               product.slug !== 'linea-contencion-control-erosion' && (
@@ -229,7 +229,7 @@ export default function ProductDetailPage({ params }: Props) {
                 </Button>
               </a>
               {product.slug !== 'paneles-solares-fotovoltaicos' &&
-                product.slug !== 'kits-solares-autonomos-hibridos' &&
+                product.slug !== 'kit-solar' &&
                 product.slug !== 'lamparas-solares-alumbrado-publico' &&
                 product.slug !== 'linea-ecologica-insumos-biodegradables' &&
                 product.slug !== 'linea-contencion-control-erosion' && (
@@ -273,7 +273,7 @@ export default function ProductDetailPage({ params }: Props) {
       )}
 
       {/* Featured 3 Cards for Kits Solares Autónomos e Híbridos */}
-      {product.slug === 'kits-solares-autonomos-hibridos' && (
+      {product.slug === 'kit-solar' && (
         <>
           <InteractiveSolarCards />
 
@@ -605,12 +605,12 @@ export default function ProductDetailPage({ params }: Props) {
       <CategoryDbProducts categoryName={product.title} categorySlug={product.slug} />
 
       {/* Product Deep-Dive Section */}
-      {product.slug !== 'lamparas-solares-alumbrado-publico' && product.slug !== 'kits-solares-autonomos-hibridos' && product.slug !== 'linea-ecologica-insumos-biodegradables' && (
+      {product.slug !== 'lamparas-solares-alumbrado-publico' && product.slug !== 'kit-solar' && product.slug !== 'linea-ecologica-insumos-biodegradables' && (
       <section className="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
           className={`grid grid-cols-1 ${
             product.slug === 'paneles-solares-fotovoltaicos' ||
-            product.slug === 'kits-solares-autonomos-hibridos' ||
+            product.slug === 'kit-solar' ||
             product.slug === 'lamparas-solares-alumbrado-publico' ||
             product.slug === 'linea-contencion-control-erosion'
               ? 'max-w-4xl mx-auto'
@@ -621,7 +621,7 @@ export default function ProductDetailPage({ params }: Props) {
           <div
             className={`${
               product.slug === 'paneles-solares-fotovoltaicos' ||
-              product.slug === 'kits-solares-autonomos-hibridos' ||
+              product.slug === 'kit-solar' ||
               product.slug === 'lamparas-solares-alumbrado-publico' ||
               product.slug === 'linea-contencion-control-erosion'
                 ? 'w-full'
@@ -700,7 +700,7 @@ export default function ProductDetailPage({ params }: Props) {
             </div>
 
             {/* Servicios que brindamos a nuestros clientes (Kits Solares) */}
-            {product.slug === 'kits-solares-autonomos-hibridos' && (
+            {product.slug === 'kit-solar' && (
               <div className="rounded-3xl p-8 sm:p-12 border border-emerald-900/10 shadow-soft relative overflow-hidden bg-gradient-to-br from-[#eaf6ee] via-[#f2faf5] to-[#e4f3ea]">
                 {/* Decorative Subtle Background Accents */}
                 <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
@@ -795,7 +795,7 @@ export default function ProductDetailPage({ params }: Props) {
             )}
 
             {/* Beneficios de la Empresa: Ingeniería experta para una transición energética real */}
-            {product.slug === 'kits-solares-autonomos-hibridos' && (
+            {product.slug === 'kit-solar' && (
               <div className="rounded-3xl bg-white border border-gray-100 shadow-xl overflow-hidden">
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                   {/* Left Column: Narrative and Trust Badges */}
@@ -883,7 +883,7 @@ export default function ProductDetailPage({ params }: Props) {
             )}
 
             {/* Franja Verde de Estadísticas y Métricas Clave */}
-            {product.slug === 'kits-solares-autonomos-hibridos' && (
+            {product.slug === 'kit-solar' && (
               <div className="rounded-3xl overflow-hidden shadow-xl border border-emerald-600 bg-[#1da93e] relative text-white py-6 sm:py-8 px-6 sm:px-10">
                 {/* Background Texture with foliage / leaves silhouette */}
                 <div className="absolute inset-0 z-0 opacity-15 pointer-events-none">
@@ -1054,7 +1054,7 @@ export default function ProductDetailPage({ params }: Props) {
 
           {/* Sticky Sidebar Info & Quick Quote */}
           {product.slug !== 'paneles-solares-fotovoltaicos' &&
-            product.slug !== 'kits-solares-autonomos-hibridos' &&
+            product.slug !== 'kit-solar' &&
             product.slug !== 'lamparas-solares-alumbrado-publico' &&
             product.slug !== 'linea-contencion-control-erosion' && (
             <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
@@ -1164,7 +1164,7 @@ export default function ProductDetailPage({ params }: Props) {
       )}
 
       {/* Módulo E-commerce Interactivo de Producto */}
-      {product.slug === 'kits-solares-autonomos-hibridos' && (
+      {product.slug === 'kit-solar' && (
         <>
           <KitsSolaresProductModule variant="kits-solares" />
           <KitsSolaresCarouselSection />

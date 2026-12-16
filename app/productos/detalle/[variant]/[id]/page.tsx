@@ -36,7 +36,7 @@ export default function SolarProductDetailPage({ params }: Props) {
 
   const backHref =
     variant === 'kits-solares'
-      ? '/productos/kits-solares-autonomos-hibridos#catalogo-especializado'
+      ? '/productos/kit-solar#catalogo-especializado'
       : variant === 'lamparas-solares'
       ? '/productos/lamparas-solares-alumbrado-publico#catalogo-especializado'
       : variant === 'reciclaje-bioingenieria'

@@ -684,7 +684,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     if ((subModule === 'services' || subModule === 'categories') && accessToken && item.slug) {
       const catRouteMap: Record<string, string> = {
         'lamparas-solares': 'lamparas-solares-alumbrado-publico',
-        'kit-solar': 'kits-solares-autonomos-hibridos',
+        'kit-solar': 'kit-solar',
         'paneles-solares': 'energia-solar-paneles-kits',
         'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
         'linea-contencion-ambiental': 'contencion',
@@ -897,7 +897,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       if (subModule === 'categories' || subModule === 'services') {
         const slugToRouteSlug: Record<string, string> = {
           'lamparas-solares': 'lamparas-solares-alumbrado-publico',
-          'kit-solar': 'kits-solares-autonomos-hibridos',
+          'kit-solar': 'kit-solar',
           'paneles-solares': 'energia-solar-paneles-kits',
           'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
           'linea-contencion-ambiental': 'contencion',
@@ -941,7 +941,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
       if ((subModule === 'services' || subModule === 'categories') && editBlocks.some((b) => b.title || b.desc || b.image)) {
         const slugToRouteSlug: Record<string, string> = {
           'lamparas-solares': 'lamparas-solares-alumbrado-publico',
-          'kit-solar': 'kits-solares-autonomos-hibridos',
+          'kit-solar': 'kit-solar',
           'paneles-solares': 'energia-solar-paneles-kits',
           'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
           'linea-contencion-ambiental': 'contencion',
@@ -1009,7 +1009,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           if (slugKey) {
             const catRouteMap: Record<string, string> = {
               'lamparas-solares': 'lamparas-solares-alumbrado-publico',
-              'kit-solar': 'kits-solares-autonomos-hibridos',
+              'kit-solar': 'kit-solar',
               'paneles-solares': 'energia-solar-paneles-kits',
               'linea-ecologica': 'linea-ecologica-insumos-biodegradables',
               'linea-contencion-ambiental': 'contencion',
@@ -1488,7 +1488,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               />
               {(subModule === 'categories' || subModule === 'services') && (
                 <p className="text-[10px] text-emerald-700 font-medium mt-1 truncate">
-                  URL completa: https://tiendasoga1.vercel.app/{subModule === 'categories' ? 'productos' : 'servicios'}/{f2 ? slugify(f2) : slugify(f1) || '...'}
+                  URL completa: https://tiendasoga1.vercel.app/{subModule === 'categories' ? 'productos' : 'servicios'}/{(f2 || f1).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || '...'}
                 </p>
               )}
             </div>

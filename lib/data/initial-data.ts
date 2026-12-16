@@ -86,7 +86,7 @@ export const PRODUCTS_DATA: ProductItem[] = [
   },
   {
     id: 'prod-solar-kits',
-    slug: 'kits-solares-autonomos-hibridos',
+    slug: 'kit-solar',
     title: 'Kits Solares Autónomos e Híbridos',
     category: 'Línea Solar',
     badge: 'Solución Integral Plug & Play',

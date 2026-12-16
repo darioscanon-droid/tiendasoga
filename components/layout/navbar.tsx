@@ -118,7 +118,7 @@ const STORE_CATEGORIES: ServiceCategory[] = [
       },
       {
         title: 'Kit Solar',
-        href: '/productos/kits-solares-autonomos-hibridos',
+        href: '/productos/kit-solar',
         icon: Box,
       },
       {
