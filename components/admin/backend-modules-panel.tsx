@@ -212,7 +212,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     const q = searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : '';
     switch (subModule) {
       case 'products':
-        return `/api/products?includeInactive=true&limit=50${q}`;
+        return `/api/products?includeInactive=true&limit=200${q}`;
       case 'categories':
         return '/api/categories?includeInactive=true&limit=50';
       case 'services':
