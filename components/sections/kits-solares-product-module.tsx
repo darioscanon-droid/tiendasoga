@@ -348,6 +348,49 @@ export function KitsSolaresProductModule({
   variant?: SolarModuleVariant;
 }) {
   const data = VARIANT_DATA[variant];
+  const [dbConfigs, setDbConfigs] = React.useState<typeof data.configs>([]);
+
+  React.useEffect(() => {
+    fetch('/api/products?limit=200')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        const rows = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        const norm = (s: string) =>
+          s
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+        const stem = (w: string) => w.replace(/(es|s)$/, '');
+        const targetWords = norm(data.catalogTitle)
+          .split(/\s+/)
+          .map(stem)
+          .filter((w) => w.length > 2);
+        const existingLabels = new Set(data.configs.map((c) => norm(c.label)));
+        const matched = rows
+          .filter((p: { category?: string; title?: string }) => {
+            const c = norm(p.category || '');
+            if (!c || existingLabels.has(norm(p.title || ''))) return false;
+            const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
+            return cWords.length > 0 && cWords.every((w) => targetWords.includes(w));
+          })
+          .map((p: { id: string; title: string; base_price?: number; short_desc?: string; image_url?: string; metadata?: { specs?: string[]; datasheet_url?: string } }) => ({
+            id: p.id,
+            label: p.title,
+            price: p.base_price && Number(p.base_price) > 0 ? `$ ${Number(p.base_price).toLocaleString('es-CO')}` : 'Cotizar',
+            badge: 'Nuevo',
+            uso: p.short_desc || p.title,
+            sistema: p.metadata?.specs?.[0] || 'Catálogo SOGA',
+            almacenamiento: p.metadata?.specs?.[1] || 'Consultar ficha técnica',
+            image: p.image_url || undefined,
+            fichaTecnicaUrl: p.metadata?.datasheet_url || undefined,
+          }));
+        setDbConfigs(matched);
+      })
+      .catch(() => {});
+  }, [data.catalogTitle, data.configs]);
+
+  const allConfigs = [...data.configs, ...dbConfigs];
 
   return (
     <section id="catalogo-especializado" className="py-12 sm:py-16 bg-white border-t border-gray-100 scroll-mt-24">
@@ -368,12 +411,12 @@ export function KitsSolaresProductModule({
               {data.catalogTitle}
             </h2>
             <span className="text-xs font-bold text-gray-500 block pt-1">
-              {data.configs.length} configuraciones disponibles
+              {allConfigs.length} configuraciones disponibles
             </span>
           </div>
 
           <div className="space-y-4">
-            {data.configs.map((cfg, idx) => (
+            {allConfigs.map((cfg, idx) => (
               <div
                 key={cfg.id}
                 className="bg-white rounded-2xl border border-gray-200 hover:border-emerald-400 shadow-sm hover:shadow-lg transition-all p-5 sm:p-6"
