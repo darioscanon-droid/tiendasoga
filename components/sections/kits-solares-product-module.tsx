@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame' | 'barreras-de-contencion';
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame' | 'barreras-de-contencion' | 'geomembranas';
 
 interface GalleryImg {
   id: number;
@@ -372,6 +372,23 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
     specs: [
       { label: 'Aplicaciones', value: 'Ríos, lagos, puertos, plantas industriales y zonas de carga' },
       { label: 'Normativa', value: 'Decreto 1076 / Decreto 321 (Planes de Contingencia PEC)' },
+    ],
+  },
+  'geomembranas': {
+    catalogTitle: 'Geomembranas',
+    sku: 'SOGA-GEO-HDPE',
+    mainTitle: 'Geomembranas HDPE y Geosintéticos SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Geomembranas',
+    summaryTitle: 'Geomembranas SOGA',
+    summaryText:
+      'brindan impermeabilización de alta resistencia para reservorios, lagunas de oxidación, diques de contención, rellenos sanitarios y proyectos mineros o agrícolas.',
+    gallery: [
+      { id: 1, src: '/images/geomembranas-banner.png', alt: 'Geomembranas SOGA' },
+    ],
+    configs: [],
+    specs: [
+      { label: 'Material', value: 'Polietileno de Alta Densidad (HDPE) / LLDPE con protección UV' },
+      { label: 'Aplicaciones', value: 'Reservorios, PTAR, diques de contención y minería' },
     ],
   },
 };

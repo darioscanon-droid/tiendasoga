@@ -1014,6 +1014,9 @@ export default function ServiceDetailPage({ params }: Props) {
       {service.slug === 'barreras-de-contencion' && (
         <KitsSolaresProductModule variant="barreras-de-contencion" />
       )}
+      {service.slug === 'geomembranas' && (
+        <KitsSolaresProductModule variant="geomembranas" />
+      )}
 
       {/* Carrusel Dinámico Especializado Limpieza Verde */}
       {service.slug === 'limpieza-verde' && (
