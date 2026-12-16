@@ -266,6 +266,27 @@ export function DynamicServiceHero({
           </div>
         </div>
       )}
+
+      {slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={prevSlide}
+            aria-label="Banner anterior"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/45 hover:bg-brand-gold hover:text-brand-dark text-white border border-white/30 backdrop-blur-md flex items-center justify-center transition-all shadow-lg"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button
+            type="button"
+            onClick={nextSlide}
+            aria-label="Banner siguiente"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/45 hover:bg-brand-gold hover:text-brand-dark text-white border border-white/30 backdrop-blur-md flex items-center justify-center transition-all shadow-lg"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+        </>
+      )}
     </section>
   );
 }
