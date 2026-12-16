@@ -71,6 +71,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [prodSummary, setProdSummary] = useState('');
   const [prodHighlights, setProdHighlights] = useState('');
   const [prodSpecs, setProdSpecs] = useState('');
+  const [prodDatasheetUrl, setProdDatasheetUrl] = useState('');
   const [prodComponents, setProdComponents] = useState('');
   const [prodWarranty, setProdWarranty] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -552,6 +553,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
         metadata: {
           highlights: prodHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
           specs: prodSpecs.split('\n').map((s) => s.trim()).filter(Boolean),
+          datasheet_url: prodDatasheetUrl.trim(),
           components: prodComponents.split('\n').map((s) => s.trim()).filter(Boolean),
           warranty: prodWarranty.trim(),
         },
@@ -1582,9 +1584,34 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                    Especificaciones (una por línea)
-                  </label>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="text-[11px] font-bold text-gray-600">
+                      Especificaciones (una por línea)
+                    </label>
+                    <label className="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100">
+                      <Upload className="w-3 h-3" />
+                      <span>{prodDatasheetUrl ? 'Ficha cargada' : 'Subir Ficha Técnica'}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,application/pdf,image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file || !accessToken) return;
+                          const fd = new FormData();
+                          fd.append('file', file);
+                          fd.append('folder', 'fichas-tecnicas');
+                          const res = await fetch('/api/upload', {
+                            method: 'POST',
+                            headers: { Authorization: `Bearer ${accessToken}` },
+                            body: fd,
+                          });
+                          const data = await res.json();
+                          if (data?.url) setProdDatasheetUrl(data.url);
+                        }}
+                      />
+                    </label>
+                  </div>
                   <textarea
                     rows={2}
                     value={prodSpecs}
@@ -1592,6 +1619,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
                     placeholder="Ej: Potencia: 300W / Protección: IP66"
                   />
+                  {prodDatasheetUrl && (
+                    <p className="text-[10px] text-emerald-700 mt-1 truncate">
+                      Ficha: {prodDatasheetUrl}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-gray-600 block mb-1">
