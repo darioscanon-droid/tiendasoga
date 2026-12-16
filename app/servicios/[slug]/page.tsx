@@ -869,6 +869,9 @@ export default function ServiceDetailPage({ params }: Props) {
       )}
 
       {/* Tarjetas Interactivas debajo del banner en Reciclaje & Bioingeniería */}
+      {service.slug === 'estibas-antiderrame' && (
+        <KitsSolaresProductModule variant="estibas-antiderrame" />
+      )}
       {service.slug === 'reciclaje-bioingenieria' && (
         <InteractiveLineaEcologicaCards variant="reciclaje-bioingenieria" />
       )}

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica';
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame';
 
 interface GalleryImg {
   id: number;
@@ -338,6 +338,23 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { label: 'Materiales', value: 'Bagazo de caña de azúcar, PLA vegetal, bambú y papel kraft' },
       { label: 'Aplicaciones', value: 'Empresas, hoteles, restaurantes, casinos, eventos e instituciones' },
       { label: 'Normativa', value: 'Cumplimiento Ley 2232 de 2022 (Reducción de plásticos de un solo uso)' },
+    ],
+  },
+  'estibas-antiderrame': {
+    catalogTitle: 'Estibas Antiderrame',
+    sku: 'SOGA-EST-ANT',
+    mainTitle: 'Estibas y Plataformas Antiderrame SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Estibas%20Antiderrame',
+    summaryTitle: 'Estibas Antiderrame SOGA',
+    summaryText:
+      'están diseñadas para el almacenamiento seguro de tambores, canecas y sustancias químicas o hidrocarburos, cumpliendo normativas EPA y Decreto 1076 para contención secundaria de derrames.',
+    gallery: [
+      { id: 1, src: '/images/estibas-antiderrame-banner.png', alt: 'Estibas Antiderrame SOGA' },
+    ],
+    configs: [],
+    specs: [
+      { label: 'Normativa', value: 'EPA 40 CFR 264.175 / Decreto 1076 de 2015' },
+      { label: 'Material', value: 'Polietileno de alta densidad (HDPE) resistente a químicos y rayos UV' },
     ],
   },
 };
