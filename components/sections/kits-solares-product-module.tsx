@@ -388,9 +388,6 @@ export function KitsSolaresProductModule({
           .filter((p: { category?: string; title?: string }) => {
             const c = norm(p.category || '');
             if (!c || existingLabels.has(norm(p.title || ''))) return false;
-            if (variant === 'estibas-antiderrame') {
-              return c === norm(data.catalogTitle);
-            }
             const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
             return cWords.length > 0 && cWords.every((w) => targetWords.includes(w));
           })
