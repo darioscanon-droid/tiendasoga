@@ -106,7 +106,7 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
 const STORE_CATEGORIES: ServiceCategory[] = [
   {
     title: 'Línea Solar',
-    href: '/servicios/linea-solar',
+    href: '/linea-solar',
     icon: Sun,
     description: 'Generación fotovoltaica y transición energética sostenible.',
     highlight: true,
