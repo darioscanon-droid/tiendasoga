@@ -869,9 +869,6 @@ export default function ServiceDetailPage({ params }: Props) {
       )}
 
       {/* Tarjetas Interactivas debajo del banner en Reciclaje & Bioingeniería */}
-      {service.slug === 'estibas-antiderrame' && (
-        <KitsSolaresProductModule variant="estibas-antiderrame" />
-      )}
       {service.slug === 'reciclaje-bioingenieria' && (
         <InteractiveLineaEcologicaCards variant="reciclaje-bioingenieria" />
       )}
@@ -1009,6 +1006,10 @@ export default function ServiceDetailPage({ params }: Props) {
           hideFeaturePillarsOnly={service.slug === 'tratamiento-de-aguas' || service.slug === 'estibas-antiderrame' || service.slug === 'absorbentes-para-derrames' || service.slug === 'linea-solar' || service.slug === 'energia-solar-paneles-kits' || service.slug === 'limpieza-verde'}
           hideWorkProcessOnly={service.slug === 'estibas-antiderrame' || service.slug === 'barreras-de-contencion' || service.slug === 'geomembranas' || service.slug === 'contencion' || service.slug === 'absorbentes-para-derrames' || service.slug === 'linea-solar' || service.slug === 'energia-solar-paneles-kits' || service.slug === 'limpieza-verde' || service.slug === 'reciclaje-bioingenieria' || service.slug === 'canecas-inoxidables'}
         />
+      )}
+
+      {service.slug === 'estibas-antiderrame' && (
+        <KitsSolaresProductModule variant="estibas-antiderrame" />
       )}
 
       {/* Carrusel Dinámico Especializado Limpieza Verde */}
