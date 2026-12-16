@@ -602,9 +602,12 @@ export default function ProductDetailPage({ params }: Props) {
       )}
 
       {/* Productos creados desde /admin para esta categoría */}
-      {product.slug !== 'lamparas-solares-alumbrado-publico' && (
-        <CategoryDbProducts categoryName={product.title} categorySlug={product.slug} />
-      )}
+      {product.slug !== 'lamparas-solares-alumbrado-publico' &&
+        product.slug !== 'kit-solar' &&
+        product.slug !== 'linea-ecologica-insumos-biodegradables' &&
+        product.slug !== 'reciclaje-bioingenieria' && (
+          <CategoryDbProducts categoryName={product.title} categorySlug={product.slug} />
+        )}
 
       {/* Product Deep-Dive Section */}
       {product.slug !== 'lamparas-solares-alumbrado-publico' && product.slug !== 'kit-solar' && product.slug !== 'linea-ecologica-insumos-biodegradables' && (
