@@ -123,7 +123,7 @@ const STORE_CATEGORIES: ServiceCategory[] = [
       },
       {
         title: 'Lámparas Solares',
-        href: '/productos/lamparas-solares-alumbrado-publico',
+        href: '/lamparas-solares',
         icon: Lightbulb,
       },
     ],
