@@ -28,6 +28,7 @@ import { LineaEcologicaCarouselSection } from '@/components/sections/linea-ecolo
 import { InteractiveLineaEcologicaCards } from '@/components/sections/interactive-linea-ecologica-cards';
 import { InteractiveSolarCards } from '@/components/sections/interactive-solar-cards';
 import { KitsSolaresProductModule } from '@/components/sections/kits-solares-product-module';
+import { CategoryDbProducts } from '@/components/sections/category-db-products';
 import { LamparasSolaresCarouselSection } from '@/components/sections/lamparas-solares-carousel-section';
 import { KitsSolaresCarouselSection } from '@/components/sections/kits-solares-carousel-section';
 import { DynamicServiceHero, ServiceSlide } from '@/components/sections/dynamic-service-hero';
@@ -599,6 +600,9 @@ export default function ProductDetailPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      {/* Productos creados desde /admin para esta categoría */}
+      <CategoryDbProducts categoryName={product.title} categorySlug={product.slug} />
 
       {/* Product Deep-Dive Section */}
       {product.slug !== 'lamparas-solares-alumbrado-publico' && product.slug !== 'kits-solares-autonomos-hibridos' && product.slug !== 'linea-ecologica-insumos-biodegradables' && (
