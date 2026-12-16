@@ -416,14 +416,17 @@ export default function ServiceDetailPage({ params }: Props) {
   let customBanners: string[] = [];
   try {
     const sb = getSupabaseAdmin();
-    const { data: blockRow } = await sb
+    const { data: cbRow } = await sb
       .from('site_settings')
       .select('value')
-      .eq('key', `page_blocks_${service.slug}`)
+      .eq('key', 'category_banners')
       .maybeSingle();
-    const val = blockRow?.value as { custom_banners?: string[] } | null;
-    if (Array.isArray(val?.custom_banners)) {
-      customBanners = val.custom_banners.filter((u) => typeof u === 'string' && u.trim());
+    const cbMap = (cbRow?.value || {}) as Record<string, unknown>;
+    const cbVal = cbMap[service.slug];
+    if (Array.isArray(cbVal)) {
+      customBanners = cbVal.filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+    } else if (typeof cbVal === 'string' && cbVal.trim()) {
+      customBanners = [cbVal.trim()];
     }
   } catch {
     // ignore
