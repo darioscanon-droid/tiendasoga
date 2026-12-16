@@ -545,9 +545,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
         category: selectedCat ? String(selectedCat.name) : f3 || 'Lámparas Solares',
         category_id: selectedCat ? String(selectedCat.id) : null,
         sku: f4 || undefined,
-        short_desc: prodSummary.trim() || f1,
-        full_desc: prodSummary.trim() || `${f1} — Catálogo oficial Tienda SOGA`,
-        image_url: uploadedUrl,
+        short_desc: prodSummary.trim() || `${f1 || 'Producto'} — SOGA`,
+        full_desc: prodSummary.trim() || `${f1 || 'Producto'} — Catálogo oficial Tienda SOGA`,
+        image_url: uploadedUrl || '/images/logo.jpg',
         base_price: Number(f5) || 0,
         stock: 10,
         metadata: {
