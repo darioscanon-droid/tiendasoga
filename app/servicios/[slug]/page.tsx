@@ -424,7 +424,9 @@ export default function ServiceDetailPage({ params }: Props) {
     const cbMap = (cbRow?.value || {}) as Record<string, unknown>;
     const cbVal = cbMap[service.slug];
     if (Array.isArray(cbVal)) {
-      customBanners = cbVal.filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+      customBanners = Array.from(
+        new Set(cbVal.filter((u): u is string => typeof u === 'string' && u.trim().length > 0).map((u) => u.trim()))
+      );
     } else if (typeof cbVal === 'string' && cbVal.trim()) {
       customBanners = [cbVal.trim()];
     }
