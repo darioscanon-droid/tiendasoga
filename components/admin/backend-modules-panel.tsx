@@ -940,11 +940,21 @@ export function BackendModulesPanel({ accessToken }: Props) {
               ? sJson.data.find((s: { key?: string }) => s.key === 'category_banners')?.value
               : null) || {};
           const slugKey = editSlug || String(editingItem.slug || '');
-          const nextMap: Record<string, unknown> = {
-            ...currentMap,
-            ...(slugKey ? { [slugKey]: cleanBanners } : {}),
-            ...(slugKey && slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: cleanBanners } : {}),
-          };
+          const nextMap: Record<string, unknown> = { ...currentMap };
+          if (slugKey) {
+            if (cleanBanners.length > 0) {
+              nextMap[slugKey] = cleanBanners;
+            } else {
+              delete nextMap[slugKey];
+            }
+          }
+          if (slugKey && slugToRouteSlug[slugKey]) {
+            if (cleanBanners.length > 0) {
+              nextMap[slugToRouteSlug[slugKey]] = cleanBanners;
+            } else {
+              delete nextMap[slugToRouteSlug[slugKey]];
+            }
+          }
           await fetch('/api/settings', {
             method: 'PATCH',
             headers: {
