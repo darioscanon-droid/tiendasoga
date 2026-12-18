@@ -747,6 +747,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
             setEditNuestrosSubheading(
               String(savedNs.subheading || 'Servicios de Asesoría a nuestros clientes')
             );
+            setEditNuestrosBg(savedNs.bgTheme === 'dark' ? 'dark' : 'light');
             setEditNuestrosCards(
               savedNs.cards.map(
                 (c: { title?: string; description?: string; image?: string; details?: string[] }) => ({
@@ -1055,6 +1056,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
             const nsValue = {
               heading: 'Nuestros servicios',
               subheading: editNuestrosSubheading.trim() || 'Servicios de Asesoría a nuestros clientes',
+              bgTheme: editNuestrosBg,
               cards: nsCardsFormatted,
             };
             await fetch('/api/settings', {
