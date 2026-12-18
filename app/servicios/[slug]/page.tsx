@@ -403,7 +403,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function ServiceDetailPage({ params }: Props) {
+export default async function ServiceDetailPage({ params }: Props) {
   const service = SERVICES_DATA.find((s) => s.slug === params.slug);
 
   if (!service) {

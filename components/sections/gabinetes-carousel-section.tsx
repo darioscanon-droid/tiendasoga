@@ -91,17 +91,18 @@ export function GabinetesCarouselSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedCard, setSelectedCard] = useState<CabinetCard | null>(null);
-
-  const total = CABINET_CARDS.length;
+  const [cards, setCards] = useState<CabinetCard[]>(CABINET_CARDS);
+  const [heading, setHeading] = useState('Marcación Reflectiva');
+  const [bgTheme, setBgTheme] = useState<'light' | 'dark'>('light');
 
   // Auto-play suave cada 3.5 segundos con pausa en hover o modal
   useEffect(() => {
-    if (isPaused || selectedCard !== null) return;
+    if (isPaused || selectedCard !== null || cards.length <= 1) return;
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % total);
+      setActiveIndex((prev) => (prev + 1) % cards.length);
     }, 3500);
     return () => clearInterval(timer);
-  }, [isPaused, selectedCard, total]);
+  }, [isPaused, selectedCard, cards.length]);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev === 0 ? total - 1 : prev - 1));
@@ -110,10 +111,6 @@ export function GabinetesCarouselSection() {
   const handleNext = () => {
     setActiveIndex((prev) => (prev + 1) % total);
   };
-
-  const [cards, setCards] = useState<CabinetCard[]>(CABINET_CARDS);
-  const [heading, setHeading] = useState('Marcación Reflectiva');
-  const [bgTheme, setBgTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     fetch('/api/settings')
