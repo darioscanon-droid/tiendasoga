@@ -111,8 +111,34 @@ export function GabinetesCarouselSection() {
     setActiveIndex((prev) => (prev + 1) % total);
   };
 
-  // Orden rotativo dinámico para mostrar siempre los 4 gabinetes en movimiento continuo en desktop
-  const orderedCards = Array.from({ length: total }, (_, offset) => CABINET_CARDS[(activeIndex + offset) % total]);
+  const [cards, setCards] = useState<CabinetCard[]>(CABINET_CARDS);
+  const [heading, setHeading] = useState('Marcación Reflectiva');
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const rows = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+        const entry = rows.find((s: { key?: string }) => s.key === 'gabinetes_carousel');
+        const val = entry?.value as { heading?: string; cards?: { title: string; subtitle: string; imageSrc: string }[] } | undefined;
+        if (val?.heading) setHeading(val.heading);
+        if (Array.isArray(val?.cards) && val.cards.length > 0) {
+          setCards(
+            val.cards.map((c, idx) => ({
+              ...(CABINET_CARDS[idx % CABINET_CARDS.length] || CABINET_CARDS[0]),
+              id: idx + 1,
+              title: c.title || '',
+              subtitle: c.subtitle || '',
+              imageSrc: c.imageSrc || CABINET_CARDS[idx % CABINET_CARDS.length]?.imageSrc || '/images/banner-gabinetes-seguridad.jpg',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const total = cards.length;
+  const orderedCards = Array.from({ length: total }, (_, offset) => cards[(activeIndex + offset) % total]);
 
   return (
     <section
@@ -136,7 +162,7 @@ export function GabinetesCarouselSection() {
           </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-dark font-display tracking-tight">
-            Marcación Reflectiva
+            {heading}
           </h2>
 
           {/* Controles del Carrusel Dinámico */}

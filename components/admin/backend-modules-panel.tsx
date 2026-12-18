@@ -115,6 +115,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
     'Servicios de Asesoría a nuestros clientes'
   );
   const [editNuestrosBg, setEditNuestrosBg] = useState<'light' | 'dark'>('light');
+  const [editGabHeading, setEditGabHeading] = useState('Marcación Reflectiva');
+  const [editGabCards, setEditGabCards] = useState<{ title: string; subtitle: string; imageSrc: string }[]>([]);
   const [editNuestrosCards, setEditNuestrosCards] = useState<
     { title: string; description: string; image: string; detailsText: string }[]
   >([]);
@@ -739,6 +741,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
             );
           }
 
+          const gabEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'gabinetes_carousel')
+            : null;
+          const gabVal = gabEntry?.value as { heading?: string; cards?: { title: string; subtitle: string; imageSrc: string }[] } | undefined;
+          setEditGabHeading(gabVal?.heading || 'Marcación Reflectiva');
+          setEditGabCards(Array.isArray(gabVal?.cards) ? gabVal.cards : []);
           const nsEntry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')
             : null;
@@ -980,6 +988,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 is_public: true,
               }),
             });
+
+            if (slugKey === 'gabinetes-seguridad') {
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'gabinetes_carousel',
+                  value: {
+                    heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
+                  },
+                  description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+            }
           }
         } catch {
           // Non-blocking
@@ -1038,6 +1065,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
+            if (slugKey === 'gabinetes-seguridad') {
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'gabinetes_carousel',
+                  value: {
+                    heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
+                  },
+                  description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+            }
+
             const nsCurrent: Record<string, unknown> =
               (Array.isArray(sJson?.data)
                 ? sJson.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')?.value
@@ -1077,6 +1123,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
+            if (slugKey === 'gabinetes-seguridad') {
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'gabinetes_carousel',
+                  value: {
+                    heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
+                  },
+                  description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+            }
+
             const ctaCurrent: Record<string, unknown> =
               (Array.isArray(sJson?.data)
                 ? sJson.data.find((s: { key?: string }) => s.key === 'service_cta_banners')?.value
@@ -1107,6 +1172,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 is_public: true,
               }),
             });
+
+            if (slugKey === 'gabinetes-seguridad') {
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'gabinetes_carousel',
+                  value: {
+                    heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
+                  },
+                  description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+            }
 
             const wpCurrent: Record<string, unknown> =
               (Array.isArray(sJson?.data)
@@ -1142,6 +1226,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
+            if (slugKey === 'gabinetes-seguridad') {
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'gabinetes_carousel',
+                  value: {
+                    heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
+                  },
+                  description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+            }
+
             const cmCurrent: Record<string, unknown> =
               (Array.isArray(sJson?.data)
                 ? sJson.data.find((s: { key?: string }) => s.key === 'service_contact_module')?.value
@@ -1164,6 +1267,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 is_public: true,
               }),
             });
+
+            if (slugKey === 'gabinetes-seguridad') {
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'gabinetes_carousel',
+                  value: {
+                    heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
+                  },
+                  description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+            }
           }
         } catch {
           // Non-blocking
@@ -4133,6 +4255,106 @@ export function BackendModulesPanel({ accessToken }: Props) {
                           </div>
                         ))}
                       </div>
+                  </div>
+                )}
+                {subModule === 'services' && editSlug === 'gabinetes-seguridad' && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloque Marcación Reflectiva (Gabinetes)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditGabCards((prev) => [...prev, { title: '', subtitle: '', imageSrc: '' }])
+                        }
+                        className="gap-1 text-[11px]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar Gabinete</span>
+                      </Button>
+                    </div>
+                    <input
+                      value={editGabHeading}
+                      onChange={(e) => setEditGabHeading(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                      placeholder="Título (ej. Marcación Reflectiva)"
+                    />
+                    {editGabCards.map((gc, gIdx) => (
+                      <div key={gIdx} className="p-2.5 rounded-lg bg-emerald-50/40 border border-emerald-200 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-brand-forest text-[11px]">Gabinete #{gIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => setEditGabCards((prev) => prev.filter((_, i) => i !== gIdx))}
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={gc.title}
+                          onChange={(e) =>
+                            setEditGabCards((prev) =>
+                              prev.map((item, i) => (i === gIdx ? { ...item, title: e.target.value } : item))
+                            )
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                          placeholder="Título (ej. Amarillo Inflamables.)"
+                        />
+                        <input
+                          value={gc.subtitle}
+                          onChange={(e) =>
+                            setEditGabCards((prev) =>
+                              prev.map((item, i) => (i === gIdx ? { ...item, subtitle: e.target.value } : item))
+                            )
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                          placeholder="Subtítulo (ej. Líquidos y solventes inflamables)"
+                        />
+                        <div className="flex items-center gap-2">
+                          <input
+                            value={gc.imageSrc}
+                            onChange={(e) =>
+                              setEditGabCards((prev) =>
+                                prev.map((item, i) => (i === gIdx ? { ...item, imageSrc: e.target.value } : item))
+                              )
+                            }
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                            placeholder="URL imagen"
+                          />
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold hover:bg-gray-50">
+                            <Upload className="w-3 h-3" />
+                            <span>Subir</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                const fd = new FormData();
+                                fd.append('file', file);
+                                fd.append('folder', 'services');
+                                const res = await fetch('/api/upload', {
+                                  method: 'POST',
+                                  headers: { Authorization: `Bearer ${accessToken}` },
+                                  body: fd,
+                                });
+                                const data = await res.json();
+                                if (data?.url) {
+                                  setEditGabCards((prev) =>
+                                    prev.map((item, i) => (i === gIdx ? { ...item, imageSrc: data.url } : item))
+                                  );
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
                 {(subModule === 'services' || subModule === 'categories') && (
