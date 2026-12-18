@@ -116,6 +116,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   );
   const [editNuestrosBg, setEditNuestrosBg] = useState<'light' | 'dark'>('light');
   const [editGabHeading, setEditGabHeading] = useState('Marcación Reflectiva');
+  const [editGabBg, setEditGabBg] = useState<'light' | 'dark'>('light');
   const [editGabCards, setEditGabCards] = useState<{ title: string; subtitle: string; imageSrc: string }[]>([]);
   const [editNuestrosCards, setEditNuestrosCards] = useState<
     { title: string; description: string; image: string; detailsText: string }[]
@@ -744,8 +745,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
           const gabEntry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'gabinetes_carousel')
             : null;
-          const gabVal = gabEntry?.value as { heading?: string; cards?: { title: string; subtitle: string; imageSrc: string }[] } | undefined;
+          const gabVal = gabEntry?.value as { heading?: string; bgTheme?: 'light' | 'dark'; cards?: { title: string; subtitle: string; imageSrc: string }[] } | undefined;
           setEditGabHeading(gabVal?.heading || 'Marcación Reflectiva');
+          setEditGabBg(gabVal?.bgTheme === 'dark' ? 'dark' : 'light');
           setEditGabCards(Array.isArray(gabVal?.cards) ? gabVal.cards : []);
           const nsEntry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')
@@ -989,7 +991,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
-            if (slugKey === 'gabinetes-seguridad') {
+            if (subModule === 'services' || subModule === 'categories') {
               await fetch('/api/settings', {
                 method: 'PATCH',
                 headers: {
@@ -1000,6 +1002,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   key: 'gabinetes_carousel',
                   value: {
                     heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    bgTheme: editGabBg,
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
@@ -1065,7 +1068,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
-            if (slugKey === 'gabinetes-seguridad') {
+            if (subModule === 'services' || subModule === 'categories') {
               await fetch('/api/settings', {
                 method: 'PATCH',
                 headers: {
@@ -1076,6 +1079,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   key: 'gabinetes_carousel',
                   value: {
                     heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    bgTheme: editGabBg,
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
@@ -1123,7 +1127,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
-            if (slugKey === 'gabinetes-seguridad') {
+            if (subModule === 'services' || subModule === 'categories') {
               await fetch('/api/settings', {
                 method: 'PATCH',
                 headers: {
@@ -1134,6 +1138,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   key: 'gabinetes_carousel',
                   value: {
                     heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    bgTheme: editGabBg,
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
@@ -1173,7 +1178,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
-            if (slugKey === 'gabinetes-seguridad') {
+            if (subModule === 'services' || subModule === 'categories') {
               await fetch('/api/settings', {
                 method: 'PATCH',
                 headers: {
@@ -1184,6 +1189,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   key: 'gabinetes_carousel',
                   value: {
                     heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    bgTheme: editGabBg,
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
@@ -1226,7 +1232,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
-            if (slugKey === 'gabinetes-seguridad') {
+            if (subModule === 'services' || subModule === 'categories') {
               await fetch('/api/settings', {
                 method: 'PATCH',
                 headers: {
@@ -1237,6 +1243,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   key: 'gabinetes_carousel',
                   value: {
                     heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    bgTheme: editGabBg,
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
@@ -1268,7 +1275,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               }),
             });
 
-            if (slugKey === 'gabinetes-seguridad') {
+            if (subModule === 'services' || subModule === 'categories') {
               await fetch('/api/settings', {
                 method: 'PATCH',
                 headers: {
@@ -1279,6 +1286,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   key: 'gabinetes_carousel',
                   value: {
                     heading: editGabHeading.trim() || 'Marcación Reflectiva',
+                    bgTheme: editGabBg,
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
@@ -4257,24 +4265,35 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       </div>
                   </div>
                 )}
-                {subModule === 'services' && editSlug === 'gabinetes-seguridad' && (
+                {(subModule === 'services' || subModule === 'categories') && (
                   <div className="space-y-3 pt-2 border-t border-gray-100">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold text-gray-800">
-                        Bloque Marcación Reflectiva (Gabinetes)
+                        Bloque Marcación Reflectiva (Carrusel Tarjetas)
                       </p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setEditGabCards((prev) => [...prev, { title: '', subtitle: '', imageSrc: '' }])
-                        }
-                        className="gap-1 text-[11px]"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Agregar Gabinete</span>
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={editGabBg}
+                          onChange={(e) => setEditGabBg(e.target.value as 'light' | 'dark')}
+                          className="px-2 py-1 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold text-gray-700"
+                          title="Color de fondo"
+                        >
+                          <option value="light">Fondo Light</option>
+                          <option value="dark">Fondo Oscuro</option>
+                        </select>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setEditGabCards((prev) => [...prev, { title: '', subtitle: '', imageSrc: '' }])
+                          }
+                          className="gap-1 text-[11px]"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Agregar Tarjeta</span>
+                        </Button>
+                      </div>
                     </div>
                     <input
                       value={editGabHeading}

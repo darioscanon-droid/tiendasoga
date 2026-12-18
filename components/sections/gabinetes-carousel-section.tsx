@@ -113,6 +113,7 @@ export function GabinetesCarouselSection() {
 
   const [cards, setCards] = useState<CabinetCard[]>(CABINET_CARDS);
   const [heading, setHeading] = useState('Marcación Reflectiva');
+  const [bgTheme, setBgTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     fetch('/api/settings')
@@ -120,8 +121,9 @@ export function GabinetesCarouselSection() {
       .then((json) => {
         const rows = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
         const entry = rows.find((s: { key?: string }) => s.key === 'gabinetes_carousel');
-        const val = entry?.value as { heading?: string; cards?: { title: string; subtitle: string; imageSrc: string }[] } | undefined;
+        const val = entry?.value as { heading?: string; bgTheme?: 'light' | 'dark'; cards?: { title: string; subtitle: string; imageSrc: string }[] } | undefined;
         if (val?.heading) setHeading(val.heading);
+        if (val?.bgTheme === 'dark' || val?.bgTheme === 'light') setBgTheme(val.bgTheme);
         if (Array.isArray(val?.cards) && val.cards.length > 0) {
           setCards(
             val.cards.map((c, idx) => ({
@@ -143,7 +145,11 @@ export function GabinetesCarouselSection() {
   return (
     <section
       id="gabinetes-marcacion-reflectiva"
-      className="py-16 sm:py-20 bg-[#e8efe5] relative overflow-hidden select-none border-t border-emerald-900/10"
+      className={`py-16 sm:py-20 relative overflow-hidden select-none border-t ${
+        bgTheme === 'dark'
+          ? 'bg-[#142314] border-white/10 text-white'
+          : 'bg-[#e8efe5] border-emerald-900/10'
+      }`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
