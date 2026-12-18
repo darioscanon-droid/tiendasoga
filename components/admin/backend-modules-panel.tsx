@@ -94,6 +94,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editSortOrder, setEditSortOrder] = useState('0');
   const [editImageUrl, setEditImageUrl] = useState('');
   const [editBanners, setEditBanners] = useState<string[]>([]);
+  const [editBannerCtaText, setEditBannerCtaText] = useState('Solicitar Asesoría y Cotización');
+  const [editBannerCtaHref, setEditBannerCtaHref] = useState('#contact');
+  const [editBannerPhone, setEditBannerPhone] = useState('316 5321122');
   const [editFeatured, setEditFeatured] = useState(false);
   const [editHighlights, setEditHighlights] = useState('');
   const [editSpecs, setEditSpecs] = useState('');
@@ -742,6 +745,15 @@ export function BackendModulesPanel({ accessToken }: Props) {
             );
           }
 
+          const bMetaEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_banner_meta')
+            : null;
+          const bMeta = (bMetaEntry?.value?.[rawSlug] || bMetaEntry?.value?.[catRouteMap[rawSlug]]) as
+            | { ctaText?: string; ctaHref?: string; phone?: string }
+            | undefined;
+          setEditBannerCtaText(bMeta?.ctaText ?? 'Solicitar Asesoría y Cotización');
+          setEditBannerCtaHref(bMeta?.ctaHref ?? '#contact');
+          setEditBannerPhone(bMeta?.phone ?? '316 5321122');
           const gabEntry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'gabinetes_carousel')
             : null;
@@ -3530,6 +3542,41 @@ export function BackendModulesPanel({ accessToken }: Props) {
                               </button>
                             </div>
                           ))}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-gray-100">
+                          <div>
+                            <label className="text-[10px] font-bold text-gray-500 block mb-0.5">
+                              Botón Principal
+                            </label>
+                            <input
+                              value={editBannerCtaText}
+                              onChange={(e) => setEditBannerCtaText(e.target.value)}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs"
+                              placeholder="Solicitar Asesoría y Cotización"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-gray-500 block mb-0.5">
+                              Enlace Botón
+                            </label>
+                            <input
+                              value={editBannerCtaHref}
+                              onChange={(e) => setEditBannerCtaHref(e.target.value)}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs"
+                              placeholder="#contact"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold text-gray-500 block mb-0.5">
+                              Botón Teléfono
+                            </label>
+                            <input
+                              value={editBannerPhone}
+                              onChange={(e) => setEditBannerPhone(e.target.value)}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs"
+                              placeholder="316 5321122"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
