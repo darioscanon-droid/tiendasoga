@@ -15,6 +15,7 @@ export interface NuestrosServiciosCard {
 export interface NuestrosServiciosConfig {
   heading?: string;
   subheading?: string;
+  bgTheme?: 'light' | 'dark';
   cards: NuestrosServiciosCard[];
 }
 
@@ -38,6 +39,7 @@ export function DynamicNuestrosServicios() {
           setConfig({
             heading: found.heading || 'Nuestros servicios',
             subheading: found.subheading || 'Servicios de Asesoría a nuestros clientes',
+            bgTheme: found.bgTheme === 'dark' ? 'dark' : 'light',
             cards: found.cards.filter((c) => c && c.title),
           });
         }
@@ -50,8 +52,14 @@ export function DynamicNuestrosServicios() {
 
   if (!config || !config.cards.length) return null;
 
+  const isDark = config.bgTheme === 'dark';
+
   return (
-    <section className="py-16 sm:py-20 bg-white border-b border-gray-100">
+    <section
+      className={`py-16 sm:py-20 border-b ${
+        isDark ? 'bg-[#142314] border-white/10 text-white' : 'bg-white border-gray-100'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center space-y-3 max-w-3xl mx-auto">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-dark font-display flex items-center justify-center gap-2.5">

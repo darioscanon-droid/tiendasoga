@@ -114,6 +114,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editNuestrosSubheading, setEditNuestrosSubheading] = useState(
     'Servicios de Asesoría a nuestros clientes'
   );
+  const [editNuestrosBg, setEditNuestrosBg] = useState<'light' | 'dark'>('light');
   const [editNuestrosCards, setEditNuestrosCards] = useState<
     { title: string; description: string; image: string; detailsText: string }[]
   >([]);
@@ -3651,7 +3652,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       <p className="font-bold text-gray-800">
                         Bloque Nuestros Servicios (Múltiples Tarjetas)
                       </p>
-                      <Button
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={editNuestrosBg}
+                          onChange={(e) => setEditNuestrosBg(e.target.value as 'light' | 'dark')}
+                          className="px-2 py-1 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold text-gray-700"
+                          title="Color de fondo"
+                        >
+                          <option value="light">Fondo Blanco</option>
+                          <option value="dark">Fondo Oscuro</option>
+                        </select>
+                        <Button
                         type="button"
                         variant="outline"
                         size="sm"
@@ -3666,6 +3677,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         <Plus className="w-3 h-3" />
                         <span>Agregar Tarjeta</span>
                       </Button>
+                      </div>
                     </div>
                     <input
                       value={editNuestrosSubheading}
