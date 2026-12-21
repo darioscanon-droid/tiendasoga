@@ -40,7 +40,7 @@ const DEFAULT_SERVICE_LINKS: FooterLink[] = [
 
 const DEFAULT_QUICK_LINKS: FooterLink[] = [
   { label: 'Nosotros', href: '/quienes-somos', visible: true },
-  { label: 'Tienda de Productos & Soluciones', href: '/#process', visible: true },
+  { label: 'Tienda de Productos & Soluciones', href: '/producto', visible: true },
   { label: 'Contáctenos & Cotización', href: '/contacto', visible: true },
   { label: 'Portal de Gestión Interna (Admin)', href: '/admin', visible: true },
 ];

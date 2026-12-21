@@ -213,7 +213,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { label: string; href: string; visible: boolean }[]
   >([
     { label: 'Nosotros', href: '/#nosotros', visible: true },
-    { label: 'Tienda de Productos & Soluciones', href: '/#process', visible: true },
+    { label: 'Tienda de Productos & Soluciones', href: '/producto', visible: true },
     { label: 'Contáctenos & Cotización', href: '/contacto', visible: true },
     { label: 'Portal de Gestión Interna (Admin)', href: '/admin', visible: true },
   ]);

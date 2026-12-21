@@ -317,7 +317,7 @@ export function Navbar() {
   const navLinks = [
     { label: 'Nosotros', href: '/quienes-somos' },
     { label: 'Línea de Servicios SOGA', href: '/#services', isDropdown: true, dropdownType: 'services' },
-    { label: 'Productos', href: '/#process', isDropdown: true, dropdownType: 'store' },
+    { label: 'Productos', href: '/producto', isDropdown: true, dropdownType: 'store' },
     { label: 'Contáctenos', href: '/contacto' },
   ];
 
