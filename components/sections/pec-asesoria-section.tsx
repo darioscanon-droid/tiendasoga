@@ -118,6 +118,19 @@ export function PecAsesoriaSection() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [startIndex, setStartIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [rowsLimit, setRowsLimit] = useState<number>(2);
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const rows = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+        const entry = rows.find((s: { key?: string }) => s.key === 'service_nuestros_servicios');
+        const cfg = entry?.value?.['planes-emergencia-derrames-hidrocarburos-pec'];
+        if (typeof cfg?.rows === 'number') setRowsLimit(cfg.rows);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!isPlaying || PEC_ASESORIA_CARDS.length <= 1) return;
@@ -131,6 +144,7 @@ export function PecAsesoriaSection() {
     ...PEC_ASESORIA_CARDS.slice(startIndex),
     ...PEC_ASESORIA_CARDS.slice(0, startIndex),
   ];
+  const visibleCards = rowsLimit > 0 ? orderedCards.slice(0, rowsLimit * 3) : orderedCards;
 
   const toggleExpand = (id: number) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -185,7 +199,7 @@ export function PecAsesoriaSection() {
 
         {/* 6 Interactive Dynamic Cards Grid (3 columns on desktop) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {orderedCards.map((card) => {
+          {visibleCards.map((card) => {
             const isExpanded = expandedId === card.id;
 
             return (

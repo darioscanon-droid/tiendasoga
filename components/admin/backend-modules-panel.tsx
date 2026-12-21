@@ -118,6 +118,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     'Servicios de Asesoría a nuestros clientes'
   );
   const [editNuestrosBg, setEditNuestrosBg] = useState<'light' | 'dark'>('light');
+  const [editNuestrosRows, setEditNuestrosRows] = useState<number>(2);
   const [editGabHeading, setEditGabHeading] = useState('Marcación Reflectiva');
   const [editGabBg, setEditGabBg] = useState<'light' | 'dark'>('light');
   const [editGabCards, setEditGabCards] = useState<{ title: string; subtitle: string; imageSrc: string }[]>([]);
@@ -770,6 +771,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               String(savedNs.subheading || 'Servicios de Asesoría a nuestros clientes')
             );
             setEditNuestrosBg(savedNs.bgTheme === 'dark' ? 'dark' : 'light');
+            setEditNuestrosRows(typeof savedNs.rows === 'number' ? savedNs.rows : 2);
             setEditNuestrosCards(
               savedNs.cards.map(
                 (c: { title?: string; description?: string; image?: string; details?: string[] }) => ({
@@ -1129,6 +1131,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               heading: 'Nuestros servicios',
               subheading: editNuestrosSubheading.trim() || 'Servicios de Asesoría a nuestros clientes',
               bgTheme: editNuestrosBg,
+              rows: editNuestrosRows,
               cards: nsCardsFormatted,
             };
             await fetch('/api/settings', {
@@ -3842,6 +3845,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         Bloque Nuestros Servicios (Múltiples Tarjetas)
                       </p>
                       <div className="flex items-center gap-2">
+                        <select
+                          value={editNuestrosRows}
+                          onChange={(e) => setEditNuestrosRows(Number(e.target.value))}
+                          className="px-2 py-1 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold text-gray-700"
+                          title="Cantidad de filas"
+                        >
+                          <option value={1}>1 Fila</option>
+                          <option value={2}>2 Filas</option>
+                          <option value={3}>3 Filas</option>
+                          <option value={0}>Todas las filas</option>
+                        </select>
                         <select
                           value={editNuestrosBg}
                           onChange={(e) => setEditNuestrosBg(e.target.value as 'light' | 'dark')}
