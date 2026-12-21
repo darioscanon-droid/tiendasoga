@@ -16,6 +16,7 @@ export interface NuestrosServiciosConfig {
   heading?: string;
   subheading?: string;
   bgTheme?: 'light' | 'dark';
+  fontSize?: 'sm' | 'md' | 'lg' | 'xl';
   cards: NuestrosServiciosCard[];
 }
 
@@ -40,6 +41,7 @@ export function DynamicNuestrosServicios() {
             heading: found.heading || 'Nuestros servicios',
             subheading: found.subheading || 'Servicios de Asesoría a nuestros clientes',
             bgTheme: found.bgTheme === 'dark' ? 'dark' : 'light',
+            fontSize: found.fontSize || 'md',
             cards: found.cards.filter((c) => c && c.title),
           });
         }
@@ -53,10 +55,18 @@ export function DynamicNuestrosServicios() {
   if (!config || !config.cards.length) return null;
 
   const isDark = config.bgTheme === 'dark';
+  const sizeClass =
+    config.fontSize === 'sm'
+      ? 'text-sm'
+      : config.fontSize === 'lg'
+        ? 'text-lg'
+        : config.fontSize === 'xl'
+          ? 'text-xl'
+          : 'text-base';
 
   return (
     <section
-      className={`py-16 sm:py-20 border-b ${
+      className={`py-16 sm:py-20 border-b ${sizeClass} ${
         isDark ? 'bg-[#142314] border-white/10 text-white' : 'bg-white border-gray-100'
       }`}
     >

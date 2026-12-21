@@ -119,6 +119,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   );
   const [editNuestrosBg, setEditNuestrosBg] = useState<'light' | 'dark'>('light');
   const [editNuestrosRows, setEditNuestrosRows] = useState<number>(2);
+  const [editNuestrosFontSize, setEditNuestrosFontSize] = useState<'sm' | 'md' | 'lg' | 'xl'>('md');
   const [editGabHeading, setEditGabHeading] = useState('Marcación Reflectiva');
   const [editGabBg, setEditGabBg] = useState<'light' | 'dark'>('light');
   const [editGabCards, setEditGabCards] = useState<{ title: string; subtitle: string; imageSrc: string }[]>([]);
@@ -772,6 +773,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
             );
             setEditNuestrosBg(savedNs.bgTheme === 'dark' ? 'dark' : 'light');
             setEditNuestrosRows(typeof savedNs.rows === 'number' ? savedNs.rows : 2);
+            setEditNuestrosFontSize(
+              savedNs.fontSize === 'sm' || savedNs.fontSize === 'lg' || savedNs.fontSize === 'xl'
+                ? savedNs.fontSize
+                : 'md'
+            );
             setEditNuestrosCards(
               savedNs.cards.map(
                 (c: { title?: string; description?: string; image?: string; details?: string[] }) => ({
@@ -1132,6 +1138,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               subheading: editNuestrosSubheading.trim() || 'Servicios de Asesoría a nuestros clientes',
               bgTheme: editNuestrosBg,
               rows: editNuestrosRows,
+              fontSize: editNuestrosFontSize,
               cards: nsCardsFormatted,
             };
             await fetch('/api/settings', {
@@ -3845,6 +3852,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         Bloque Nuestros Servicios (Múltiples Tarjetas)
                       </p>
                       <div className="flex items-center gap-2">
+                        <select
+                          value={editNuestrosFontSize}
+                          onChange={(e) => setEditNuestrosFontSize(e.target.value as 'sm' | 'md' | 'lg' | 'xl')}
+                          className="px-2 py-1 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold text-gray-700"
+                          title="Tamaño de letra"
+                        >
+                          <option value="sm">Letra Pequeña</option>
+                          <option value="md">Letra Normal</option>
+                          <option value="lg">Letra Grande</option>
+                          <option value="xl">Letra Extra Grande</option>
+                        </select>
                         <select
                           value={editNuestrosRows}
                           onChange={(e) => setEditNuestrosRows(Number(e.target.value))}
