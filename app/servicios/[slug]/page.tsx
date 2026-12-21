@@ -457,6 +457,9 @@ export default async function ServiceDetailPage({ params }: Props) {
           breadcrumbCategory={service.category || 'Servicios Ambientales'}
           hideCta={bannerMeta?.ctaText === ''}
           hidePhone={bannerMeta?.phone === ''}
+          ctaText={bannerMeta?.ctaText}
+          ctaHref={bannerMeta?.ctaHref}
+          phoneText={bannerMeta?.phone}
         />
       ) : service.slug === 'gestion-integral-residuos-pgirs' ? (
         <DynamicServiceHero

@@ -38,6 +38,9 @@ interface DynamicServiceHeroProps {
   hideBadge?: boolean;
   hidePhone?: boolean;
   hideCta?: boolean;
+  ctaText?: string;
+  ctaHref?: string;
+  phoneText?: string;
   className?: string;
 }
 
@@ -50,6 +53,9 @@ export function DynamicServiceHero({
   hideBadge = false,
   hidePhone = false,
   hideCta = false,
+  ctaText,
+  ctaHref,
+  phoneText,
   className,
 }: DynamicServiceHeroProps) {
   const pathname = usePathname();
@@ -201,22 +207,22 @@ export function DynamicServiceHero({
           {(!hideCta || !hidePhone) && (
             <div className="pt-4 flex flex-wrap gap-4 items-center">
               {!hideCta && (
-                <a href="#contact">
+                <a href={ctaHref || '#contact'}>
                   <Button variant="gold" size="lg" className="font-bold shadow-xl gap-2">
-                    <span>Solicitar Asesoría y Cotización</span>
+                    <span>{ctaText || 'Solicitar Asesoría y Cotización'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </a>
               )}
               {!hidePhone && (
-                <a href="tel:+573165321122">
+                <a href={`tel:+57${(phoneText || '3165321122').replace(/\s+/g, '')}`}>
                   <Button
                     variant="outline"
                     size="lg"
                     className="text-white border-white/60 hover:bg-white hover:text-brand-dark font-semibold gap-2 backdrop-blur-sm"
                   >
                     <PhoneCall className="w-4 h-4 text-brand-gold" />
-                    <span>316 5321122</span>
+                    <span>{phoneText || '316 5321122'}</span>
                   </Button>
                 </a>
               )}
