@@ -170,7 +170,7 @@ export function DynamicServiceHero({
               <span>Inicio</span>
             </Link>
             <span>/</span>
-            <Link href="/#services" className="hover:text-brand-emerald transition-colors">
+            <Link href="/servicios" className="hover:text-brand-emerald transition-colors">
               {breadcrumbCategory}
             </Link>
             <span>/</span>

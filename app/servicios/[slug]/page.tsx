@@ -656,7 +656,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                     <span>Inicio</span>
                   </Link>
                   <span>/</span>
-                  <Link href="/#services" className="hover:text-brand-emerald transition-colors">
+                  <Link href="/servicios" className="hover:text-brand-emerald transition-colors">
                     Servicios Ambientales
                   </Link>
                   <span>/</span>
