@@ -974,7 +974,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           // Non-blocking
         }
       }
-      if ((subModule === 'services' || subModule === 'categories') && editBlocks.some((b) => b.title || b.desc || b.image)) {
+      if (subModule === 'services' || subModule === 'categories') {
         const slugToRouteSlug: Record<string, string> = {
           'lamparas-solares': 'lamparas-solares-alumbrado-publico',
           'kit-solar': 'kit-solar',
