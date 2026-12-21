@@ -174,12 +174,12 @@ export function AuditoriaAsesoriaSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2">
-              <span className="text-amber-400 text-lg">🌟</span>
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-400">
+              <span className="text-amber-400 text-2xl">🌟</span>
+              <span className="text-sm sm:text-base font-extrabold uppercase tracking-widest text-emerald-400">
                 Nuestros servicios
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white font-display tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white font-display tracking-tight leading-tight">
               Servicios de Asesoría a nuestros clientes
             </h2>
           </div>
