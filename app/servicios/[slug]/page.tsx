@@ -414,13 +414,15 @@ export default async function ServiceDetailPage({ params }: Props) {
   const relatedServices = SERVICES_DATA.filter((s) => s.id !== service.id).slice(0, 3);
 
   let customBanners: string[] = [];
+  let bannerMeta: { ctaText?: string; ctaHref?: string; phone?: string } | null = null;
   try {
     const sb = getSupabaseAdmin();
-    const { data: cbRow } = await sb
+    const { data: settingsRows } = await sb
       .from('site_settings')
-      .select('value')
-      .eq('key', 'category_banners')
-      .maybeSingle();
+      .select('key, value')
+      .in('key', ['category_banners', 'service_banner_meta']);
+    const cbRow = settingsRows?.find((r) => r.key === 'category_banners');
+    const bmRow = settingsRows?.find((r) => r.key === 'service_banner_meta');
     const cbMap = (cbRow?.value || {}) as Record<string, unknown>;
     const cbVal = cbMap[service.slug];
     if (Array.isArray(cbVal)) {
@@ -429,6 +431,10 @@ export default async function ServiceDetailPage({ params }: Props) {
       );
     } else if (typeof cbVal === 'string' && cbVal.trim()) {
       customBanners = [cbVal.trim()];
+    }
+    const bmMap = (bmRow?.value || {}) as Record<string, { ctaText?: string; ctaHref?: string; phone?: string }>;
+    if (bmMap[service.slug]) {
+      bannerMeta = bmMap[service.slug];
     }
   } catch {
     // ignore
@@ -449,6 +455,8 @@ export default async function ServiceDetailPage({ params }: Props) {
           }))}
           categoryTitle={service.title}
           breadcrumbCategory={service.category || 'Servicios Ambientales'}
+          hideCta={bannerMeta?.ctaText === ''}
+          hidePhone={bannerMeta?.phone === ''}
         />
       ) : service.slug === 'gestion-integral-residuos-pgirs' ? (
         <DynamicServiceHero
