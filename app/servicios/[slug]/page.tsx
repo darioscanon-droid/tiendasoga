@@ -404,10 +404,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServiceDetailPage({ params }: Props) {
-  const service = SERVICES_DATA.find((s) => s.slug === params.slug);
+  const baseService = SERVICES_DATA.find((s) => s.slug === params.slug);
 
-  if (!service) {
+  if (!baseService) {
     notFound();
+  }
+
+  let service = { ...baseService };
+  try {
+    const sb = getSupabaseAdmin();
+    const { data: dbService } = await sb
+      .from('services')
+      .select('title, short_desc, full_desc, base_price, duration, image_url')
+      .eq('slug', params.slug)
+      .maybeSingle();
+    if (dbService) {
+      service = {
+        ...service,
+        title: dbService.title || service.title,
+        shortDesc: dbService.short_desc || service.shortDesc,
+        fullDesc: dbService.full_desc || service.fullDesc,
+        imageUrl: dbService.image_url || service.imageUrl,
+      };
+    }
+  } catch {
+    // ignore
   }
 
   // Related other services
