@@ -41,6 +41,8 @@ export default function SolarProductDetailPage({ params }: Props) {
       ? '/productos/lamparas-solares-alumbrado-publico#catalogo-especializado'
       : variant === 'reciclaje-bioingenieria'
       ? '/servicios/reciclaje-bioingenieria#catalogo-especializado'
+      : variant === 'linea-ecologica'
+      ? '/productos/linea-ecologica-insumos-biodegradables#catalogo-especializado'
       : '/servicios/energia-solar-paneles-kits#catalogo-especializado';
 
   return (
