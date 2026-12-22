@@ -47,10 +47,29 @@ export function ServicesGridSection() {
       .then((res) => {
         const rows = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
         if (rows.length > 0) {
-          const active = rows.filter(
-            (s: ServiceItem & { active?: boolean; is_active?: boolean }) =>
-              s.is_active !== false && s.active !== false
-          );
+          const active = rows
+            .filter(
+              (s: ServiceItem & { active?: boolean; is_active?: boolean }) =>
+                s.is_active !== false && s.active !== false
+            )
+            .map((s: Record<string, unknown>) => {
+              const fallback = SERVICES_DATA.find((d) => d.slug === s.slug || d.id === s.id);
+              return {
+                id: String(s.id || fallback?.id || ''),
+                slug: String(s.slug || fallback?.slug || ''),
+                title: String(s.title || fallback?.title || ''),
+                shortDesc: String(s.short_desc || s.shortDesc || fallback?.shortDesc || ''),
+                fullDesc: String(s.full_desc || s.fullDesc || fallback?.fullDesc || ''),
+                category: String(s.category || fallback?.category || 'Servicios SOGA'),
+                icon: String(s.icon_name || s.icon || fallback?.icon || 'Trees'),
+                imageUrl: String(s.image_url || s.imageUrl || fallback?.imageUrl || '/images/logo.jpg'),
+                features: Array.isArray(s.features)
+                  ? (s.features as string[])
+                  : fallback?.features || [],
+                priceEstimate: Number(s.base_price ?? s.priceEstimate ?? fallback?.priceEstimate ?? 0),
+                duration: String(s.duration || fallback?.duration || ''),
+              } as ServiceItem;
+            });
           setServices(active);
         }
       })
