@@ -322,7 +322,7 @@ export function SgSstAsesoriaServicesSection() {
 
         {/* 6 Cards Interactive Responsive Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-          {orderedServices.map((service, index) => (
+          {orderedServices.slice(0, 3).map((service, index) => (
             <div
               key={service.id}
               className="bg-white rounded-2xl border border-gray-100/90 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-6 sm:p-8 flex flex-col justify-between text-center relative group overflow-hidden"
