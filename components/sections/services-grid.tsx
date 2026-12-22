@@ -42,15 +42,16 @@ export function ServicesGridSection() {
   const ITEMS_PER_PAGE = 6; // 2 filas x 3 tarjetas
 
   useEffect(() => {
-    fetch('/api/services')
+    fetch('/api/services?limit=100')
       .then((r) => (r.ok ? r.json() : null))
-      .then((rows) => {
-        if (Array.isArray(rows) && rows.length > 0) {
+      .then((res) => {
+        const rows = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        if (rows.length > 0) {
           const active = rows.filter(
             (s: ServiceItem & { active?: boolean; is_active?: boolean }) =>
               s.is_active !== false && s.active !== false
           );
-          if (active.length > 0) setServices(active);
+          setServices(active);
         }
       })
       .catch(() => {});
