@@ -52,7 +52,7 @@ export function ServicesGridSection() {
               (s: ServiceItem & { active?: boolean; is_active?: boolean }) =>
                 s.is_active !== false && s.active !== false
             )
-            .map((s: Record<string, unknown>) => {
+            .map((s: Record<string, unknown>): ServiceItem => {
               const fallback = SERVICES_DATA.find((d) => d.slug === s.slug || d.id === s.id);
               return {
                 id: String(s.id || fallback?.id || ''),
@@ -66,9 +66,9 @@ export function ServicesGridSection() {
                 features: Array.isArray(s.features)
                   ? (s.features as string[])
                   : fallback?.features || [],
-                priceEstimate: Number(s.base_price ?? s.priceEstimate ?? fallback?.priceEstimate ?? 0),
+                basePrice: Number(s.base_price ?? s.basePrice ?? fallback?.basePrice ?? 0),
                 duration: String(s.duration || fallback?.duration || ''),
-              } as ServiceItem;
+              };
             });
           setServices(active);
         }
@@ -156,7 +156,7 @@ export function ServicesGridSection() {
                     </p>
 
                     <div className="space-y-2 pt-2 border-t border-white/10">
-                      {service.features.slice(0, 3).map((feat, idx) => (
+                      {(service.features || []).slice(0, 3).map((feat, idx) => (
                         <div key={idx} className="flex items-center gap-2 text-xs text-gray-300">
                           <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>{feat}</span>
@@ -258,7 +258,7 @@ export function ServicesGridSection() {
                 Alcance y Especificaciones Incluidas:
               </h4>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
-                {selectedService.features.map((feat, idx) => (
+                {(selectedService.features || []).map((feat, idx) => (
                   <li key={idx} className="flex items-center gap-2 bg-brand-cream p-2.5 rounded-xl border border-brand-100">
                     <Check className="w-4 h-4 text-brand-emerald shrink-0" />
                     <span>{feat}</span>
