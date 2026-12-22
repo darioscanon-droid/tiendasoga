@@ -756,22 +756,26 @@ export default async function ServiceDetailPage({ params }: Props) {
                   {service.slug !== 'sistema-gestion-ambiental-sga' &&
                     service.slug !== 'auditoria-ambiental' && (
                     <div className="pt-4 flex flex-wrap gap-4 items-center">
-                      <a href="#contact">
-                        <Button variant="gold" size="lg" className="font-bold shadow-xl gap-2">
-                          <span>Solicitar Asesoría y Cotización</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </Button>
-                      </a>
-                      <a href="tel:+573165321122">
-                        <Button
-                          variant="outline"
-                          size="lg"
-                          className="text-white border-white/60 hover:bg-white hover:text-brand-dark font-semibold gap-2"
-                        >
-                          <PhoneCall className="w-4 h-4 text-brand-gold" />
-                          <span>316 5321122</span>
-                        </Button>
-                      </a>
+                      {bannerMeta?.ctaText !== '' && (
+                        <a href={bannerMeta?.ctaHref || '#contact'}>
+                          <Button variant="gold" size="lg" className="font-bold shadow-xl gap-2">
+                            <span>{bannerMeta?.ctaText || 'Solicitar Asesoría y Cotización'}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </Button>
+                        </a>
+                      )}
+                      {bannerMeta?.phone !== '' && (
+                        <a href={`tel:+57${(bannerMeta?.phone || '3165321122').replace(/\s+/g, '')}`}>
+                          <Button
+                            variant="outline"
+                            size="lg"
+                            className="text-white border-white/60 hover:bg-white hover:text-brand-dark font-semibold gap-2"
+                          >
+                            <PhoneCall className="w-4 h-4 text-brand-gold" />
+                            <span>{bannerMeta?.phone || '316 5321122'}</span>
+                          </Button>
+                        </a>
+                      )}
                     </div>
                   )}
                   </>
