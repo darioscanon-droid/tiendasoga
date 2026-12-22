@@ -169,7 +169,7 @@ export function SgaAsesoriaSection() {
 
         {/* 5 Interactive Dynamic Cards Grid (Responsive Grid 3 cols desktop) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {orderedCards.map((card) => {
+          {orderedCards.slice(0, 3).map((card) => {
             const isExpanded = expandedId === card.id;
 
             return (
