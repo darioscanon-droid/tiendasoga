@@ -1,4 +1,4 @@
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria';
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica';
 
 export interface GalleryImg {
   id: number;
@@ -280,6 +280,60 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { label: 'Materiales', value: 'Acero inoxidable AISI 304 / 430 y Polietileno HDPE con filtro UV' },
       { label: 'Configuraciones', value: 'Puntos ecológicos de 2, 3 y 4 puestos, y contenedores con ruedas' },
       { label: 'Señalización', value: 'Rótulos, pictogramas y personalización con identidad SOGA' },
+      { label: 'Aplicaciones', value: 'Empresas, industrias, instituciones, centros comerciales y zonas comunes' },
+    ],
+  },
+  'linea-ecologica': {
+    catalogTitle: 'Línea Ecológica',
+    sku: 'SOGA-ECO-BIO',
+    mainTitle: 'Línea Ecológica e Insumos Biodegradables',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Línea%20Ecológica',
+    summaryTitle: 'Línea Ecológica SOGA',
+    summaryText:
+      'reúne soluciones de separación en la fuente, canecas en acero inoxidable, contenedores HDPE y puntos ecológicos certificados bajo Resolución 2184.',
+    gallery: [
+      { id: 1, src: '/images/reciclaje-prod-1.jpg', alt: 'Canecas en Acero Inoxidable SOGA' },
+      { id: 2, src: '/images/reciclaje-prod-2.jpg', alt: 'Canecas Plásticas y Contenedores HDPE SOGA' },
+      { id: 3, src: '/images/reciclaje-prod-3.jpg', alt: 'Puntos Ecológicos y Estaciones de Reciclaje SOGA' },
+    ],
+    configs: [
+      {
+        id: 'canecas-acero-inoxidable',
+        label: 'Canecas en Acero Inoxidable',
+        price: 'Cotizar',
+        badge: 'Alta Durabilidad',
+        uso: 'Oficinas, empresas, clínicas, hoteles y centros comerciales',
+        sistema: 'Acero inoxidable anticorrosivo con tapas por color',
+        almacenamiento: 'Módulos individuales, dobles, triples y cuádruples',
+        image: '/images/reciclaje-prod-1.jpg',
+        gallery: [{ id: 1, src: '/images/reciclaje-prod-1.jpg', alt: 'Canecas en Acero Inoxidable' }],
+      },
+      {
+        id: 'canecas-plasticas-hdpe',
+        label: 'Canecas Plásticas y Contenedores HDPE',
+        price: 'Cotizar',
+        badge: 'Múltiples Capacidades',
+        uso: 'Áreas operativas, conjuntos residenciales e industrias',
+        sistema: 'Polietileno de alta densidad (HDPE) con protección UV',
+        almacenamiento: '120 L, 240 L, 360 L, 660 L y 1100 L con ruedas',
+        image: '/images/reciclaje-prod-2.jpg',
+        gallery: [{ id: 1, src: '/images/reciclaje-prod-2.jpg', alt: 'Canecas Plásticas y Contenedores HDPE' }],
+      },
+      {
+        id: 'puntos-ecologicos',
+        label: 'Puntos Ecológicos y Estaciones de Reciclaje',
+        price: 'Cotizar',
+        badge: 'Resolución 2184',
+        uso: 'Espacios públicos, instituciones educativas y campus',
+        sistema: 'Estaciones modulares con señalización normativa',
+        almacenamiento: 'Código de colores blanco, negro y verde',
+        image: '/images/reciclaje-prod-3.jpg',
+        gallery: [{ id: 1, src: '/images/reciclaje-prod-3.jpg', alt: 'Puntos Ecológicos y Estaciones de Reciclaje' }],
+      },
+    ],
+    specs: [
+      { label: 'Normativa', value: 'Resolución 2184 de 2019 (Código de colores nacional)' },
+      { label: 'Materiales', value: 'Acero inoxidable AISI 304 / 430 y Polietileno HDPE con filtro UV' },
       { label: 'Aplicaciones', value: 'Empresas, industrias, instituciones, centros comerciales y zonas comunes' },
     ],
   },
