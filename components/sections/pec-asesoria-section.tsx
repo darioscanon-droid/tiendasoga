@@ -118,7 +118,7 @@ export function PecAsesoriaSection() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [startIndex, setStartIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [rowsLimit, setRowsLimit] = useState<number>(2);
+  const [rowsLimit, setRowsLimit] = useState<number>(1);
 
   useEffect(() => {
     fetch('/api/settings')
