@@ -185,7 +185,7 @@ export function AsesoriaServicesSection() {
 
         {/* 3 Interactive Dynamic Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {orderedCards.map((card) => {
+          {orderedCards.slice(0, 3).map((card) => {
             const isExpanded = expandedId === card.id;
 
             return (
