@@ -963,6 +963,32 @@ export function BackendModulesPanel({ accessToken }: Props) {
               delete nextMap[slugToRouteSlug[slugKey]];
             }
           }
+          const bmCurrent =
+            (Array.isArray(sJson?.data)
+              ? sJson.data.find((s: { key?: string }) => s.key === 'service_banner_meta')?.value
+              : null) || {};
+          const bmVal = {
+            ctaText: editBannerCtaText.trim(),
+            ctaHref: editBannerCtaHref.trim() || '#contact',
+            phone: editBannerPhone.trim(),
+          };
+          await fetch('/api/settings', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+              key: 'service_banner_meta',
+              value: {
+                ...bmCurrent,
+                ...(slugKey ? { [slugKey]: bmVal } : {}),
+                ...(slugKey && slugToRouteSlug[slugKey] ? { [slugToRouteSlug[slugKey]]: bmVal } : {}),
+              },
+              description: 'Botones del banner por servicio/categoría',
+              is_public: true,
+            }),
+          });
           await fetch('/api/settings', {
             method: 'PATCH',
             headers: {
