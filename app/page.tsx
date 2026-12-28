@@ -3,7 +3,6 @@ import { HeroSection } from '@/components/sections/hero';
 import { AboutSection } from '@/components/sections/about';
 import { ServicesGridSection } from '@/components/sections/services-grid';
 import { ProjectsCarouselSection } from '@/components/sections/projects-carousel';
-import { StatsCounterSection } from '@/components/sections/stats-counter';
 import { ContactSection } from '@/components/sections/contact-section';
 
 export default function HomePage() {
@@ -14,7 +13,6 @@ export default function HomePage() {
       <ServicesGridSection />
       <ProjectsCarouselSection />
       <AboutSection hideTiendaSogaOnly hideMisionAndVision hideFeaturePillarsOnly />
-      <StatsCounterSection />
       <ContactSection />
     </>
   );
