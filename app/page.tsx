@@ -12,8 +12,8 @@ export default function HomePage() {
       <HeroSection />
       <AboutSection hideWorkProcessOnly />
       <ServicesGridSection />
-      <AboutSection hideTiendaSogaOnly hideMisionAndVision hideFeaturePillarsOnly />
       <ProjectsCarouselSection />
+      <AboutSection hideTiendaSogaOnly hideMisionAndVision hideFeaturePillarsOnly />
       <StatsCounterSection />
       <ContactSection />
     </>

@@ -28,6 +28,7 @@ import { formatCurrency } from '@/lib/utils';
 import { ContactSection } from '@/components/sections/contact-section';
 import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
 import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
+import { DynamicCasosExito } from '@/components/sections/dynamic-casos-exito';
 import { DynamicCtaBanners } from '@/components/sections/dynamic-cta-banners';
 import { DynamicWorkProcess } from '@/components/sections/dynamic-work-process';
 import { DynamicContactSection } from '@/components/sections/dynamic-contact-section';
@@ -1390,6 +1391,7 @@ export default async function ServiceDetailPage({ params }: Props) {
       {/* Bloques dinámicos Asesoría TIENDA SOGA configurados desde Supabase */}
       <DynamicAsesoriaBlocks />
       <DynamicNuestrosServicios />
+      <DynamicCasosExito />
       <DynamicCtaBanners />
       <DynamicWorkProcess />
 

@@ -34,6 +34,7 @@ import { KitsSolaresCarouselSection } from '@/components/sections/kits-solares-c
 import { DynamicServiceHero, ServiceSlide } from '@/components/sections/dynamic-service-hero';
 import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
 import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
+import { DynamicCasosExito } from '@/components/sections/dynamic-casos-exito';
 import { DynamicCtaBanners } from '@/components/sections/dynamic-cta-banners';
 import { DynamicWorkProcess } from '@/components/sections/dynamic-work-process';
 
@@ -1209,6 +1210,7 @@ export default function ProductDetailPage({ params }: Props) {
       {/* Bloques dinámicos Asesoría TIENDA SOGA configurados desde Supabase */}
       <DynamicAsesoriaBlocks />
       <DynamicNuestrosServicios />
+      <DynamicCasosExito />
       <DynamicCtaBanners />
       <DynamicWorkProcess />
 
