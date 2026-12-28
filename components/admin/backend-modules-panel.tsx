@@ -123,6 +123,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editGabHeading, setEditGabHeading] = useState('Marcación Reflectiva');
   const [editGabBg, setEditGabBg] = useState<'light' | 'dark'>('light');
   const [editGabCards, setEditGabCards] = useState<{ title: string; subtitle: string; imageSrc: string }[]>([]);
+  const [editCasosEnabled, setEditCasosEnabled] = useState(false);
+  const [editCasosEyebrow, setEditCasosEyebrow] = useState('CASOS DE ÉXITO');
+  const [editCasosHeading, setEditCasosHeading] = useState(
+    'Disfrute de nuestros increíbles proyectos recientemente finalizados'
+  );
+  const [editCasosCards, setEditCasosCards] = useState<{ title: string; tag: string; image: string }[]>([]);
   const [editNuestrosCards, setEditNuestrosCards] = useState<
     { title: string; description: string; image: string; detailsText: string }[]
   >([]);
@@ -763,6 +769,18 @@ export function BackendModulesPanel({ accessToken }: Props) {
           setEditGabHeading(gabVal?.heading || 'Marcación Reflectiva');
           setEditGabBg(gabVal?.bgTheme === 'dark' ? 'dark' : 'light');
           setEditGabCards(Array.isArray(gabVal?.cards) ? gabVal.cards : []);
+          const ceEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_casos_exito')
+            : null;
+          const savedCe = (ceEntry?.value?.[rawSlug] || ceEntry?.value?.[catRouteMap[rawSlug]]) as
+            | { enabled?: boolean; eyebrow?: string; heading?: string; cards?: { title: string; tag: string; image: string }[] }
+            | undefined;
+          setEditCasosEnabled(Boolean(savedCe?.enabled));
+          setEditCasosEyebrow(savedCe?.eyebrow || 'CASOS DE ÉXITO');
+          setEditCasosHeading(
+            savedCe?.heading || 'Disfrute de nuestros increíbles proyectos recientemente finalizados'
+          );
+          setEditCasosCards(Array.isArray(savedCe?.cards) ? savedCe.cards : []);
           const nsEntry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')
             : null;
@@ -1065,6 +1083,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   is_public: true,
                 }),
               });
+
+              const ceCurrent =
+                (Array.isArray(sJson?.data)
+                  ? sJson.data.find((s: { key?: string }) => s.key === 'service_casos_exito')?.value
+                  : null) || {};
+              const ceVal = {
+                enabled: editCasosEnabled,
+                eyebrow: editCasosEyebrow.trim() || 'CASOS DE ÉXITO',
+                heading:
+                  editCasosHeading.trim() ||
+                  'Disfrute de nuestros increíbles proyectos recientemente finalizados',
+                cards: editCasosCards.filter((c) => c.title.trim() || c.image.trim()),
+              };
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'service_casos_exito',
+                  value: {
+                    ...ceCurrent,
+                    [slugKey]: ceVal,
+                    ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ceVal } : {}),
+                  },
+                  description: 'Módulo Casos de Éxito por servicio/categoría',
+                  is_public: true,
+                }),
+              });
             }
           }
         } catch {
@@ -1142,6 +1190,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   is_public: true,
                 }),
               });
+
+              const ceCurrent =
+                (Array.isArray(sJson?.data)
+                  ? sJson.data.find((s: { key?: string }) => s.key === 'service_casos_exito')?.value
+                  : null) || {};
+              const ceVal = {
+                enabled: editCasosEnabled,
+                eyebrow: editCasosEyebrow.trim() || 'CASOS DE ÉXITO',
+                heading:
+                  editCasosHeading.trim() ||
+                  'Disfrute de nuestros increíbles proyectos recientemente finalizados',
+                cards: editCasosCards.filter((c) => c.title.trim() || c.image.trim()),
+              };
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'service_casos_exito',
+                  value: {
+                    ...ceCurrent,
+                    [slugKey]: ceVal,
+                    ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ceVal } : {}),
+                  },
+                  description: 'Módulo Casos de Éxito por servicio/categoría',
+                  is_public: true,
+                }),
+              });
             }
 
             const nsCurrent: Record<string, unknown> =
@@ -1203,6 +1281,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   is_public: true,
                 }),
               });
+
+              const ceCurrent =
+                (Array.isArray(sJson?.data)
+                  ? sJson.data.find((s: { key?: string }) => s.key === 'service_casos_exito')?.value
+                  : null) || {};
+              const ceVal = {
+                enabled: editCasosEnabled,
+                eyebrow: editCasosEyebrow.trim() || 'CASOS DE ÉXITO',
+                heading:
+                  editCasosHeading.trim() ||
+                  'Disfrute de nuestros increíbles proyectos recientemente finalizados',
+                cards: editCasosCards.filter((c) => c.title.trim() || c.image.trim()),
+              };
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'service_casos_exito',
+                  value: {
+                    ...ceCurrent,
+                    [slugKey]: ceVal,
+                    ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ceVal } : {}),
+                  },
+                  description: 'Módulo Casos de Éxito por servicio/categoría',
+                  is_public: true,
+                }),
+              });
             }
 
             const ctaCurrent: Record<string, unknown> =
@@ -1251,6 +1359,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+
+              const ceCurrent =
+                (Array.isArray(sJson?.data)
+                  ? sJson.data.find((s: { key?: string }) => s.key === 'service_casos_exito')?.value
+                  : null) || {};
+              const ceVal = {
+                enabled: editCasosEnabled,
+                eyebrow: editCasosEyebrow.trim() || 'CASOS DE ÉXITO',
+                heading:
+                  editCasosHeading.trim() ||
+                  'Disfrute de nuestros increíbles proyectos recientemente finalizados',
+                cards: editCasosCards.filter((c) => c.title.trim() || c.image.trim()),
+              };
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'service_casos_exito',
+                  value: {
+                    ...ceCurrent,
+                    [slugKey]: ceVal,
+                    ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ceVal } : {}),
+                  },
+                  description: 'Módulo Casos de Éxito por servicio/categoría',
                   is_public: true,
                 }),
               });
@@ -1308,6 +1446,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   is_public: true,
                 }),
               });
+
+              const ceCurrent =
+                (Array.isArray(sJson?.data)
+                  ? sJson.data.find((s: { key?: string }) => s.key === 'service_casos_exito')?.value
+                  : null) || {};
+              const ceVal = {
+                enabled: editCasosEnabled,
+                eyebrow: editCasosEyebrow.trim() || 'CASOS DE ÉXITO',
+                heading:
+                  editCasosHeading.trim() ||
+                  'Disfrute de nuestros increíbles proyectos recientemente finalizados',
+                cards: editCasosCards.filter((c) => c.title.trim() || c.image.trim()),
+              };
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'service_casos_exito',
+                  value: {
+                    ...ceCurrent,
+                    [slugKey]: ceVal,
+                    ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ceVal } : {}),
+                  },
+                  description: 'Módulo Casos de Éxito por servicio/categoría',
+                  is_public: true,
+                }),
+              });
             }
 
             const cmCurrent: Record<string, unknown> =
@@ -1348,6 +1516,36 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     cards: editGabCards.filter((c) => c.title.trim() || c.imageSrc.trim()),
                   },
                   description: 'Carrusel Marcación Reflectiva en Gabinetes de Seguridad',
+                  is_public: true,
+                }),
+              });
+
+              const ceCurrent =
+                (Array.isArray(sJson?.data)
+                  ? sJson.data.find((s: { key?: string }) => s.key === 'service_casos_exito')?.value
+                  : null) || {};
+              const ceVal = {
+                enabled: editCasosEnabled,
+                eyebrow: editCasosEyebrow.trim() || 'CASOS DE ÉXITO',
+                heading:
+                  editCasosHeading.trim() ||
+                  'Disfrute de nuestros increíbles proyectos recientemente finalizados',
+                cards: editCasosCards.filter((c) => c.title.trim() || c.image.trim()),
+              };
+              await fetch('/api/settings', {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  key: 'service_casos_exito',
+                  value: {
+                    ...ceCurrent,
+                    [slugKey]: ceVal,
+                    ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: ceVal } : {}),
+                  },
+                  description: 'Módulo Casos de Éxito por servicio/categoría',
                   is_public: true,
                 }),
               });
@@ -4487,6 +4685,93 @@ export function BackendModulesPanel({ accessToken }: Props) {
                             />
                           </label>
                         </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-gray-800">
+                        Bloque CASOS DE ÉXITO (Proyectos Finalizados)
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <label className="flex items-center gap-1.5 font-semibold text-emerald-700 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={editCasosEnabled}
+                            onChange={(e) => setEditCasosEnabled(e.target.checked)}
+                          />
+                          <span>Activar</span>
+                        </label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setEditCasosCards((prev) => [...prev, { title: '', tag: '', image: '' }])
+                          }
+                          className="gap-1 text-[11px]"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Agregar Proyecto</span>
+                        </Button>
+                      </div>
+                    </div>
+                    <input
+                      value={editCasosEyebrow}
+                      onChange={(e) => setEditCasosEyebrow(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                      placeholder="Etiqueta (CASOS DE ÉXITO)"
+                    />
+                    <input
+                      value={editCasosHeading}
+                      onChange={(e) => setEditCasosHeading(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                      placeholder="Disfrute de nuestros increíbles proyectos recientemente finalizados"
+                    />
+                    {editCasosCards.map((cc, cIdx) => (
+                      <div key={cIdx} className="p-2.5 rounded-lg bg-emerald-50/40 border border-emerald-200 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-brand-forest text-[11px]">Proyecto #{cIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => setEditCasosCards((prev) => prev.filter((_, i) => i !== cIdx))}
+                            className="text-red-600 hover:underline text-[11px] font-semibold"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                        <input
+                          value={cc.title}
+                          onChange={(e) =>
+                            setEditCasosCards((prev) =>
+                              prev.map((item, i) => (i === cIdx ? { ...item, title: e.target.value } : item))
+                            )
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                          placeholder="Título del proyecto"
+                        />
+                        <input
+                          value={cc.tag}
+                          onChange={(e) =>
+                            setEditCasosCards((prev) =>
+                              prev.map((item, i) => (i === cIdx ? { ...item, tag: e.target.value } : item))
+                            )
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                          placeholder="Categoría / Etiqueta"
+                        />
+                        <input
+                          value={cc.image}
+                          onChange={(e) =>
+                            setEditCasosCards((prev) =>
+                              prev.map((item, i) => (i === cIdx ? { ...item, image: e.target.value } : item))
+                            )
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs"
+                          placeholder="URL de imagen"
+                        />
                       </div>
                     ))}
                   </div>
