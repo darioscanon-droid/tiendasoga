@@ -26,11 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { ContactSection } from '@/components/sections/contact-section';
-import { DynamicAsesoriaBlocks } from '@/components/sections/dynamic-asesoria-blocks';
-import { DynamicNuestrosServicios } from '@/components/sections/dynamic-nuestros-servicios';
-import { DynamicCasosExito } from '@/components/sections/dynamic-casos-exito';
-import { DynamicCtaBanners } from '@/components/sections/dynamic-cta-banners';
-import { DynamicWorkProcess } from '@/components/sections/dynamic-work-process';
+import { OrderedDynamicBlocks } from '@/components/sections/ordered-dynamic-blocks';
 import { DynamicContactSection } from '@/components/sections/dynamic-contact-section';
 import { FeaturesSection } from '@/components/sections/features';
 import { AboutSection, WorkProcessSection } from '@/components/sections/about';
@@ -1388,12 +1384,8 @@ export default async function ServiceDetailPage({ params }: Props) {
       </section>
       )}
 
-      {/* Bloques dinámicos Asesoría TIENDA SOGA configurados desde Supabase */}
-      <DynamicAsesoriaBlocks />
-      <DynamicNuestrosServicios />
-      <DynamicCasosExito />
-      <DynamicCtaBanners />
-      <DynamicWorkProcess />
+      {/* Bloques dinámicos ordenables configurados desde Supabase */}
+      <OrderedDynamicBlocks />
 
       {/* Embedded Contact Section with Form Pre-configured (Omitido en PEC, Auditoría, SG-SST, Fulton, Tratamiento de Aguas, Gabinetes, Estibas y Barreras) */}
       {(() => {

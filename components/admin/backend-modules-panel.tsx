@@ -129,6 +129,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
     'Disfrute de nuestros increíbles proyectos recientemente finalizados'
   );
   const [editCasosCards, setEditCasosCards] = useState<{ title: string; tag: string; image: string }[]>([]);
+  const [editBlockOrder, setEditBlockOrder] = useState<
+    ('asesoria' | 'nuestros' | 'casos' | 'cta' | 'work_process')[]
+  >(['asesoria', 'nuestros', 'casos', 'cta', 'work_process']);
   const [editNuestrosCards, setEditNuestrosCards] = useState<
     { title: string; description: string; image: string; detailsText: string }[]
   >([]);
@@ -781,6 +784,26 @@ export function BackendModulesPanel({ accessToken }: Props) {
             savedCe?.heading || 'Disfrute de nuestros increíbles proyectos recientemente finalizados'
           );
           setEditCasosCards(Array.isArray(savedCe?.cards) ? savedCe.cards : []);
+          const boEntry = Array.isArray(j?.data)
+            ? j.data.find((s: { key?: string }) => s.key === 'service_block_order')
+            : null;
+          const savedBo = (boEntry?.value?.[rawSlug] || boEntry?.value?.[catRouteMap[rawSlug]]) as
+            | ('asesoria' | 'nuestros' | 'casos' | 'cta' | 'work_process')[]
+            | undefined;
+          const defaultBo: ('asesoria' | 'nuestros' | 'casos' | 'cta' | 'work_process')[] = [
+            'asesoria',
+            'nuestros',
+            'casos',
+            'cta',
+            'work_process',
+          ];
+          if (Array.isArray(savedBo) && savedBo.length > 0) {
+            const validBo = savedBo.filter((k) => defaultBo.includes(k));
+            const missingBo = defaultBo.filter((k) => !validBo.includes(k));
+            setEditBlockOrder([...validBo, ...missingBo]);
+          } else {
+            setEditBlockOrder(defaultBo);
+          }
           const nsEntry = Array.isArray(j?.data)
             ? j.data.find((s: { key?: string }) => s.key === 'service_nuestros_servicios')
             : null;
@@ -1247,6 +1270,28 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: cmValue } : {}),
                 },
                 description: 'Módulo Asesoría especializada (Contacto) por servicio/categoría',
+                is_public: true,
+              }),
+            });
+
+            const boCurrent =
+              (Array.isArray(sJson?.data)
+                ? sJson.data.find((s: { key?: string }) => s.key === 'service_block_order')?.value
+                : null) || {};
+            await fetch('/api/settings', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({
+                key: 'service_block_order',
+                value: {
+                  ...boCurrent,
+                  [slugKey]: editBlockOrder,
+                  ...(catRouteMap[slugKey] ? { [catRouteMap[slugKey]]: editBlockOrder } : {}),
+                },
+                description: 'Orden personalizado de bloques por servicio/categoría',
                 is_public: true,
               }),
             });
@@ -3585,6 +3630,68 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       onChange={(e) => setEditPrice(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200"
                     />
+                  </div>
+                )}
+                {(subModule === 'services' || subModule === 'categories') && (
+                  <div className="space-y-2 pt-2 border-t border-gray-100">
+                    <p className="font-bold text-gray-800">
+                      Orden de los Bloques en la Página (Mover ↑ / ↓)
+                    </p>
+                    <div className="space-y-1.5">
+                      {editBlockOrder.map((blkKey, idx) => {
+                        const labels: Record<string, string> = {
+                          asesoria: 'Bloques Asesoría TIENDA SOGA',
+                          nuestros: 'Bloque Nuestros Servicios',
+                          casos: 'Bloque CASOS DE ÉXITO',
+                          cta: 'Bloques Banner CTA (Cita + Contáctenos)',
+                          work_process: 'Bloque CONSULTORIA (4 Pasos)',
+                        };
+                        return (
+                          <div
+                            key={blkKey}
+                            className="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-50/50 border border-emerald-200 text-xs"
+                          >
+                            <span className="font-semibold text-gray-800">
+                              {idx + 1}. {labels[blkKey] || blkKey}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => {
+                                  if (idx === 0) return;
+                                  setEditBlockOrder((prev) => {
+                                    const next = [...prev];
+                                    [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                                    return next;
+                                  });
+                                }}
+                                className="p-1 rounded bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+                                title="Subir"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === editBlockOrder.length - 1}
+                                onClick={() => {
+                                  if (idx === editBlockOrder.length - 1) return;
+                                  setEditBlockOrder((prev) => {
+                                    const next = [...prev];
+                                    [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                                    return next;
+                                  });
+                                }}
+                                className="p-1 rounded bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+                                title="Bajar"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
                 {(subModule === 'services' || subModule === 'categories') && (
