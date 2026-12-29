@@ -29,10 +29,7 @@ export const leadContactSchema = z.object({
   serviceId: z
     .string({ required_error: 'Seleccione un tipo de servicio' })
     .min(1, 'Debe seleccionar un servicio'),
-  address: z
-    .string({ required_error: 'La dirección es requerida' })
-    .min(4, 'La dirección debe tener al menos 4 caracteres')
-    .max(200, 'La dirección no puede exceder 200 caracteres'),
+  address: z.string().max(200).optional().default(''),
   propertyType: z.string().optional().default('residential'),
   estimatedAreaM2: z.coerce.number().optional().default(0),
   message: z

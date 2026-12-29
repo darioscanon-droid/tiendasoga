@@ -381,26 +381,6 @@ export function ContactSection() {
                   </div>
                 </div>
 
-                {/* Dirección */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Dirección *
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Ej. Calle 123 # 45-67, Barrio / Municipio"
-                    {...register('address')}
-                    className={`w-full bg-gray-50 border rounded-xl px-4 py-2.5 text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 ${
-                      errors.address ? 'border-rose-500 focus:ring-rose-400' : 'border-gray-200 focus:ring-brand-emerald'
-                    }`}
-                  />
-                  {errors.address && (
-                    <span className="text-[11px] text-rose-600 mt-1 block">
-                      {errors.address.message}
-                    </span>
-                  )}
-                </div>
-
                 {/* Message */}
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
