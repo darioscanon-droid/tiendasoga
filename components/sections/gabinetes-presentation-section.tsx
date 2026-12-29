@@ -203,7 +203,7 @@ export function GabinetesPresentationSection() {
                 />
               </div>
               <span className="text-gray-500 font-bold uppercase tracking-widest text-xs block pt-1">
-                CONSULTORIA TIENDA SOGA
+                CONSULTORÍA TIENDA SOGA
               </span>
             </div>
 

@@ -98,7 +98,7 @@ export function TratamientoAguasConsultoriaSection() {
           <div className="lg:col-span-6 lg:order-2 space-y-6">
             <div className="space-y-4">
               <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-dark font-display tracking-tight leading-tight">
-                Consultoria Tratamiento de Aguas
+                Consultoría Tratamiento de Aguas
               </h2>
 
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed text-justify">

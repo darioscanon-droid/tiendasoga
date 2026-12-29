@@ -274,7 +274,7 @@ export default function ProductDetailPage({ params }: Props) {
         <>
           <InteractiveSolarCards />
 
-          {/* Consultoria Kit Solar Section */}
+          {/* Consultoría Kit Solar Section */}
           <section className="py-20 bg-brand-cream/60 relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -324,7 +324,7 @@ export default function ProductDetailPage({ params }: Props) {
                       TIENDA SOGA
                     </div>
                     <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-dark font-display leading-tight">
-                      Consultoria Kit Solar
+                      Consultoría Kit Solar
                     </h2>
                   </div>
 
@@ -411,7 +411,7 @@ export default function ProductDetailPage({ params }: Props) {
                   </div>
                   <div>
                     <h3 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white leading-tight">
-                      Consultoria Profesional
+                      Consultoría Profesional
                     </h3>
                     <span className="text-xs text-emerald-300/80 font-medium">
                       LÃ­nea Solar Certificada SOGA

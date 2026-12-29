@@ -65,7 +65,7 @@ export function PecPresentationSection() {
                   Imagina un futuro verde
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-500 font-medium">
-                  Asesoria de alta calidad
+                  Asesoría de alta calidad
                 </p>
               </div>
             </div>

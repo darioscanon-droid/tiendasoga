@@ -435,7 +435,7 @@ export function AboutSection({
                   </div>
                   <div>
                     <h3 className="font-extrabold text-gray-900 text-lg leading-tight">
-                      Consultoria<br />Ambiental
+                      Consultoría<br />Ambiental
                     </h3>
                   </div>
                 </div>
@@ -447,7 +447,7 @@ export function AboutSection({
                   </div>
                   <div>
                     <h3 className="font-extrabold text-gray-900 text-lg leading-tight">
-                      Consultoria<br />Energias<br />Renovables
+                      Consultoría<br />Energías<br />Renovables
                     </h3>
                   </div>
                 </div>
@@ -542,7 +542,7 @@ export function AboutSection({
 
                       <div>
                         <p className="text-gray-600 text-sm sm:text-base font-medium">
-                          Asesoria de alta calidad
+                          Asesoría de alta calidad
                         </p>
                       </div>
                     </div>
@@ -603,7 +603,7 @@ export function AboutSection({
                         </div>
                         <div>
                           <h3 className="font-extrabold text-gray-900 text-lg leading-tight">
-                            Consultoria<br />Ambiental
+                            Consultoría<br />Ambiental
                           </h3>
                         </div>
                       </div>
@@ -615,7 +615,7 @@ export function AboutSection({
                         </div>
                         <div>
                           <h3 className="font-extrabold text-gray-900 text-lg leading-tight">
-                            Consultoria<br />Energias<br />Renovables
+                            Consultoría<br />Energías<br />Renovables
                           </h3>
                         </div>
                       </div>

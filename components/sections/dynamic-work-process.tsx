@@ -58,7 +58,7 @@ export function DynamicWorkProcess() {
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14 space-y-3">
           <div className="inline-flex items-center gap-2 text-emerald-700 text-xs sm:text-sm font-extrabold uppercase tracking-widest">
             <Leaf className="w-4 h-4 fill-emerald-600 text-emerald-600" />
-            <span>{config.eyebrow || 'CONSULTORIA'}</span>
+            <span>{config.eyebrow || 'CONSULTORÍA'}</span>
           </div>
           <div className="flex justify-center">
             <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md">

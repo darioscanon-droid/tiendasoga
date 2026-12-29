@@ -70,7 +70,7 @@ export function DynamicAsesoriaBlocks() {
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-600 text-lg">ðŸŒ±</span>
                     <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">
-                      {block.eyebrow || 'ASESORIA TIENDA SOGA'}
+                      {block.eyebrow || 'ASESORÍA TIENDA SOGA'}
                     </span>
                   </div>
 
