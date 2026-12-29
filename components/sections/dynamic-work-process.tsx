@@ -58,7 +58,15 @@ export function DynamicWorkProcess() {
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14 space-y-3">
           <div className="inline-flex items-center gap-2 text-emerald-700 text-xs sm:text-sm font-extrabold uppercase tracking-widest">
             <Leaf className="w-4 h-4 fill-emerald-600 text-emerald-600" />
-            <span>{config.eyebrow || 'CONSULTOR�A'}</span>
+            <span>
+              {(config.eyebrow || 'CONSULTORÍA')
+                .replace(/\bCONSULTORIA\b/g, 'CONSULTORÍA')
+                .replace(/\bConsultoria\b/g, 'Consultoría')
+                .replace(/\bASESORIA\b/g, 'ASESORÍA')
+                .replace(/\bAsesoria\b/g, 'Asesoría')
+                .replace(/\bENERGIAS\b/g, 'ENERGÍAS')
+                .replace(/\bEnergias\b/g, 'Energías')}
+            </span>
           </div>
           <div className="flex justify-center">
             <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md">

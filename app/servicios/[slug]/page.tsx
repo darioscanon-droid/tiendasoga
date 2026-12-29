@@ -817,7 +817,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                     <div className="flex items-center gap-2">
                       <span className="text-emerald-600 text-lg">🌱</span>
                       <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">
-                        ASESOR�A TIENDA SOGA
+                        ASESORÍA TIENDA SOGA
                       </span>
                     </div>
 

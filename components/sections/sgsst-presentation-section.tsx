@@ -52,7 +52,7 @@ export function SgSstPresentationSection() {
 
             <div className="space-y-2">
               <span className="text-xs sm:text-sm font-bold text-gray-500 uppercase tracking-widest block">
-                CONSULTOR�A SOGA
+                CONSULTORÍA SOGA
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-dark font-display leading-tight">
                 Diseño e Implementación del SG-SST

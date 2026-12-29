@@ -15,7 +15,7 @@ interface FultonFeatureCard {
 const FULTON_CARDS: FultonFeatureCard[] = [
   {
     id: 1,
-    title: 'Consultor�a Profesional',
+    title: 'Consultoría Profesional',
     iconType: 'house',
     highlightText: 'Asesoría técnica y especificación intrínseca para zonas explosivas.',
     items: [

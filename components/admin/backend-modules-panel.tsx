@@ -139,7 +139,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { eyebrow: string; quote: string; buttonText: string; buttonHref: string; image: string }[]
   >([]);
   const [editWorkProcessEnabled, setEditWorkProcessEnabled] = useState(false);
-  const [editWorkProcessEyebrow, setEditWorkProcessEyebrow] = useState('CONSULTOR�A');
+  const [editWorkProcessEyebrow, setEditWorkProcessEyebrow] = useState('CONSULTORÍA');
   const [editWorkProcessHeading, setEditWorkProcessHeading] = useState(
     'Nuestro proceso de trabajo en 4 pasos claros y efectivos'
   );
@@ -362,7 +362,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
             );
             setEditWorkProcessEnabled(Boolean(ncfg.work_process_enabled));
             if (typeof ncfg.work_process_eyebrow === 'string') {
-              setEditWorkProcessEyebrow(ncfg.work_process_eyebrow);
+              setEditWorkProcessEyebrow(
+                ncfg.work_process_eyebrow
+                  .replace(/\bCONSULTORIA\b/g, 'CONSULTORÍA')
+                  .replace(/\bConsultoria\b/g, 'Consultoría')
+              );
             }
             if (typeof ncfg.work_process_heading === 'string') {
               setEditWorkProcessHeading(ncfg.work_process_heading);
@@ -690,7 +694,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditNuestrosCards([]);
     setEditCtaBanners([]);
     setEditWorkProcessEnabled(false);
-    setEditWorkProcessEyebrow('CONSULTOR�A');
+    setEditWorkProcessEyebrow('CONSULTORÍA');
     setEditWorkProcessHeading('Nuestro proceso de trabajo en 4 pasos claros y efectivos');
     setEditWorkSteps([
       { title: 'Habla con experto', subtitle: 'Te asesoramos con nuestros expertos', image: '' },
@@ -747,7 +751,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
           if (Array.isArray(savedAsesoria)) {
             setEditAsesoriaBlocks(
               savedAsesoria.map((b: { eyebrow?: string; title?: string; description?: string; image?: string; bullets?: string[] }) => ({
-                eyebrow: String(b.eyebrow || 'ASESOR�A TIENDA SOGA'),
+                eyebrow: String(b.eyebrow || 'ASESORÍA TIENDA SOGA')
+                  .replace(/\bASESORIA\b/g, 'ASESORÍA')
+                  .replace(/\bAsesoria\b/g, 'Asesoría'),
                 title: String(b.title || ''),
                 description: String(b.description || ''),
                 image: String(b.image || ''),
@@ -861,7 +867,13 @@ export function BackendModulesPanel({ accessToken }: Props) {
           const savedWp = wpEntry?.value?.[rawSlug] || wpEntry?.value?.[catRouteMap[rawSlug]];
           if (savedWp) {
             setEditWorkProcessEnabled(Boolean(savedWp.enabled));
-            if (savedWp.eyebrow) setEditWorkProcessEyebrow(String(savedWp.eyebrow));
+            if (savedWp.eyebrow) {
+              setEditWorkProcessEyebrow(
+                String(savedWp.eyebrow)
+                  .replace(/\bCONSULTORIA\b/g, 'CONSULTORÍA')
+                  .replace(/\bConsultoria\b/g, 'Consultoría')
+              );
+            }
             if (savedWp.heading) setEditWorkProcessHeading(String(savedWp.heading));
             if (Array.isArray(savedWp.steps)) {
               setEditWorkSteps(
@@ -1106,7 +1118,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           const formatted = editAsesoriaBlocks
             .filter((b) => b.title.trim())
             .map((b) => ({
-              eyebrow: b.eyebrow.trim() || 'ASESOR�A TIENDA SOGA',
+              eyebrow: b.eyebrow.trim() || 'ASESORÍA TIENDA SOGA',
               title: b.title.trim(),
               description: b.description.trim(),
               image: b.image.trim() || '/images/pgirs-ingeniero-planta.png',
@@ -1223,7 +1235,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 : null) || {};
             const wpValue = {
               enabled: editWorkProcessEnabled,
-              eyebrow: editWorkProcessEyebrow.trim() || 'CONSULTOR�A',
+              eyebrow: editWorkProcessEyebrow.trim() || 'CONSULTORÍA',
               heading:
                 editWorkProcessHeading.trim() ||
                 'Nuestro proceso de trabajo en 4 pasos claros y efectivos',
@@ -2740,11 +2752,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
             </div>
           </div>
 
-          {/* Bloque CONSULTOR�A (Proceso en 4 Pasos) */}
+          {/* Bloque CONSULTORÍA (Proceso en 4 Pasos) */}
           <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-gray-700">
-                Bloque CONSULTOR�A (Proceso en 4 Pasos)
+                Bloque CONSULTORÍA (Proceso en 4 Pasos)
               </label>
               <label className="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
                 <input
@@ -2760,7 +2772,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 type="text"
                 value={editWorkProcessEyebrow}
                 onChange={(e) => setEditWorkProcessEyebrow(e.target.value)}
-                placeholder="Etiqueta (ej. CONSULTOR�A)"
+                placeholder="Etiqueta (ej. CONSULTORÍA)"
                 className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs"
               />
               <input
@@ -3644,7 +3656,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                           nuestros: 'Bloque Nuestros Servicios',
                           casos: 'Bloque CASOS DE ÉXITO',
                           cta: 'Bloques Banner CTA (Cita + Contáctenos)',
-                          work_process: 'Bloque CONSULTOR�A (4 Pasos)',
+                          work_process: 'Bloque CONSULTORÍA (4 Pasos)',
                         };
                         return (
                           <div
@@ -3808,7 +3820,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                           setEditAsesoriaBlocks((prev) => [
                             ...prev,
                             {
-                              eyebrow: 'ASESOR�A TIENDA SOGA',
+                              eyebrow: 'ASESORÍA TIENDA SOGA',
                               title: '',
                               description: '',
                               image: '',
@@ -3844,7 +3856,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                             setEditAsesoriaBlocks(next);
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
-                          placeholder="Etiqueta superior (ej: ASESOR�A TIENDA SOGA)"
+                          placeholder="Etiqueta superior (ej: ASESORÍA TIENDA SOGA)"
                         />
                         <input
                           value={ab.title}
@@ -4314,7 +4326,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   <div className="space-y-3 pt-2 border-t border-gray-100">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold text-gray-800">
-                        Bloque CONSULTOR�A (Proceso en 4 Pasos)
+                        Bloque CONSULTORÍA (Proceso en 4 Pasos)
                       </p>
                       <label className="flex items-center gap-1.5 font-semibold text-emerald-700">
                         <input
@@ -4330,7 +4342,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                           value={editWorkProcessEyebrow}
                           onChange={(e) => setEditWorkProcessEyebrow(e.target.value)}
                           className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
-                          placeholder="Etiqueta (CONSULTOR�A)"
+                          placeholder="Etiqueta (CONSULTORÍA)"
                         />
                         <input
                           value={editWorkProcessHeading}

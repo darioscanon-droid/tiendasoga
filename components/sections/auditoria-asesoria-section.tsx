@@ -114,7 +114,7 @@ const AUDITORIA_ASESORIA_CARDS: AsesoriaCard[] = [
   },
   {
     id: 7,
-    title: 'Consultor�a en productos de tratamientos de aguas',
+    title: 'Consultoría en productos de tratamientos de aguas',
     badgeEmoji: '🌱',
     badgeText: 'Gestión ambiental y SST con responsabilidad y experiencia.',
     imageSrc: '/images/auditoria-asesoria-hd-7.png',

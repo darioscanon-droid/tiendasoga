@@ -70,7 +70,13 @@ export function DynamicAsesoriaBlocks() {
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-600 text-lg">🌱</span>
                     <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">
-                      {block.eyebrow || 'ASESOR�A TIENDA SOGA'}
+                      {(block.eyebrow || 'ASESORÍA TIENDA SOGA')
+                        .replace(/\bASESORIA\b/g, 'ASESORÍA')
+                        .replace(/\bAsesoria\b/g, 'Asesoría')
+                        .replace(/\bCONSULTORIA\b/g, 'CONSULTORÍA')
+                        .replace(/\bConsultoria\b/g, 'Consultoría')
+                        .replace(/\bENERGIAS\b/g, 'ENERGÍAS')
+                        .replace(/\bEnergias\b/g, 'Energías')}
                     </span>
                   </div>
 

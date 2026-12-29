@@ -94,7 +94,7 @@ export function AuditoriaWorkProcessSection() {
         {/* Header: NUESTRO PROCESO DE TRABAJO */}
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 text-emerald-700 text-xs sm:text-sm font-extrabold uppercase tracking-widest">
-            <span className="text-gray-400 font-semibold tracking-wider">CONSULTORÕA</span>
+            <span className="text-gray-400 font-semibold tracking-wider">CONSULTOR√çA</span>
           </div>
 
           <div className="flex items-center justify-center gap-3">
@@ -171,7 +171,7 @@ export function AuditoriaWorkProcessSection() {
           ))}
         </div>
 
-        {/* Tarjeta Flotante Inferior: AsesorÌa Experta su medida */}
+        {/* Tarjeta Flotante Inferior: Asesor√≠a Experta su medida */}
         <div className="relative z-20 max-w-4xl mx-auto -mb-6">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-center sm:text-left">
@@ -179,7 +179,7 @@ export function AuditoriaWorkProcessSection() {
                 <Leaf className="w-5 h-5 text-emerald-600 fill-emerald-600" />
               </div>
               <span className="text-base sm:text-lg font-extrabold text-gray-900 font-display">
-                AsesorÌa Experta su medida
+                Asesor√≠a Experta su medida
               </span>
             </div>
 
