@@ -2268,7 +2268,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         Especificaciones Técnicas (Tabla en 2 Columnas)
                       </label>
                       <p className="text-[10px] text-gray-500">
-                        Columna izquierda: Característica / Parámetro · Columna derecha: Valor (puede pegar varias filas desde Excel o ficha técnica)
+                        Columna izquierda: Característica / Parámetro · Columna derecha: Detalle (puede pegar varias filas desde Excel o ficha técnica)
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -2337,7 +2337,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         Característica / Parámetro
                       </div>
                       <div className="col-span-6 px-3 py-2">
-                        Valor / Especificación
+                        Detalle / Especificación
                       </div>
                       <div className="col-span-1 px-2 py-2 text-center">Acción</div>
                     </div>
@@ -5104,7 +5104,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                       <div className="rounded-lg border border-gray-200 overflow-hidden bg-white">
                         <div className="grid grid-cols-12 bg-[#e8edf3] border-b border-gray-200 text-[10px] font-extrabold text-gray-700">
                           <div className="col-span-5 px-2.5 py-1.5 border-r border-gray-200">Parámetro</div>
-                          <div className="col-span-6 px-2.5 py-1.5">Valor</div>
+                          <div className="col-span-6 px-2.5 py-1.5">Detalle</div>
                           <div className="col-span-1 py-1.5 text-center">✕</div>
                         </div>
                         {editSpecRows.map((row, idx) =>
@@ -5182,7 +5182,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                                     );
                                   }}
                                   className="w-full px-2 py-1 rounded border border-gray-200 bg-white text-xs text-gray-700"
-                                  placeholder="Valor"
+                                  placeholder="Detalle"
                                 />
                               </div>
                               <div className="col-span-1 bg-white flex justify-center">
