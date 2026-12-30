@@ -42,15 +42,29 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     }
 
     const body = await request.json();
+    if (typeof body.sku === 'string' && !body.sku.trim()) {
+      body.sku = null;
+    }
     const parsed = productUpdateSchema.safeParse(body);
     if (!parsed.success) {
-      return fail('Datos de producto inválidos', 422, parsed.error.flatten().fieldErrors);
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      const summary = Object.entries(fieldErrors)
+        .map(([k, v]) => `${k}: ${(v || []).join(', ')}`)
+        .join(' | ');
+      return fail(`Datos de producto inválidos (${summary})`, 422, fieldErrors);
     }
 
     const sb = getSupabaseAdmin();
+    const updatePayload: Record<string, unknown> = { ...parsed.data };
+    if (
+      typeof parsed.data.metadata?.datasheet_url === 'string' &&
+      parsed.data.metadata.datasheet_url.trim()
+    ) {
+      updatePayload.ficha_tecnica_url = parsed.data.metadata.datasheet_url.trim();
+    }
     const { data, error } = await sb
       .from('products')
-      .update(parsed.data)
+      .update(updatePayload)
       .eq('id', params.id)
       .select('*')
       .single();

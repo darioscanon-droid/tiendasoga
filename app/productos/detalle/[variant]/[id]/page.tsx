@@ -43,6 +43,14 @@ export default function SolarProductDetailPage({ params }: Props) {
       ? '/servicios/reciclaje-bioingenieria#catalogo-especializado'
       : variant === 'linea-ecologica'
       ? '/productos/linea-ecologica-insumos-biodegradables#catalogo-especializado'
+      : variant === 'estibas-antiderrame'
+      ? '/servicios/estibas-antiderrame#catalogo-especializado'
+      : variant === 'barreras-de-contencion'
+      ? '/servicios/barreras-de-contencion#catalogo-especializado'
+      : variant === 'geomembranas'
+      ? '/servicios/geomembranas#catalogo-especializado'
+      : variant === 'general'
+      ? '/Producto'
       : '/servicios/energia-solar-paneles-kits#catalogo-especializado';
 
   return (

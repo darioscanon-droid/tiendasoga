@@ -1,4 +1,13 @@
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica';
+export type SolarModuleVariant =
+  | 'kits-solares'
+  | 'paneles-solares'
+  | 'lamparas-solares'
+  | 'reciclaje-bioingenieria'
+  | 'linea-ecologica'
+  | 'estibas-antiderrame'
+  | 'barreras-de-contencion'
+  | 'geomembranas'
+  | 'general';
 
 export interface GalleryImg {
   id: number;
@@ -336,5 +345,61 @@ export const SOLAR_VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { label: 'Materiales', value: 'Acero inoxidable AISI 304 / 430 y Polietileno HDPE con filtro UV' },
       { label: 'Aplicaciones', value: 'Empresas, industrias, instituciones, centros comerciales y zonas comunes' },
     ],
+  },
+  'estibas-antiderrame': {
+    catalogTitle: 'Estibas Antiderrame',
+    sku: 'SOGA-EST-ANT',
+    mainTitle: 'Estibas y Plataformas Antiderrame SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Estibas%20Antiderrame',
+    summaryTitle: 'Estibas Antiderrame SOGA',
+    summaryText:
+      'están diseñadas para el almacenamiento seguro de tambores, canecas y sustancias químicas o hidrocarburos, cumpliendo normativas EPA y Decreto 1076.',
+    gallery: [{ id: 1, src: '/images/estibas-antiderrame-banner.png', alt: 'Estibas Antiderrame SOGA' }],
+    configs: [],
+    specs: [
+      { label: 'Normativa', value: 'EPA 40 CFR 264.175 / Decreto 1076 de 2015' },
+      { label: 'Material', value: 'Polietileno de alta densidad (HDPE) resistente a químicos y rayos UV' },
+    ],
+  },
+  'barreras-de-contencion': {
+    catalogTitle: 'Barreras de Contención',
+    sku: 'SOGA-BAR-CONT',
+    mainTitle: 'Barreras de Contención de Derrames SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Barreras%20de%20Contención',
+    summaryTitle: 'Barreras de Contención SOGA',
+    summaryText:
+      'ofrecen control inmediato de derrames en cuerpos de agua, suelos y áreas industriales.',
+    gallery: [{ id: 1, src: '/images/barreras-contencion-banner.png', alt: 'Barreras de Contención SOGA' }],
+    configs: [],
+    specs: [
+      { label: 'Aplicaciones', value: 'Ríos, lagos, puertos, plantas industriales y zonas de carga' },
+      { label: 'Normativa', value: 'Decreto 1076 / Decreto 321 (Planes de Contingencia PEC)' },
+    ],
+  },
+  'geomembranas': {
+    catalogTitle: 'Geomembranas',
+    sku: 'SOGA-GEO-HDPE',
+    mainTitle: 'Geomembranas HDPE y Geosintéticos SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20sobre%20Geomembranas',
+    summaryTitle: 'Geomembranas SOGA',
+    summaryText:
+      'brindan impermeabilización de alta resistencia para reservorios, lagunas de oxidación y diques de contención.',
+    gallery: [{ id: 1, src: '/images/geomembranas-banner.png', alt: 'Geomembranas SOGA' }],
+    configs: [],
+    specs: [
+      { label: 'Material', value: 'Polietileno de Alta Densidad (HDPE) / LLDPE con protección UV' },
+      { label: 'Aplicaciones', value: 'Reservorios, PTAR, diques de contención y minería' },
+    ],
+  },
+  'general': {
+    catalogTitle: 'Catálogo de Productos',
+    sku: 'SOGA-CAT',
+    mainTitle: 'Producto Especializado TIENDA SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20y%20cotización%20de%20este%20producto',
+    summaryTitle: 'Soluciones TIENDA SOGA',
+    summaryText: 'cuentan con respaldo técnico certificado, garantía oficial y cobertura nacional.',
+    gallery: [{ id: 1, src: '/images/logo.jpg', alt: 'TIENDA SOGA' }],
+    configs: [],
+    specs: [],
   },
 };

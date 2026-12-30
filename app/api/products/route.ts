@@ -65,16 +65,61 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
+    if (typeof body.sku === 'string' && !body.sku.trim()) {
+      body.sku = null;
+    }
     const parsed = productCreateSchema.safeParse(body);
     if (!parsed.success) {
-      return fail('Datos de producto inválidos', 422, parsed.error.flatten().fieldErrors);
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      const summary = Object.entries(fieldErrors)
+        .map(([k, v]) => `${k}: ${(v || []).join(', ')}`)
+        .join(' | ');
+      return fail(`Datos de producto inválidos (${summary})`, 422, fieldErrors);
     }
 
     const id = parsed.data.id || `prd-${randomUUID().slice(0, 8)}`;
     const sb = getSupabaseAdmin();
+
+    // Auto-deduplicate slug so creating products with similar titles never fails
+    let finalSlug = parsed.data.slug;
+    const { data: existingSlug } = await sb
+      .from('products')
+      .select('id')
+      .eq('slug', finalSlug)
+      .maybeSingle();
+    if (existingSlug) {
+      finalSlug = `${finalSlug}-${id.replace(/^prd-/, '').slice(0, 6)}`;
+    }
+
+    const cleanSku = parsed.data.sku?.trim() ? parsed.data.sku.trim() : null;
+    if (cleanSku) {
+      const { data: existingSku } = await sb
+        .from('products')
+        .select('id, title')
+        .eq('sku', cleanSku)
+        .maybeSingle();
+      if (existingSku) {
+        return fail(
+          `El SKU "${cleanSku}" ya está registrado en el producto "${existingSku.title}". Use otro SKU o déjelo vacío.`,
+          400
+        );
+      }
+    }
+
+    const metaDatasheet =
+      typeof parsed.data.metadata?.datasheet_url === 'string' && parsed.data.metadata.datasheet_url.trim()
+        ? parsed.data.metadata.datasheet_url.trim()
+        : null;
+
     const { data, error } = await sb
       .from('products')
-      .insert({ ...parsed.data, id })
+      .insert({
+        ...parsed.data,
+        id,
+        slug: finalSlug,
+        sku: cleanSku,
+        ficha_tecnica_url: parsed.data.ficha_tecnica_url || metaDatasheet,
+      })
       .select('*')
       .single();
 

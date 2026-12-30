@@ -71,10 +71,18 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [prodSummary, setProdSummary] = useState('');
   const [prodHighlights, setProdHighlights] = useState('');
   const [prodSpecs, setProdSpecs] = useState('');
+  const [prodSpecRows, setProdSpecRows] = useState<
+    { label: string; value: string; isHeader?: boolean }[]
+  >([
+    { label: '', value: '' },
+    { label: '', value: '' },
+    { label: '', value: '' },
+  ]);
   const [prodDatasheetUrl, setProdDatasheetUrl] = useState('');
   const [prodComponents, setProdComponents] = useState('');
   const [prodWarranty, setProdWarranty] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [savingCreate, setSavingCreate] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState('/images/lampara-solar-1.jpg');
 
   // Quotation creation fields
@@ -100,6 +108,10 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editFeatured, setEditFeatured] = useState(false);
   const [editHighlights, setEditHighlights] = useState('');
   const [editSpecs, setEditSpecs] = useState('');
+  const [editSpecRows, setEditSpecRows] = useState<
+    { label: string; value: string; isHeader?: boolean }[]
+  >([{ label: '', value: '' }]);
+  const [editDatasheetUrl, setEditDatasheetUrl] = useState('');
   const [editComponents, setEditComponents] = useState('');
   const [editWarranty, setEditWarranty] = useState('');
   const [editPrice, setEditPrice] = useState('');
@@ -542,10 +554,39 @@ export function BackendModulesPanel({ accessToken }: Props) {
     }
   };
 
+  const parsePastedSpecLines = (text: string): { label: string; value: string; isHeader?: boolean }[] => {
+    return text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((line) => {
+        if (line.startsWith('## ')) {
+          return { label: line.replace(/^##\s+/, '').trim(), value: '', isHeader: true };
+        }
+        if (line.includes('\t')) {
+          const parts = line.split('\t');
+          return { label: parts[0].trim(), value: parts.slice(1).join(' ').trim() };
+        }
+        if (line.includes(':')) {
+          const idx = line.indexOf(':');
+          return { label: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() };
+        }
+        const multiSpace = line.match(/^(.+?)\s{2,}(.+)$/);
+        if (multiSpace) {
+          return { label: multiSpace[1].trim(), value: multiSpace[2].trim() };
+        }
+        return { label: line, value: '' };
+      });
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!accessToken) return;
+    if (!accessToken) {
+      setFeedback('Sesión expirada. Por favor inicie sesión nuevamente.');
+      return;
+    }
     setFeedback(null);
+    setSavingCreate(true);
 
     const slugify = (val: string) =>
       val
@@ -561,20 +602,47 @@ export function BackendModulesPanel({ accessToken }: Props) {
     if (subModule === 'products') {
       url = '/api/products';
       const selectedCat = categoriesList.find((c) => String(c.id) === f3);
+      const rawSlug = (f2 ? slugify(f2) : slugify(f1)).slice(0, 180).replace(/-+$/, '') || 'producto-soga';
+      const cleanSummary = prodSummary.trim();
+      const cleanSpecRows = prodSpecRows
+        .map((r) => ({
+          label: r.label.trim(),
+          value: r.value.trim(),
+          ...(r.isHeader ? { isHeader: true } : {}),
+        }))
+        .filter((r) => r.label || r.value);
+      const fallbackSpecs = prodSpecs
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const serializedSpecs =
+        cleanSpecRows.length > 0
+          ? cleanSpecRows.map((r) =>
+              r.isHeader
+                ? `## ${r.label}`
+                : r.value
+                ? `${r.label}: ${r.value}`
+                : r.label
+            )
+          : fallbackSpecs;
+      const numericPrice = Number(String(f5).replace(/[^0-9]/g, '')) || 0;
+
       payload = {
-        title: f1,
-        slug: f2 ? slugify(f2) : slugify(f1),
+        title: f1.trim().slice(0, 290),
+        slug: rawSlug,
         category: selectedCat ? String(selectedCat.name) : f3 || 'Lámparas Solares',
         category_id: selectedCat ? String(selectedCat.id) : null,
-        sku: f4 || undefined,
-        short_desc: prodSummary.trim() || `${f1 || 'Producto'} — SOGA`,
-        full_desc: prodSummary.trim() || `${f1 || 'Producto'} — Catálogo oficial Tienda SOGA`,
+        sku: f4.trim() || null,
+        short_desc: (cleanSummary || `${f1.trim() || 'Producto'} — SOGA`).slice(0, 4900),
+        full_desc: (cleanSummary || `${f1.trim() || 'Producto'} — Catálogo oficial Tienda SOGA`).slice(0, 19000),
         image_url: uploadedUrl || '/images/logo.jpg',
-        base_price: Number(f5) || 0,
+        ficha_tecnica_url: prodDatasheetUrl.trim() || null,
+        base_price: numericPrice,
         stock: 10,
         metadata: {
           highlights: prodHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
-          specs: prodSpecs.split('\n').map((s) => s.trim()).filter(Boolean),
+          specs: serializedSpecs,
+          specs_rows: cleanSpecRows,
           datasheet_url: prodDatasheetUrl.trim(),
           components: prodComponents.split('\n').map((s) => s.trim()).filter(Boolean),
           warranty: prodWarranty.trim(),
@@ -646,15 +714,27 @@ export function BackendModulesPanel({ accessToken }: Props) {
         setProdSummary('');
         setProdHighlights('');
         setProdSpecs('');
+        setProdSpecRows([
+          { label: '', value: '' },
+          { label: '', value: '' },
+          { label: '', value: '' },
+        ]);
+        setProdDatasheetUrl('');
         setProdComponents('');
         setProdWarranty('');
         setQuoteItemDesc('');
         setQuoteNotes('');
-        setFeedback('Registro guardado en Supabase.');
+        setFeedback(
+          subModule === 'products'
+            ? '✅ Producto creado y guardado correctamente en Supabase.'
+            : '✅ Registro guardado en Supabase.'
+        );
         loadData();
       }
     } catch {
-      setFeedback('Error al enviar datos.');
+      setFeedback('Error de conexión al enviar datos.');
+    } finally {
+      setSavingCreate(false);
     }
   };
 
@@ -672,11 +752,27 @@ export function BackendModulesPanel({ accessToken }: Props) {
     const meta = (item.metadata || {}) as {
       highlights?: string[];
       specs?: string[];
+      specs_rows?: { label?: string; value?: string; isHeader?: boolean }[];
+      datasheet_url?: string;
       components?: string[];
       warranty?: string;
     };
     setEditHighlights(Array.isArray(meta.highlights) ? meta.highlights.join('\n') : '');
     setEditSpecs(Array.isArray(meta.specs) ? meta.specs.join('\n') : '');
+    if (Array.isArray(meta.specs_rows) && meta.specs_rows.length > 0) {
+      setEditSpecRows(
+        meta.specs_rows.map((r) => ({
+          label: String(r.label || ''),
+          value: String(r.value || ''),
+          ...(r.isHeader ? { isHeader: true } : {}),
+        }))
+      );
+    } else if (Array.isArray(meta.specs) && meta.specs.length > 0) {
+      setEditSpecRows(parsePastedSpecLines(meta.specs.join('\n')));
+    } else {
+      setEditSpecRows([{ label: '', value: '' }]);
+    }
+    setEditDatasheetUrl(String(meta.datasheet_url || item.ficha_tecnica_url || ''));
     setEditComponents(Array.isArray(meta.components) ? meta.components.join('\n') : '');
     setEditWarranty(String(meta.warranty || ''));
     setEditPrice(String(item.base_price ?? '0'));
@@ -907,10 +1003,25 @@ export function BackendModulesPanel({ accessToken }: Props) {
     if (subModule === 'products') {
       url = `/api/products/${editingItem.id}`;
       const matchedCat = categoriesList.find((c) => String(c.id) === editCategoryId);
+      const cleanEditSpecRows = editSpecRows
+        .map((r) => ({
+          label: r.label.trim(),
+          value: r.value.trim(),
+          ...(r.isHeader ? { isHeader: true } : {}),
+        }))
+        .filter((r) => r.label || r.value);
+      const serializedEditSpecs = cleanEditSpecRows.map((r) =>
+        r.isHeader
+          ? `## ${r.label}`
+          : r.value
+          ? `${r.label}: ${r.value}`
+          : r.label
+      );
+      const numericEditPrice = Number(String(editPrice).replace(/[^0-9]/g, '')) || 0;
       body = {
-        title: editTitle,
-        ...(editSlug ? { slug: editSlug } : {}),
-        ...(editSku ? { sku: editSku } : {}),
+        title: editTitle.trim().slice(0, 290),
+        ...(editSlug ? { slug: editSlug.trim() } : {}),
+        sku: editSku.trim() || null,
         ...(editCategoryId
           ? {
               category_id: editCategoryId,
@@ -918,14 +1029,17 @@ export function BackendModulesPanel({ accessToken }: Props) {
             }
           : {}),
         ...(editImageUrl ? { image_url: editImageUrl } : {}),
-        ...(editDesc ? { short_desc: editDesc, full_desc: editDesc } : {}),
-        base_price: Number(editPrice) || 0,
+        ...(editDesc ? { short_desc: editDesc.slice(0, 4900), full_desc: editDesc.slice(0, 19000) } : {}),
+        ficha_tecnica_url: editDatasheetUrl.trim() || null,
+        base_price: numericEditPrice,
         stock: Number(editStock) || 0,
         is_featured: editFeatured,
         is_active: editActive,
         metadata: {
           highlights: editHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
-          specs: editSpecs.split('\n').map((s) => s.trim()).filter(Boolean),
+          specs: serializedEditSpecs,
+          specs_rows: cleanEditSpecRows,
+          datasheet_url: editDatasheetUrl.trim(),
           components: editComponents.split('\n').map((s) => s.trim()).filter(Boolean),
           warranty: editWarranty.trim(),
         },
@@ -1753,9 +1867,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
                   <input type="file" accept="image/*" className="hidden" onChange={handleUploadImage} />
                 </label>
               )}
-              <Button type="submit" size="sm" className="gap-1 flex-1">
+              <Button type="submit" size="sm" disabled={savingCreate} className="gap-1 flex-1">
                 <Plus className="w-3.5 h-3.5" />
-                <span>Registrar</span>
+                <span>{savingCreate ? 'Guardando...' : 'Registrar'}</span>
               </Button>
             </div>
             {subModule === 'products' && (
@@ -1765,7 +1879,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     Resumen del producto
                   </label>
                   <textarea
-                    rows={2}
+                    rows={3}
                     value={prodSummary}
                     onChange={(e) => setProdSummary(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
@@ -1777,55 +1891,199 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     Características destacadas (una por línea)
                   </label>
                   <textarea
-                    rows={2}
+                    rows={3}
                     value={prodHighlights}
                     onChange={(e) => setProdHighlights(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
                     placeholder="Ej: Alta eficiencia energética..."
                   />
                 </div>
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <label className="text-[11px] font-bold text-gray-600">
-                      Especificaciones (una por línea)
-                    </label>
-                    <label className="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100">
-                      <Upload className="w-3 h-3" />
-                      <span>{prodDatasheetUrl ? 'Ficha cargada' : 'Subir Ficha Técnica'}</span>
-                      <input
-                        type="file"
-                        accept=".pdf,application/pdf,image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file || !accessToken) return;
-                          const fd = new FormData();
-                          fd.append('file', file);
-                          fd.append('folder', 'fichas-tecnicas');
-                          const res = await fetch('/api/upload', {
-                            method: 'POST',
-                            headers: { Authorization: `Bearer ${accessToken}` },
-                            body: fd,
-                          });
-                          const data = await res.json();
-                          if (data?.url) setProdDatasheetUrl(data.url);
-                        }}
-                      />
-                    </label>
+
+                {/* Especificaciones Técnicas en 2 Columnas */}
+                <div className="md:col-span-2 bg-gray-50/70 rounded-xl border border-gray-200 p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label className="text-xs font-extrabold text-gray-800 block">
+                        Especificaciones Técnicas (Tabla en 2 Columnas)
+                      </label>
+                      <p className="text-[10px] text-gray-500">
+                        Columna izquierda: Característica / Parámetro · Columna derecha: Valor (puede pegar varias filas desde Excel o ficha técnica)
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProdSpecRows((prev) => [...prev, { label: '', value: '', isHeader: true }])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 text-[10px] font-bold hover:bg-gray-100"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Subtítulo de sección</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProdSpecRows((prev) => [...prev, { label: '', value: '' }])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar fila</span>
+                      </button>
+                      <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100">
+                        <Upload className="w-3 h-3" />
+                        <span>{prodDatasheetUrl ? 'Ficha PDF cargada' : 'Subir Ficha Técnica'}</span>
+                        <input
+                          type="file"
+                          accept=".pdf,application/pdf,image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file || !accessToken) return;
+                            setUploading(true);
+                            try {
+                              const fd = new FormData();
+                              fd.append('file', file);
+                              fd.append('folder', 'products');
+                              const res = await fetch('/api/storage/upload', {
+                                method: 'POST',
+                                headers: { Authorization: `Bearer ${accessToken}` },
+                                body: fd,
+                              });
+                              const data = await res.json();
+                              const url = data?.data?.publicUrl || data?.url;
+                              if (res.ok && url) {
+                                setProdDatasheetUrl(url);
+                                setFeedback('Ficha técnica cargada en Supabase Storage.');
+                              } else {
+                                setFeedback(data?.error || 'No se pudo subir la ficha técnica.');
+                              }
+                            } catch {
+                              setFeedback('Error subiendo ficha técnica.');
+                            } finally {
+                              setUploading(false);
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
-                  <textarea
-                    rows={2}
-                    value={prodSpecs}
-                    onChange={(e) => setProdSpecs(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                    placeholder="Ej: Potencia: 300W / Protección: IP66"
-                  />
+
+                  <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
+                    <div className="grid grid-cols-12 bg-[#e8edf3] border-b border-gray-200 text-[11px] font-extrabold text-gray-700">
+                      <div className="col-span-5 px-3 py-2 border-r border-gray-200">
+                        Característica / Parámetro
+                      </div>
+                      <div className="col-span-6 px-3 py-2">
+                        Valor / Especificación
+                      </div>
+                      <div className="col-span-1 px-2 py-2 text-center">Acción</div>
+                    </div>
+                    {prodSpecRows.map((row, idx) =>
+                      row.isHeader ? (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-12 items-center bg-white border-b border-gray-200 last:border-b-0"
+                        >
+                          <div className="col-span-11 px-3 py-2">
+                            <input
+                              value={row.label}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdSpecRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                );
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded border border-emerald-200 bg-emerald-50/40 text-xs font-extrabold text-gray-800"
+                              placeholder="Título de grupo (ej: Características Eléctricas / Características Físicas)"
+                            />
+                          </div>
+                          <div className="col-span-1 flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProdSpecRows((prev) =>
+                                  prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                )
+                              }
+                              className="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-1"
+                              title="Eliminar fila"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-12 items-center border-b border-gray-200 last:border-b-0"
+                        >
+                          <div className="col-span-5 bg-[#eff2f6] p-2 border-r border-gray-200">
+                            <input
+                              value={row.label}
+                              onPaste={(e) => {
+                                const text = e.clipboardData.getData('text');
+                                if (text.includes('\n') || text.includes('\t')) {
+                                  const parsedRows = parsePastedSpecLines(text);
+                                  if (parsedRows.length > 0) {
+                                    e.preventDefault();
+                                    setProdSpecRows((prev) => [
+                                      ...prev.slice(0, idx),
+                                      ...parsedRows,
+                                      ...prev.slice(idx + 1),
+                                    ]);
+                                  }
+                                }
+                              }}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdSpecRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                );
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded border border-gray-200 bg-white text-xs font-bold text-gray-800"
+                              placeholder="Ej: Celdas solares"
+                            />
+                          </div>
+                          <div className="col-span-6 bg-white p-2">
+                            <input
+                              value={row.value}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdSpecRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, value: val } : r))
+                                );
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded border border-gray-200 bg-white text-xs text-gray-700"
+                              placeholder="Ej: Monocristalinas N-type i-TOPCon"
+                            />
+                          </div>
+                          <div className="col-span-1 bg-white flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProdSpecRows((prev) =>
+                                  prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                )
+                              }
+                              className="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-1"
+                              title="Eliminar fila"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
                   {prodDatasheetUrl && (
-                    <p className="text-[10px] text-emerald-700 mt-1 truncate">
-                      Ficha: {prodDatasheetUrl}
+                    <p className="text-[10px] text-emerald-700 font-semibold truncate">
+                      Ficha Técnica cargada: {prodDatasheetUrl}
                     </p>
                   )}
                 </div>
+
                 <div>
                   <label className="text-[11px] font-bold text-gray-600 block mb-1">
                     Componentes Incluidos (uno por línea)
@@ -1838,7 +2096,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     placeholder="Ej: Panel solar integrado, soporte, control remoto"
                   />
                 </div>
-                <div className="md:col-span-2">
+                <div>
                   <label className="text-[11px] font-bold text-gray-600 block mb-1">
                     Garantía y Normativa
                   </label>
@@ -1849,10 +2107,13 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     placeholder="Ej: 2 años de garantía · Certificación RETIE / IP66"
                   />
                 </div>
-                <div className="md:col-span-2 flex justify-end pt-2">
-                  <Button type="submit" size="sm" className="gap-1.5 px-5">
+                <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                  <div className="text-xs font-semibold text-emerald-800">
+                    {feedback && <span>{feedback}</span>}
+                  </div>
+                  <Button type="submit" size="sm" disabled={savingCreate} className="gap-1.5 px-6">
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Guardar Producto</span>
+                    <span>{savingCreate ? 'Guardando...' : 'Guardar Producto'}</span>
                   </Button>
                 </div>
               </div>
@@ -4155,16 +4416,169 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         className="w-full px-3 py-2 rounded-lg border border-gray-200"
                       />
                     </div>
-                    <div>
-                      <label className="font-bold text-gray-700 block mb-1">
-                        Especificaciones (una por línea)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={editSpecs}
-                        onChange={(e) => setEditSpecs(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
-                      />
+                    <div className="space-y-2 bg-gray-50/70 rounded-xl border border-gray-200 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="font-bold text-gray-700 block">
+                          Especificaciones Técnicas (2 Columnas)
+                        </label>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditSpecRows((prev) => [...prev, { label: '', value: '', isHeader: true }])
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-gray-300 text-gray-700 text-[10px] font-bold hover:bg-gray-100"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Subtítulo</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditSpecRows((prev) => [...prev, { label: '', value: '' }])
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Fila</span>
+                          </button>
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100">
+                            <Upload className="w-3 h-3" />
+                            <span>{editDatasheetUrl ? 'Cambiar Ficha' : 'Subir Ficha PDF'}</span>
+                            <input
+                              type="file"
+                              accept=".pdf,application/pdf,image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append('file', file);
+                                  fd.append('folder', 'products');
+                                  const res = await fetch('/api/storage/upload', {
+                                    method: 'POST',
+                                    headers: { Authorization: `Bearer ${accessToken}` },
+                                    body: fd,
+                                  });
+                                  const data = await res.json();
+                                  const url = data?.data?.publicUrl || data?.url;
+                                  if (res.ok && url) setEditDatasheetUrl(url);
+                                } finally {
+                                  setUploading(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-gray-200 overflow-hidden bg-white">
+                        <div className="grid grid-cols-12 bg-[#e8edf3] border-b border-gray-200 text-[10px] font-extrabold text-gray-700">
+                          <div className="col-span-5 px-2.5 py-1.5 border-r border-gray-200">Parámetro</div>
+                          <div className="col-span-6 px-2.5 py-1.5">Valor</div>
+                          <div className="col-span-1 py-1.5 text-center">✕</div>
+                        </div>
+                        {editSpecRows.map((row, idx) =>
+                          row.isHeader ? (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-12 items-center bg-white border-b border-gray-200 last:border-b-0"
+                            >
+                              <div className="col-span-11 p-1.5">
+                                <input
+                                  value={row.label}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditSpecRows((prev) =>
+                                      prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                    );
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-emerald-200 bg-emerald-50/40 text-xs font-extrabold text-gray-800"
+                                  placeholder="Título de sección"
+                                />
+                              </div>
+                              <div className="col-span-1 flex justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditSpecRows((prev) =>
+                                      prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                    )
+                                  }
+                                  className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-12 items-center border-b border-gray-200 last:border-b-0"
+                            >
+                              <div className="col-span-5 bg-[#eff2f6] p-1.5 border-r border-gray-200">
+                                <input
+                                  value={row.label}
+                                  onPaste={(e) => {
+                                    const text = e.clipboardData.getData('text');
+                                    if (text.includes('\n') || text.includes('\t')) {
+                                      const parsedRows = parsePastedSpecLines(text);
+                                      if (parsedRows.length > 0) {
+                                        e.preventDefault();
+                                        setEditSpecRows((prev) => [
+                                          ...prev.slice(0, idx),
+                                          ...parsedRows,
+                                          ...prev.slice(idx + 1),
+                                        ]);
+                                      }
+                                    }
+                                  }}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditSpecRows((prev) =>
+                                      prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                    );
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-gray-200 bg-white text-xs font-bold text-gray-800"
+                                  placeholder="Parámetro"
+                                />
+                              </div>
+                              <div className="col-span-6 bg-white p-1.5">
+                                <input
+                                  value={row.value}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditSpecRows((prev) =>
+                                      prev.map((r, i) => (i === idx ? { ...r, value: val } : r))
+                                    );
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-gray-200 bg-white text-xs text-gray-700"
+                                  placeholder="Valor"
+                                />
+                              </div>
+                              <div className="col-span-1 bg-white flex justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditSpecRows((prev) =>
+                                      prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                    )
+                                  }
+                                  className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
+                      {editDatasheetUrl && (
+                        <p className="text-[10px] text-emerald-700 truncate">
+                          Ficha actual: {editDatasheetUrl}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="font-bold text-gray-700 block mb-1">

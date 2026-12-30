@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame' | 'barreras-de-contencion' | 'geomembranas';
+export type SolarModuleVariant = 'kits-solares' | 'paneles-solares' | 'lamparas-solares' | 'reciclaje-bioingenieria' | 'linea-ecologica' | 'estibas-antiderrame' | 'barreras-de-contencion' | 'geomembranas' | 'general';
 
 interface GalleryImg {
   id: number;
@@ -37,7 +37,7 @@ interface ProductConfig {
   almacenamiento: string;
   image?: string;
   gallery?: GalleryImg[];
-  specs?: { label: string; value: string }[];
+  specs?: { label: string; value: string; isHeader?: boolean }[];
   fichaTecnicaUrl?: string;
   fichaTecnicaLabel?: string;
 }
@@ -391,7 +391,50 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
       { label: 'Aplicaciones', value: 'Reservorios, PTAR, diques de contención y minería' },
     ],
   },
+  'general': {
+    catalogTitle: 'Catálogo de Productos',
+    sku: 'SOGA-CAT',
+    mainTitle: 'Producto Especializado TIENDA SOGA',
+    whatsappMsg: 'Hola%20SOGA,%20deseo%20información%20y%20cotización%20de%20este%20producto',
+    summaryTitle: 'Soluciones TIENDA SOGA',
+    summaryText:
+      'cuentan con respaldo técnico certificado, garantía oficial y cobertura nacional.',
+    gallery: [{ id: 1, src: '/images/logo.jpg', alt: 'TIENDA SOGA' }],
+    configs: [],
+    specs: [],
+  },
 };
+
+function parseDbProductSpecs(p: {
+  metadata?: {
+    specs?: string[];
+    specs_rows?: { label?: string; value?: string; isHeader?: boolean }[];
+  };
+}): { label: string; value: string; isHeader?: boolean }[] {
+  if (Array.isArray(p.metadata?.specs_rows) && p.metadata!.specs_rows!.length > 0) {
+    return p.metadata!.specs_rows!
+      .map((r) => ({
+        label: String(r.label || '').trim(),
+        value: String(r.value || '').trim(),
+        ...(r.isHeader ? { isHeader: true } : {}),
+      }))
+      .filter((r) => r.label || r.value);
+  }
+  if (Array.isArray(p.metadata?.specs) && p.metadata!.specs!.length > 0) {
+    return p.metadata!.specs!.map((line: string, i: number) => {
+      const clean = String(line || '').trim();
+      if (clean.startsWith('## ')) {
+        return { label: clean.replace(/^##\s+/, '').trim(), value: '', isHeader: true };
+      }
+      const idx = clean.indexOf(':');
+      if (idx > -1) {
+        return { label: clean.slice(0, idx).trim(), value: clean.slice(idx + 1).trim() };
+      }
+      return { label: `Especificación ${i + 1}`, value: clean };
+    });
+  }
+  return [];
+}
 
 export function KitsSolaresProductModule({
   variant = 'kits-solares',
@@ -399,9 +442,10 @@ export function KitsSolaresProductModule({
   variant?: SolarModuleVariant;
 }) {
   const data = VARIANT_DATA[variant];
-  const [dbConfigs, setDbConfigs] = React.useState<typeof data.configs>([]);
+  const [mergedConfigs, setMergedConfigs] = React.useState<typeof data.configs>(data.configs);
 
   React.useEffect(() => {
+    setMergedConfigs(data.configs);
     fetch('/api/products?limit=200')
       .then((r) => (r.ok ? r.json() : null))
       .then((res) => {
@@ -413,39 +457,94 @@ export function KitsSolaresProductModule({
             .replace(/[\u0300-\u036f]/g, '')
             .trim();
         const stem = (w: string) => w.replace(/(es|s)$/, '');
-        const targetWords = norm(data.catalogTitle)
+        const targetWords = `${norm(data.catalogTitle)} ${norm(variant).replace(/-/g, ' ')}`
           .split(/\s+/)
           .map(stem)
           .filter((w) => w.length > 2);
-        const existingLabels = new Set(data.configs.map((c) => norm(c.label)));
+
         const matched = rows
-          .filter((p: { category?: string; title?: string }) => {
+          .filter((p: { category?: string; category_id?: string | null; title?: string; id?: string }) => {
+            if (p.id && p.id.startsWith('prod-')) return false;
             const c = norm(p.category || '');
-            if (!c || existingLabels.has(norm(p.title || ''))) return false;
+            const cid = norm((p.category_id || '').replace(/^cat-/, '').replace(/-/g, ' '));
+            if (!c && !cid) return false;
             const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
-            return cWords.length > 0 && cWords.every((w) => targetWords.includes(w));
+            const cidWords = cid.split(/\s+/).map(stem).filter((w) => w.length > 2);
+            return (
+              (cWords.length > 0 && cWords.every((w) => targetWords.includes(w))) ||
+              (cidWords.length > 0 && cidWords.every((w) => targetWords.includes(w)))
+            );
           })
-          .map((p: { id: string; title: string; base_price?: number; short_desc?: string; full_desc?: string; image_url?: string; metadata?: { highlights?: string[]; specs?: string[]; components?: string[]; warranty?: string; datasheet_url?: string } }) => ({
-            id: p.id,
-            label: p.title,
-            price: p.base_price && Number(p.base_price) > 0 ? `$ ${Number(p.base_price).toLocaleString('es-CO')}` : 'Cotizar',
-            badge: 'Nuevo',
-            uso: p.short_desc || p.full_desc || p.title,
-            sistema: p.metadata?.highlights?.join(' • ') || p.metadata?.specs?.[0] || 'Catálogo SOGA',
-            almacenamiento: [
-              p.metadata?.specs?.length ? `Especificaciones: ${p.metadata.specs.join(' | ')}` : '',
-              p.metadata?.components?.length ? `Componentes: ${p.metadata.components.join(' | ')}` : '',
-              p.metadata?.warranty ? `Garantía y Normativa: ${p.metadata.warranty}` : '',
-            ].filter(Boolean).join(' • ') || 'Consultar ficha técnica',
-            image: p.image_url || undefined,
-            fichaTecnicaUrl: p.metadata?.datasheet_url || undefined,
-          }));
-        setDbConfigs(matched);
+          .map((p: {
+            id: string;
+            title: string;
+            base_price?: number;
+            short_desc?: string;
+            full_desc?: string;
+            image_url?: string;
+            ficha_tecnica_url?: string | null;
+            metadata?: {
+              highlights?: string[];
+              specs?: string[];
+              specs_rows?: { label?: string; value?: string; isHeader?: boolean }[];
+              components?: string[];
+              warranty?: string;
+              datasheet_url?: string;
+            };
+          }) => {
+            const parsedSpecs = parseDbProductSpecs(p).filter((s) => !s.isHeader);
+            const specPreview = parsedSpecs
+              .slice(0, 3)
+              .map((s) => (s.value ? `${s.label}: ${s.value}` : s.label))
+              .join(' | ');
+            return {
+              id: p.id,
+              label: p.title,
+              price:
+                p.base_price && Number(p.base_price) > 0
+                  ? `$ ${Number(p.base_price).toLocaleString('es-CO')}`
+                  : 'Cotizar',
+              badge: 'Catálogo SOGA',
+              uso: (p.short_desc || p.full_desc || p.title).slice(0, 220),
+              sistema:
+                p.metadata?.highlights?.slice(0, 2).join(' • ') ||
+                (parsedSpecs[0] ? `${parsedSpecs[0].label}: ${parsedSpecs[0].value}` : 'Catálogo SOGA'),
+              almacenamiento:
+                [
+                  specPreview ? `Especificaciones: ${specPreview}` : '',
+                  p.metadata?.warranty ? `Garantía: ${p.metadata.warranty}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' • ') || 'Consultar ficha técnica',
+              image: p.image_url || undefined,
+              fichaTecnicaUrl: p.metadata?.datasheet_url || p.ficha_tecnica_url || undefined,
+              specs: parseDbProductSpecs(p),
+            };
+          });
+
+        // Override static configs with matching normalized label so DB edits/creations replace static entries
+        const dbByLabel = new Map<string, (typeof matched)[number]>();
+        matched.forEach((m: (typeof matched)[number]) => {
+          const key = norm(m.label);
+          if (!dbByLabel.has(key)) dbByLabel.set(key, m);
+        });
+        const usedKeys = new Set<string>();
+        const updatedStatic = data.configs.map((sc) => {
+          const key = norm(sc.label);
+          const dbMatch = dbByLabel.get(key);
+          if (dbMatch) {
+            usedKeys.add(key);
+            return dbMatch;
+          }
+          return sc;
+        });
+        const remainingDb = matched.filter((m: (typeof matched)[number]) => !usedKeys.has(norm(m.label)));
+        setMergedConfigs([...updatedStatic, ...remainingDb]);
       })
       .catch(() => {});
-  }, [data.catalogTitle, data.configs]);
+  }, [data.catalogTitle, data.configs, variant]);
 
-  const allConfigs = [...data.configs, ...dbConfigs];
+  const allConfigs = mergedConfigs;
 
   if (allConfigs.length === 0) return null;
 
@@ -573,61 +672,90 @@ export function SolarProductDetailView({
   const data = VARIANT_DATA[variant];
   const foundStaticIdx = configId ? data.configs.findIndex((c) => c.id === configId) : 0;
   const initialIdx = foundStaticIdx >= 0 ? foundStaticIdx : 0;
-  const initialConfig = data.configs[initialIdx] || data.configs[0];
+  const initialConfig = data.configs[initialIdx] || data.configs[0] || {
+    id: configId || 'general',
+    label: data.mainTitle,
+    price: 'Cotizar',
+    badge: 'Catálogo SOGA',
+    uso: data.mainTitle,
+    sistema: 'Catálogo Oficial SOGA',
+    almacenamiento: 'Garantía Oficial SOGA',
+    gallery: data.gallery,
+  };
   const [selectedConfig, setSelectedConfig] = useState(initialConfig);
   const [dbDetail, setDbDetail] = useState<{
+    sku?: string;
     highlights?: string[];
     summary?: string;
-    specs?: { label: string; value: string }[];
+    specs?: { label: string; value: string; isHeader?: boolean }[];
     components?: string[];
     warranty?: string;
   } | null>(null);
   const activeGallery = selectedConfig.gallery ?? data.gallery;
-  const activeSpecs = dbDetail?.specs && dbDetail.specs.length > 0 ? dbDetail.specs : (selectedConfig.specs ?? data.specs);
+  const activeSpecs: { label: string; value: string; isHeader?: boolean }[] =
+    dbDetail?.specs && dbDetail.specs.length > 0
+      ? dbDetail.specs
+      : (selectedConfig.specs ?? data.specs);
   const [selectedImage, setSelectedImage] = useState(
-    selectedConfig.gallery ? selectedConfig.gallery[0] : data.gallery[initialIdx % data.gallery.length]
+    selectedConfig.gallery
+      ? selectedConfig.gallery[0]
+      : data.gallery[initialIdx % Math.max(1, data.gallery.length)] || {
+          id: 1,
+          src: '/images/logo.jpg',
+          alt: 'SOGA',
+        }
   );
 
   React.useEffect(() => {
-    if (!configId || foundStaticIdx >= 0) return;
+    if (!configId) return;
     fetch('/api/products?limit=200')
       .then((r) => (r.ok ? r.json() : null))
       .then((res) => {
         const rows = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
-        const p = rows.find((item: { id?: string; slug?: string }) => item.id === configId || item.slug === configId);
+        const norm = (s: string) =>
+          s
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+        const staticLabel = foundStaticIdx >= 0 ? norm(data.configs[foundStaticIdx]?.label || '') : '';
+        const p = rows.find(
+          (item: { id?: string; slug?: string; title?: string }) =>
+            item.id === configId ||
+            item.slug === configId ||
+            (staticLabel && norm(item.title || '') === staticLabel)
+        );
         if (!p) return;
         const imgObj = { id: 1, src: p.image_url || '/images/logo.jpg', alt: p.title };
+        const parsedSpecs = parseDbProductSpecs(p);
         setSelectedConfig({
           id: p.id,
           label: p.title,
-          price: p.base_price && Number(p.base_price) > 0 ? `$ ${Number(p.base_price).toLocaleString('es-CO')}` : 'Cotizar',
+          price:
+            p.base_price && Number(p.base_price) > 0
+              ? `$ ${Number(p.base_price).toLocaleString('es-CO')}`
+              : 'Cotizar',
           badge: 'Nuevo',
           uso: p.short_desc || p.title,
           sistema: p.metadata?.highlights?.[0] || 'Catálogo SOGA',
           almacenamiento: p.metadata?.warranty || 'Consultar ficha técnica',
           image: p.image_url || undefined,
-          fichaTecnicaUrl: p.metadata?.datasheet_url || undefined,
+          fichaTecnicaUrl: p.metadata?.datasheet_url || p.ficha_tecnica_url || undefined,
           gallery: [imgObj],
+          specs: parsedSpecs,
         });
         setSelectedImage(imgObj);
-        const parsedSpecs = Array.isArray(p.metadata?.specs)
-          ? p.metadata.specs.map((line: string, i: number) => {
-              const parts = line.split(':');
-              return parts.length > 1
-                ? { label: parts[0].trim(), value: parts.slice(1).join(':').trim() }
-                : { label: `Especificación ${i + 1}`, value: line };
-            })
-          : [];
         setDbDetail({
+          sku: p.sku || undefined,
           highlights: Array.isArray(p.metadata?.highlights) ? p.metadata.highlights : [],
-          summary: p.short_desc || p.full_desc || '',
+          summary: p.full_desc || p.short_desc || '',
           specs: parsedSpecs,
           components: Array.isArray(p.metadata?.components) ? p.metadata.components : [],
           warranty: p.metadata?.warranty || '',
         });
       })
       .catch(() => {});
-  }, [configId, foundStaticIdx]);
+  }, [configId, foundStaticIdx, data.configs]);
   const [deliveryMode, setDeliveryMode] = useState<'envio' | 'instalacion'>('instalacion');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'specs' | 'components' | 'warranty'>('specs');
@@ -643,13 +771,13 @@ export function SolarProductDetailView({
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 font-medium">
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                  SKU: {data.sku}
+                  SKU: {dbDetail?.sku || data.sku}
                 </span>
                 <span>•</span>
-                <span>Energía Renovable Certificada</span>
+                <span>Respaldo Técnico Certificado</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-brand-dark font-display tracking-tight">
-                {variant === 'lamparas-solares' || variant === 'paneles-solares'
+                {dbDetail || variant === 'lamparas-solares' || variant === 'paneles-solares'
                   ? selectedConfig.label
                   : data.mainTitle}
               </h2>
@@ -923,84 +1051,129 @@ export function SolarProductDetailView({
 
           <div className="p-6 sm:p-8 bg-white">
             {activeTab === 'specs' && (
-              <div className="space-y-4">
-                <h4 className="text-base font-extrabold text-brand-dark">Especificaciones Técnicas</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 border border-gray-200 rounded-xl overflow-hidden text-sm">
-                  {activeSpecs.map((spec, idx) => (
-                    <React.Fragment key={idx}>
-                      <div className="p-3.5 bg-gray-50 font-bold text-gray-700 border-b border-gray-200">
-                        {spec.label}
-                      </div>
-                      <div className="p-3.5 bg-white text-gray-800 border-b border-gray-200">
-                        {spec.value}
-                      </div>
-                    </React.Fragment>
-                  ))}
-                  {selectedConfig.fichaTecnicaUrl ? (
-                    <>
-                      <div className="p-3.5 bg-gray-50 font-bold text-gray-700 border-b border-gray-200 flex items-center">
-                        Ficha Técnica
-                      </div>
-                      <div className="p-3.5 bg-white text-gray-800 border-b border-gray-200">
-                        <a
-                          href={selectedConfig.fichaTecnicaUrl}
-                          download
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm"
-                        >
-                          <span>{selectedConfig.fichaTecnicaLabel || 'Descargar Ficha Técnica PDF'}</span>
-                        </a>
-                      </div>
-                    </>
-                  ) : (
-                    variant === 'paneles-solares' && (
-                      <>
-                        <div className="p-3.5 bg-gray-50 font-bold text-gray-700 border-b border-gray-200 flex items-center">
-                          Ficha Técnica
-                        </div>
-                        <div className="p-3.5 bg-white text-gray-800 border-b border-gray-200">
-                          <a
-                            href="/docs/ficha-tecnica-panel-solar-bifacial-720w.pdf"
-                            download="Ficha-Tecnica-Panel-Solar-Bifacial-720W.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm"
-                          >
-                            <span>Descargar Ficha Técnica PDF (720W)</span>
-                          </a>
-                        </div>
-                      </>
-                    )
-                  )}
+              <div className="space-y-5">
+                <div className="border-b border-gray-200 pb-2">
+                  <h4 className="text-base sm:text-lg font-extrabold text-brand-dark inline-block border-b-2 border-emerald-600 pb-1 -mb-[10px]">
+                    Especificaciones
+                  </h4>
                 </div>
+
+                {(() => {
+                  // Group specs by optional section headers (isHeader) just like the 2-column reference layout
+                  const groups: { title?: string; rows: { label: string; value: string }[] }[] = [];
+                  let current: { title?: string; rows: { label: string; value: string }[] } = { rows: [] };
+                  activeSpecs.forEach((spec) => {
+                    if (spec.isHeader) {
+                      if (current.title || current.rows.length > 0) {
+                        groups.push(current);
+                      }
+                      current = { title: spec.label, rows: [] };
+                    } else {
+                      current.rows.push({ label: spec.label, value: spec.value });
+                    }
+                  });
+                  if (current.title || current.rows.length > 0) {
+                    groups.push(current);
+                  }
+
+                  return (
+                    <div className="space-y-6">
+                      {groups.map((grp, gIdx) => (
+                        <div key={gIdx} className="space-y-2.5">
+                          {grp.title && (
+                            <h5 className="text-base font-extrabold text-gray-800 pt-1">
+                              {grp.title}
+                            </h5>
+                          )}
+                          {grp.rows.length > 0 && (
+                            <div className="border border-gray-200 rounded-lg overflow-hidden text-sm">
+                              {grp.rows.map((row, rIdx) => (
+                                <div
+                                  key={rIdx}
+                                  className="grid grid-cols-1 sm:grid-cols-12 border-b border-gray-200 last:border-b-0"
+                                >
+                                  <div className="sm:col-span-5 bg-[#eff2f6] px-4 py-3.5 font-bold text-gray-800 sm:border-r border-gray-200 flex items-center">
+                                    {row.label}
+                                  </div>
+                                  <div className="sm:col-span-7 bg-white px-4 py-3.5 text-gray-700 flex items-center">
+                                    {row.value}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {(selectedConfig.fichaTecnicaUrl || variant === 'paneles-solares') && (
+                        <div className="border border-gray-200 rounded-lg overflow-hidden text-sm">
+                          <div className="grid grid-cols-1 sm:grid-cols-12">
+                            <div className="sm:col-span-5 bg-[#eff2f6] px-4 py-3.5 font-bold text-gray-800 sm:border-r border-gray-200 flex items-center">
+                              Ficha Técnica
+                            </div>
+                            <div className="sm:col-span-7 bg-white px-4 py-3.5 text-gray-800 flex items-center">
+                              <a
+                                href={
+                                  selectedConfig.fichaTecnicaUrl ||
+                                  '/docs/ficha-tecnica-panel-solar-bifacial-720w.pdf'
+                                }
+                                download
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm"
+                              >
+                                <span>
+                                  {selectedConfig.fichaTecnicaLabel || 'Descargar Ficha Técnica PDF'}
+                                </span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
             {activeTab === 'components' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
-                  <Sun className="w-6 h-6 text-emerald-600" />
-                  <h5 className="font-bold text-gray-900 text-sm">Módulos Fotovoltaicos</h5>
-                  <p className="text-xs text-gray-600">
-                    Paneles monocristalinos de alta eficiencia con estructura de montaje en aluminio anodizado.
-                  </p>
+              dbDetail?.components && dbDetail.components.length > 0 ? (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {dbDetail.components.map((comp, idx) => (
+                    <li
+                      key={idx}
+                      className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 flex items-start gap-2.5 text-sm text-gray-800 font-medium"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{comp}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                    <Sun className="w-6 h-6 text-emerald-600" />
+                    <h5 className="font-bold text-gray-900 text-sm">Módulos Fotovoltaicos</h5>
+                    <p className="text-xs text-gray-600">
+                      Paneles monocristalinos de alta eficiencia con estructura de montaje en aluminio anodizado.
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                    <Zap className="w-6 h-6 text-emerald-600" />
+                    <h5 className="font-bold text-gray-900 text-sm">Electrónica de Potencia</h5>
+                    <p className="text-xs text-gray-600">
+                      Controladores MPPT, inversores de onda pura y protecciones eléctricas DC/AC certificadas.
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                    <BatteryCharging className="w-6 h-6 text-emerald-600" />
+                    <h5 className="font-bold text-gray-900 text-sm">Almacenamiento LiFePO4</h5>
+                    <p className="text-xs text-gray-600">
+                      Baterías de litio seguras con BMS integrado y larga vida útil para respaldo nocturno.
+                    </p>
+                  </div>
                 </div>
-                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
-                  <Zap className="w-6 h-6 text-emerald-600" />
-                  <h5 className="font-bold text-gray-900 text-sm">Electrónica de Potencia</h5>
-                  <p className="text-xs text-gray-600">
-                    Controladores MPPT, inversores de onda pura y protecciones eléctricas DC/AC certificadas.
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
-                  <BatteryCharging className="w-6 h-6 text-emerald-600" />
-                  <h5 className="font-bold text-gray-900 text-sm">Almacenamiento LiFePO4</h5>
-                  <p className="text-xs text-gray-600">
-                    Baterías de litio seguras con BMS integrado y larga vida útil para respaldo nocturno.
-                  </p>
-                </div>
-              </div>
+              )
             )}
 
             {activeTab === 'warranty' && (
@@ -1008,10 +1181,12 @@ export function SolarProductDetailView({
                 <ShieldCheck className="w-8 h-8 text-emerald-600 shrink-0 mt-0.5" />
                 <div className="space-y-1.5">
                   <h5 className="font-bold text-gray-900 text-base">
-                    Garantía Oficial SOGA & Cumplimiento RETIE
+                    Garantía Oficial SOGA & Cumplimiento Normativo
                   </h5>
-                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                    Todos nuestros sistemas solares cumplen con los requisitos del Reglamento Técnico de Instalaciones Eléctricas (RETIE) y cuentan con garantía oficial SOGA y acompañamiento técnico en todo el país.
+                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                    {dbDetail?.warranty
+                      ? dbDetail.warranty
+                      : 'Todos nuestros sistemas cumplen con los estándares técnicos y normativos vigentes (RETIE / certificaciones ambientales) y cuentan con garantía oficial SOGA y acompañamiento técnico en todo el país.'}
                   </p>
                 </div>
               </div>
