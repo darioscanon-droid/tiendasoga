@@ -91,7 +91,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [prodWarranty, setProdWarranty] = useState('');
   const [uploading, setUploading] = useState(false);
   const [savingCreate, setSavingCreate] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState('/images/lampara-solar-1.jpg');
+  const [uploadedUrl, setUploadedUrl] = useState('');
 
   // Quotation creation fields
   const [quoteCustomerId, setQuoteCustomerId] = useState('');
@@ -673,7 +673,24 @@ export function BackendModulesPanel({ accessToken }: Props) {
           : fallbackHighlights;
       const numericPrice = Number(String(f5).replace(/[^0-9]/g, '')) || 0;
       const cleanProdImages = prodImages.map((u) => u.trim()).filter(Boolean);
-      const primaryCreateImage = cleanProdImages[0] || uploadedUrl || '/images/logo.jpg';
+      const catSlugForFallback = String(selectedCat?.slug || '').toLowerCase();
+      const catDefaultImage =
+        catSlugForFallback.includes('panel')
+          ? '/images/panel-solar-bifacial-720w.png'
+          : catSlugForFallback.includes('kit')
+          ? '/images/kit-solar-1kw/kit-1kw-1.png'
+          : catSlugForFallback.includes('lampara')
+          ? '/images/lampara-solar-1.jpg'
+          : catSlugForFallback.includes('reciclaje') || catSlugForFallback.includes('ecologica')
+          ? '/images/reciclaje-prod-1.jpg'
+          : catSlugForFallback.includes('estiba')
+          ? '/images/estibas-antiderrame-banner.png'
+          : catSlugForFallback.includes('barrera')
+          ? '/images/barreras-contencion-banner.png'
+          : catSlugForFallback.includes('geomembrana')
+          ? '/images/geomembranas-banner.png'
+          : '/images/logo.jpg';
+      const primaryCreateImage = cleanProdImages[0] || uploadedUrl || catDefaultImage;
 
       payload = {
         title: f1.trim().slice(0, 290),
@@ -776,6 +793,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
         ]);
         setProdDatasheetUrl('');
         setProdImages([]);
+        setUploadedUrl('');
         setProdComponents('');
         setProdWarranty('');
         setQuoteItemDesc('');

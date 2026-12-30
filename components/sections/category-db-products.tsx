@@ -120,20 +120,24 @@ export function CategoryDbProducts({
           .split(/\s+/)
           .map(stem)
           .filter((w) => w.length > 2);
+        const genericCatIds = new Set(['cat-solar', 'cat-linea-solar', 'cat-sst', 'cat-ambiental']);
         const matched = rows.filter((p) => {
+          if (p.id && p.id.startsWith('prod-')) return false;
           const c = norm(p.category || '');
-          const cid = norm((p.category_id || '').replace(/^cat-/, '').replace(/-/g, ' '));
+          const rawCid = String(p.category_id || '').trim().toLowerCase();
+          const cid = genericCatIds.has(rawCid)
+            ? ''
+            : norm(rawCid.replace(/^cat-/, '').replace(/-/g, ' '));
           if (!c && !cid) return false;
           if (
             c === targetName ||
-            c === targetSlug ||
-            targetName.includes(c) ||
-            (c && c.includes(targetName)) ||
-            (cid && (targetSlug.includes(cid.replace(/\s+/g, '-')) || targetName.includes(cid)))
+            c === targetSlug.replace(/-/g, ' ') ||
+            (cid && (targetSlug === cid.replace(/\s+/g, '-') || targetSlug.startsWith(cid.replace(/\s+/g, '-'))))
           ) {
             return true;
           }
           const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
+          // Require all category words (including distinguishing noun like panel vs lampara vs kit) to match
           return cWords.length > 0 && cWords.every((w) => targetWords.includes(w));
         });
         setProducts(matched);

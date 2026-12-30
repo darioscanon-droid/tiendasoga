@@ -130,6 +130,8 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Proyectos industriales, plantas solares y sistemas de alta eficiencia (1500V DC)',
         sistema: 'Monocristalino N-type i-TOPCon (132 celdas, doble vidrio)',
         almacenamiento: 'Ganancia bifacial 10%–20% | Garantía 30 años | IP68',
+        image: '/images/panel-solar-bifacial-720w.png',
+        gallery: [{ id: 1, src: '/images/panel-solar-bifacial-720w.png', alt: 'PANEL SOLAR BIFACIAL 720W' }],
       },
     ],
     specs: [
@@ -161,6 +163,8 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Senderos peatonales, parques y zonas comunes',
         sistema: 'All-in-One LED + Panel Solar',
         almacenamiento: 'Batería LiFePO4 Integrada (12h+)',
+        image: '/images/lampara-solar-1.jpg',
+        gallery: [{ id: 1, src: '/images/lampara-solar-1.jpg', alt: 'LAMP SOLAR ESL 06M' }],
       },
       {
         id: 'esl-96',
@@ -214,6 +218,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Vías internas, parqueaderos y conjuntos',
         sistema: 'All-in-One LED + Sensor Radar',
         almacenamiento: 'Batería LiFePO4 Integrada (14h+)',
+        image: '/images/lampara-solar-1.jpg',
         gallery: [{ id: 1, src: '/images/lampara-solar-1.jpg', alt: 'Luminaria Solar 100W (Vías / Conjuntos)' }],
       },
       {
@@ -224,6 +229,7 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Vías principales, perímetros industriales y fincas',
         sistema: 'Alta Potencia IP66 + Control Remoto',
         almacenamiento: 'Batería LiFePO4 de Alta Capacidad',
+        image: '/images/lampara-solar-2.png',
         gallery: [{ id: 1, src: '/images/lampara-solar-2.png', alt: 'Luminaria Solar 150W (Alumbrado Público)' }],
       },
     ],
@@ -257,6 +263,8 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Oficinas, empresas, clínicas, hoteles y centros comerciales',
         sistema: 'Acero inoxidable anticorrosivo con tapas por color',
         almacenamiento: 'Módulos individuales, dobles, triples y cuádruples',
+        image: '/images/reciclaje-prod-1.jpg',
+        gallery: [{ id: 1, src: '/images/reciclaje-prod-1.jpg', alt: 'Canecas en Acero Inoxidable' }],
       },
       {
         id: 'contenedores-hdpe',
@@ -266,6 +274,8 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Áreas operativas, conjuntos residenciales e industrias',
         sistema: 'Polietileno de alta densidad (HDPE) con protección UV',
         almacenamiento: '120 L, 240 L, 360 L, 660 L y 1100 L con ruedas',
+        image: '/images/reciclaje-prod-2.jpg',
+        gallery: [{ id: 1, src: '/images/reciclaje-prod-2.jpg', alt: 'Canecas Plásticas y Contenedores HDPE' }],
       },
       {
         id: 'puntos-ecologicos',
@@ -275,6 +285,8 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
         uso: 'Espacios públicos, instituciones educativas y campus',
         sistema: 'Estaciones modulares con señalización normativa',
         almacenamiento: 'Código de colores blanco, negro y verde',
+        image: '/images/reciclaje-prod-3.jpg',
+        gallery: [{ id: 1, src: '/images/reciclaje-prod-3.jpg', alt: 'Puntos Ecológicos y Estaciones de Reciclaje' }],
       },
     ],
     specs: [
@@ -495,6 +507,35 @@ function parseDbProductSpecs(p: {
   return [];
 }
 
+const VARIANT_ALLOWED_CATEGORY_IDS: Record<SolarModuleVariant, string[]> = {
+  'kits-solares': ['cat-kit-solar'],
+  'paneles-solares': ['cat-paneles-solares'],
+  'lamparas-solares': ['cat-lamparas-solares'],
+  'linea-ecologica': ['cat-linea-ecologica'],
+  'reciclaje-bioingenieria': ['cat-reciclaje', 'cat-puntos-ecologicos'],
+  'estibas-antiderrame': ['cat-estibas-antiderrame'],
+  'barreras-de-contencion': ['cat-barreras-contencion'],
+  'geomembranas': ['cat-geomembranas'],
+  'general': [],
+};
+
+const VARIANT_ALLOWED_CATEGORY_NAMES: Record<SolarModuleVariant, string[]> = {
+  'kits-solares': ['kit solar', 'kits solares'],
+  'paneles-solares': ['panel solar', 'paneles solares', 'paneles solares fotovoltaicos'],
+  'lamparas-solares': ['lampara solar', 'lamparas solares', 'lamparas y luminarias solares'],
+  'linea-ecologica': ['linea ecologica', 'insumos biodegradables'],
+  'reciclaje-bioingenieria': [
+    'reciclaje & bioingenieria',
+    'reciclaje y bioingenieria',
+    'reciclaje bioingenieria',
+    'puntos ecologicos',
+  ],
+  'estibas-antiderrame': ['estiba antiderrame', 'estibas antiderrame'],
+  'barreras-de-contencion': ['barrera de contencion', 'barreras de contencion'],
+  'geomembranas': ['geomembrana', 'geomembranas'],
+  'general': [],
+};
+
 export function KitsSolaresProductModule({
   variant = 'kits-solares',
 }: {
@@ -515,24 +556,18 @@ export function KitsSolaresProductModule({
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .trim();
-        const stem = (w: string) => w.replace(/(es|s)$/, '');
-        const targetWords = `${norm(data.catalogTitle)} ${norm(variant).replace(/-/g, ' ')}`
-          .split(/\s+/)
-          .map(stem)
-          .filter((w) => w.length > 2);
+        const allowedIds = VARIANT_ALLOWED_CATEGORY_IDS[variant] || [];
+        const allowedNames = VARIANT_ALLOWED_CATEGORY_NAMES[variant] || [];
 
         const matched = rows
           .filter((p: { category?: string; category_id?: string | null; title?: string; id?: string }) => {
             if (p.id && p.id.startsWith('prod-')) return false;
-            const c = norm(p.category || '');
-            const cid = norm((p.category_id || '').replace(/^cat-/, '').replace(/-/g, ' '));
-            if (!c && !cid) return false;
-            const cWords = c.split(/\s+/).map(stem).filter((w) => w.length > 2);
-            const cidWords = cid.split(/\s+/).map(stem).filter((w) => w.length > 2);
-            return (
-              (cWords.length > 0 && cWords.every((w) => targetWords.includes(w))) ||
-              (cidWords.length > 0 && cidWords.every((w) => targetWords.includes(w)))
-            );
+            const cid = String(p.category_id || '').trim().toLowerCase();
+            const cname = norm(p.category || '');
+            // Strictly match ONLY products belonging to this exact variant's category
+            if (cid && allowedIds.includes(cid)) return true;
+            if (cname && allowedNames.includes(cname)) return true;
+            return false;
           })
           .map((p: {
             id: string;
@@ -760,7 +795,12 @@ export function SolarProductDetailView({
     components?: string[];
     warranty?: string;
   } | null>(null);
-  const activeGallery = selectedConfig.gallery ?? data.gallery;
+  const activeGallery =
+    selectedConfig.gallery && selectedConfig.gallery.length > 0
+      ? selectedConfig.gallery
+      : selectedConfig.image
+      ? [{ id: 1, src: selectedConfig.image, alt: selectedConfig.label }]
+      : data.gallery;
   const activeSpecs: { label: string; value: string; isHeader?: boolean }[] =
     dbDetail?.specs && dbDetail.specs.length > 0
       ? dbDetail.specs
@@ -958,10 +998,7 @@ export function SolarProductDetailView({
                   Configuración Seleccionada
                 </label>
                 <div className="grid grid-cols-1 gap-2">
-                  {(variant === 'lamparas-solares'
-                    ? data.configs.filter((cfg) => cfg.id === selectedConfig.id)
-                    : data.configs
-                  ).map((cfg) => (
+                  {[selectedConfig].map((cfg) => (
                     <button
                       key={cfg.id}
                       type="button"
