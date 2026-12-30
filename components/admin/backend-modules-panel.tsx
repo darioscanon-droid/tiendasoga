@@ -1849,6 +1849,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     placeholder="Ej: 2 años de garantía · Certificación RETIE / IP66"
                   />
                 </div>
+                <div className="md:col-span-2 flex justify-end pt-2">
+                  <Button type="submit" size="sm" className="gap-1.5 px-5">
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Guardar Producto</span>
+                  </Button>
+                </div>
               </div>
             )}
           </form>
