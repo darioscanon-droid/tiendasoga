@@ -4072,7 +4072,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           isOpen={Boolean(editingItem)}
           onClose={() => setEditingItem(null)}
           title={`Editar ${subModule}`}
-          maxWidth="md"
+          maxWidth="2xl"
         >
           <div className="space-y-4 text-xs">
             {subModule === 'settings' ? (
