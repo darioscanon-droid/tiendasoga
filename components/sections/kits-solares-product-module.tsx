@@ -405,6 +405,37 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
   },
 };
 
+function parseDbProductHighlights(p: {
+  metadata?: {
+    highlights?: string[];
+    highlights_rows?: { label?: string; value?: string; isHeader?: boolean }[];
+  };
+}): { label: string; value: string; isHeader?: boolean }[] {
+  if (Array.isArray(p.metadata?.highlights_rows) && p.metadata!.highlights_rows!.length > 0) {
+    return p.metadata!.highlights_rows!
+      .map((r) => ({
+        label: String(r.label || '').trim(),
+        value: String(r.value || '').trim(),
+        ...(r.isHeader ? { isHeader: true } : {}),
+      }))
+      .filter((r) => r.label || r.value);
+  }
+  if (Array.isArray(p.metadata?.highlights) && p.metadata!.highlights!.length > 0) {
+    return p.metadata!.highlights!.map((line: string) => {
+      const clean = String(line || '').trim();
+      if (clean.startsWith('## ')) {
+        return { label: clean.replace(/^##\s+/, '').trim(), value: '', isHeader: true };
+      }
+      const idx = clean.indexOf(':');
+      if (idx > -1) {
+        return { label: clean.slice(0, idx).trim(), value: clean.slice(idx + 1).trim() };
+      }
+      return { label: clean, value: '' };
+    });
+  }
+  return [];
+}
+
 function parseDbProductSpecs(p: {
   metadata?: {
     specs?: string[];
@@ -686,6 +717,7 @@ export function SolarProductDetailView({
   const [dbDetail, setDbDetail] = useState<{
     sku?: string;
     highlights?: string[];
+    highlightRows?: { label: string; value: string; isHeader?: boolean }[];
     summary?: string;
     specs?: { label: string; value: string; isHeader?: boolean }[];
     components?: string[];
@@ -748,6 +780,7 @@ export function SolarProductDetailView({
         setDbDetail({
           sku: p.sku || undefined,
           highlights: Array.isArray(p.metadata?.highlights) ? p.metadata.highlights : [],
+          highlightRows: parseDbProductHighlights(p),
           summary: p.full_desc || p.short_desc || '',
           specs: parsedSpecs,
           components: Array.isArray(p.metadata?.components) ? p.metadata.components : [],
@@ -966,22 +999,51 @@ export function SolarProductDetailView({
             <h3 className="text-lg font-extrabold text-brand-dark border-b-2 border-emerald-600 pb-2 inline-block">
               Características destacadas
             </h3>
-            <ul className="space-y-3 text-sm text-gray-700">
-              {(dbDetail?.highlights && dbDetail.highlights.length > 0
-                ? dbDetail.highlights
-                : [
-                    'Tecnología fotovoltaica de última generación con alta eficiencia de conversión.',
-                    'Ahorro significativo en costos de energía y respaldo confiable ante cortes.',
-                    'Componentes certificados y resistentes a condiciones climáticas exigentes.',
-                    'Asesoría, instalación y soporte técnico especializado bajo normativa RETIE.',
-                  ]
-              ).map((item, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            {dbDetail?.highlightRows &&
+            dbDetail.highlightRows.length > 0 &&
+            dbDetail.highlightRows.some((r) => Boolean(r.value) || Boolean(r.isHeader)) ? (
+              <div className="border border-gray-200 rounded-lg overflow-hidden text-sm">
+                {dbDetail.highlightRows.map((row, i) =>
+                  row.isHeader ? (
+                    <div
+                      key={i}
+                      className="px-4 py-2.5 bg-white font-extrabold text-gray-900 border-b border-gray-200 last:border-b-0"
+                    >
+                      {row.label}
+                    </div>
+                  ) : (
+                    <div
+                      key={i}
+                      className="grid grid-cols-1 sm:grid-cols-12 border-b border-gray-200 last:border-b-0"
+                    >
+                      <div className="sm:col-span-5 bg-[#eff2f6] px-4 py-3 font-bold text-gray-800 sm:border-r border-gray-200 flex items-center">
+                        {row.label}
+                      </div>
+                      <div className="sm:col-span-7 bg-white px-4 py-3 text-gray-700 flex items-center">
+                        {row.value}
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            ) : (
+              <ul className="space-y-3 text-sm text-gray-700">
+                {(dbDetail?.highlights && dbDetail.highlights.length > 0
+                  ? dbDetail.highlights
+                  : [
+                      'Tecnología fotovoltaica de última generación con alta eficiencia de conversión.',
+                      'Ahorro significativo en costos de energía y respaldo confiable ante cortes.',
+                      'Componentes certificados y resistentes a condiciones climáticas exigentes.',
+                      'Asesoría, instalación y soporte técnico especializado bajo normativa RETIE.',
+                    ]
+                ).map((item, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="space-y-4">

@@ -18,12 +18,39 @@ interface DbProduct {
   base_price?: number;
   metadata?: {
     highlights?: string[];
+    highlights_rows?: { label?: string; value?: string; isHeader?: boolean }[];
     specs?: string[];
     specs_rows?: { label?: string; value?: string; isHeader?: boolean }[];
     components?: string[];
     warranty?: string;
     datasheet_url?: string;
   };
+}
+
+function getHighlightRowsFromProduct(p: DbProduct): { label: string; value: string; isHeader?: boolean }[] {
+  if (Array.isArray(p.metadata?.highlights_rows) && p.metadata!.highlights_rows!.length > 0) {
+    return p.metadata!.highlights_rows!
+      .map((r) => ({
+        label: String(r.label || '').trim(),
+        value: String(r.value || '').trim(),
+        isHeader: Boolean(r.isHeader),
+      }))
+      .filter((r) => r.label || r.value);
+  }
+  if (Array.isArray(p.metadata?.highlights) && p.metadata!.highlights!.length > 0) {
+    return p.metadata!.highlights!.map((line) => {
+      const clean = String(line || '').trim();
+      if (clean.startsWith('## ')) {
+        return { label: clean.replace(/^##\s+/, '').trim(), value: '', isHeader: true };
+      }
+      const idx = clean.indexOf(':');
+      if (idx > -1) {
+        return { label: clean.slice(0, idx).trim(), value: clean.slice(idx + 1).trim() };
+      }
+      return { label: clean, value: '' };
+    });
+  }
+  return [];
 }
 
 function getSpecRowsFromProduct(p: DbProduct): { label: string; value: string; isHeader?: boolean }[] {
@@ -114,6 +141,7 @@ export function CategoryDbProducts({
 
         <div className="space-y-6">
           {products.map((p) => {
+            const highlightRows = getHighlightRowsFromProduct(p);
             const specRows = getSpecRowsFromProduct(p);
             const datasheet = p.metadata?.datasheet_url || p.ficha_tecnica_url;
             return (
@@ -176,6 +204,39 @@ export function CategoryDbProducts({
                     </div>
                   </div>
                 </div>
+
+                {highlightRows.length > 0 &&
+                  highlightRows.some((r) => Boolean(r.value) || Boolean(r.isHeader)) && (
+                    <div className="pt-2 border-t border-gray-100 space-y-2">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-700">
+                        Características destacadas
+                      </h4>
+                      <div className="border border-gray-200 rounded-lg overflow-hidden text-xs sm:text-sm">
+                        {highlightRows.map((row, idx) =>
+                          row.isHeader ? (
+                            <div
+                              key={idx}
+                              className="px-4 py-2.5 bg-white font-extrabold text-gray-900 border-b border-gray-200 last:border-b-0"
+                            >
+                              {row.label}
+                            </div>
+                          ) : (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-1 sm:grid-cols-12 border-b border-gray-200 last:border-b-0"
+                            >
+                              <div className="sm:col-span-5 bg-[#eff2f6] px-4 py-2.5 font-bold text-gray-800 sm:border-r border-gray-200">
+                                {row.label}
+                              </div>
+                              <div className="sm:col-span-7 bg-white px-4 py-2.5 text-gray-700">
+                                {row.value}
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                 {specRows.length > 0 && (
                   <div className="pt-2 border-t border-gray-100 space-y-2">

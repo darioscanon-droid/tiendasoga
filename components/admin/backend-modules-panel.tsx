@@ -70,6 +70,13 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [f5, setF5] = useState('');
   const [prodSummary, setProdSummary] = useState('');
   const [prodHighlights, setProdHighlights] = useState('');
+  const [prodHighlightRows, setProdHighlightRows] = useState<
+    { label: string; value: string; isHeader?: boolean }[]
+  >([
+    { label: '', value: '' },
+    { label: '', value: '' },
+    { label: '', value: '' },
+  ]);
   const [prodSpecs, setProdSpecs] = useState('');
   const [prodSpecRows, setProdSpecRows] = useState<
     { label: string; value: string; isHeader?: boolean }[]
@@ -107,6 +114,9 @@ export function BackendModulesPanel({ accessToken }: Props) {
   const [editBannerPhone, setEditBannerPhone] = useState('316 5321122');
   const [editFeatured, setEditFeatured] = useState(false);
   const [editHighlights, setEditHighlights] = useState('');
+  const [editHighlightRows, setEditHighlightRows] = useState<
+    { label: string; value: string; isHeader?: boolean }[]
+  >([{ label: '', value: '' }]);
   const [editSpecs, setEditSpecs] = useState('');
   const [editSpecRows, setEditSpecRows] = useState<
     { label: string; value: string; isHeader?: boolean }[]
@@ -625,6 +635,27 @@ export function BackendModulesPanel({ accessToken }: Props) {
                 : r.label
             )
           : fallbackSpecs;
+      const cleanHighlightRows = prodHighlightRows
+        .map((r) => ({
+          label: r.label.trim(),
+          value: r.value.trim(),
+          ...(r.isHeader ? { isHeader: true } : {}),
+        }))
+        .filter((r) => r.label || r.value);
+      const fallbackHighlights = prodHighlights
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const serializedHighlights =
+        cleanHighlightRows.length > 0
+          ? cleanHighlightRows.map((r) =>
+              r.isHeader
+                ? `## ${r.label}`
+                : r.value
+                ? `${r.label}: ${r.value}`
+                : r.label
+            )
+          : fallbackHighlights;
       const numericPrice = Number(String(f5).replace(/[^0-9]/g, '')) || 0;
 
       payload = {
@@ -640,7 +671,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
         base_price: numericPrice,
         stock: 10,
         metadata: {
-          highlights: prodHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
+          highlights: serializedHighlights,
+          highlights_rows: cleanHighlightRows,
           specs: serializedSpecs,
           specs_rows: cleanSpecRows,
           datasheet_url: prodDatasheetUrl.trim(),
@@ -713,6 +745,11 @@ export function BackendModulesPanel({ accessToken }: Props) {
         setF5('');
         setProdSummary('');
         setProdHighlights('');
+        setProdHighlightRows([
+          { label: '', value: '' },
+          { label: '', value: '' },
+          { label: '', value: '' },
+        ]);
         setProdSpecs('');
         setProdSpecRows([
           { label: '', value: '' },
@@ -751,6 +788,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditFeatured(Boolean(item.is_featured));
     const meta = (item.metadata || {}) as {
       highlights?: string[];
+      highlights_rows?: { label?: string; value?: string; isHeader?: boolean }[];
       specs?: string[];
       specs_rows?: { label?: string; value?: string; isHeader?: boolean }[];
       datasheet_url?: string;
@@ -758,6 +796,19 @@ export function BackendModulesPanel({ accessToken }: Props) {
       warranty?: string;
     };
     setEditHighlights(Array.isArray(meta.highlights) ? meta.highlights.join('\n') : '');
+    if (Array.isArray(meta.highlights_rows) && meta.highlights_rows.length > 0) {
+      setEditHighlightRows(
+        meta.highlights_rows.map((r) => ({
+          label: String(r.label || ''),
+          value: String(r.value || ''),
+          ...(r.isHeader ? { isHeader: true } : {}),
+        }))
+      );
+    } else if (Array.isArray(meta.highlights) && meta.highlights.length > 0) {
+      setEditHighlightRows(parsePastedSpecLines(meta.highlights.join('\n')));
+    } else {
+      setEditHighlightRows([{ label: '', value: '' }]);
+    }
     setEditSpecs(Array.isArray(meta.specs) ? meta.specs.join('\n') : '');
     if (Array.isArray(meta.specs_rows) && meta.specs_rows.length > 0) {
       setEditSpecRows(
@@ -1017,6 +1068,20 @@ export function BackendModulesPanel({ accessToken }: Props) {
           ? `${r.label}: ${r.value}`
           : r.label
       );
+      const cleanEditHighlightRows = editHighlightRows
+        .map((r) => ({
+          label: r.label.trim(),
+          value: r.value.trim(),
+          ...(r.isHeader ? { isHeader: true } : {}),
+        }))
+        .filter((r) => r.label || r.value);
+      const serializedEditHighlights = cleanEditHighlightRows.map((r) =>
+        r.isHeader
+          ? `## ${r.label}`
+          : r.value
+          ? `${r.label}: ${r.value}`
+          : r.label
+      );
       const numericEditPrice = Number(String(editPrice).replace(/[^0-9]/g, '')) || 0;
       body = {
         title: editTitle.trim().slice(0, 290),
@@ -1036,7 +1101,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
         is_featured: editFeatured,
         is_active: editActive,
         metadata: {
-          highlights: editHighlights.split('\n').map((s) => s.trim()).filter(Boolean),
+          highlights: serializedEditHighlights,
+          highlights_rows: cleanEditHighlightRows,
           specs: serializedEditSpecs,
           specs_rows: cleanEditSpecRows,
           datasheet_url: editDatasheetUrl.trim(),
@@ -1874,7 +1940,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
             </div>
             {subModule === 'products' && (
               <div className="md:col-span-6 grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
-                <div>
+                <div className="md:col-span-2">
                   <label className="text-[11px] font-bold text-gray-600 block mb-1">
                     Resumen del producto
                   </label>
@@ -1886,17 +1952,149 @@ export function BackendModulesPanel({ accessToken }: Props) {
                     placeholder="Resumen descriptivo del producto..."
                   />
                 </div>
-                <div>
-                  <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                    Características destacadas (una por línea)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={prodHighlights}
-                    onChange={(e) => setProdHighlights(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                    placeholder="Ej: Alta eficiencia energética..."
-                  />
+
+                {/* Características Destacadas en 2 Columnas */}
+                <div className="md:col-span-2 bg-gray-50/70 rounded-xl border border-gray-200 p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label className="text-xs font-extrabold text-gray-800 block">
+                        Características destacadas (Tabla en 2 Columnas)
+                      </label>
+                      <p className="text-[10px] text-gray-500">
+                        Columna izquierda: Característica / Beneficio · Columna derecha: Detalle / Valor (puede pegar varias filas desde Excel o documento)
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProdHighlightRows((prev) => [...prev, { label: '', value: '', isHeader: true }])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 text-[10px] font-bold hover:bg-gray-100"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Subtítulo de sección</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProdHighlightRows((prev) => [...prev, { label: '', value: '' }])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar fila</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
+                    <div className="grid grid-cols-12 bg-[#e8edf3] border-b border-gray-200 text-[11px] font-extrabold text-gray-700">
+                      <div className="col-span-5 px-3 py-2 border-r border-gray-200">
+                        Característica
+                      </div>
+                      <div className="col-span-6 px-3 py-2">
+                        Detalle / Valor
+                      </div>
+                      <div className="col-span-1 px-2 py-2 text-center">Acción</div>
+                    </div>
+                    {prodHighlightRows.map((row, idx) =>
+                      row.isHeader ? (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-12 items-center bg-white border-b border-gray-200 last:border-b-0"
+                        >
+                          <div className="col-span-11 px-3 py-2">
+                            <input
+                              value={row.label}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdHighlightRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                );
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded border border-emerald-200 bg-emerald-50/40 text-xs font-extrabold text-gray-800"
+                              placeholder="Título de grupo (ej: Rendimiento y Durabilidad)"
+                            />
+                          </div>
+                          <div className="col-span-1 flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProdHighlightRows((prev) =>
+                                  prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                )
+                              }
+                              className="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-1"
+                              title="Eliminar fila"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-12 items-center border-b border-gray-200 last:border-b-0"
+                        >
+                          <div className="col-span-5 bg-[#eff2f6] p-2 border-r border-gray-200">
+                            <input
+                              value={row.label}
+                              onPaste={(e) => {
+                                const text = e.clipboardData.getData('text');
+                                if (text.includes('\n') || text.includes('\t')) {
+                                  const parsedRows = parsePastedSpecLines(text);
+                                  if (parsedRows.length > 0) {
+                                    e.preventDefault();
+                                    setProdHighlightRows((prev) => [
+                                      ...prev.slice(0, idx),
+                                      ...parsedRows,
+                                      ...prev.slice(idx + 1),
+                                    ]);
+                                  }
+                                }
+                              }}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdHighlightRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                );
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded border border-gray-200 bg-white text-xs font-bold text-gray-800"
+                              placeholder="Ej: Eficiencia energética"
+                            />
+                          </div>
+                          <div className="col-span-6 bg-white p-2">
+                            <input
+                              value={row.value}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdHighlightRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, value: val } : r))
+                                );
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded border border-gray-200 bg-white text-xs text-gray-700"
+                              placeholder="Ej: Hasta 23.2% con ganancia bifacial"
+                            />
+                          </div>
+                          <div className="col-span-1 bg-white flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProdHighlightRows((prev) =>
+                                  prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                )
+                              }
+                              className="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-1"
+                              title="Eliminar fila"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
                 </div>
 
                 {/* Especificaciones Técnicas en 2 Columnas */}
@@ -4405,16 +4603,138 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         className="w-full px-3 py-2 rounded-lg border border-gray-200"
                       />
                     </div>
-                    <div>
-                      <label className="font-bold text-gray-700 block mb-1">
-                        Características destacadas (una por línea)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={editHighlights}
-                        onChange={(e) => setEditHighlights(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-gray-200"
-                      />
+                    <div className="space-y-2 bg-gray-50/70 rounded-xl border border-gray-200 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="font-bold text-gray-700 block">
+                          Características destacadas (2 Columnas)
+                        </label>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditHighlightRows((prev) => [
+                                ...prev,
+                                { label: '', value: '', isHeader: true },
+                              ])
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-gray-300 text-gray-700 text-[10px] font-bold hover:bg-gray-100"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Subtítulo</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditHighlightRows((prev) => [...prev, { label: '', value: '' }])
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Fila</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-gray-200 overflow-hidden bg-white">
+                        <div className="grid grid-cols-12 bg-[#e8edf3] border-b border-gray-200 text-[10px] font-extrabold text-gray-700">
+                          <div className="col-span-5 px-2.5 py-1.5 border-r border-gray-200">Característica</div>
+                          <div className="col-span-6 px-2.5 py-1.5">Detalle / Valor</div>
+                          <div className="col-span-1 py-1.5 text-center">✕</div>
+                        </div>
+                        {editHighlightRows.map((row, idx) =>
+                          row.isHeader ? (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-12 items-center bg-white border-b border-gray-200 last:border-b-0"
+                            >
+                              <div className="col-span-11 p-1.5">
+                                <input
+                                  value={row.label}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditHighlightRows((prev) =>
+                                      prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                    );
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-emerald-200 bg-emerald-50/40 text-xs font-extrabold text-gray-800"
+                                  placeholder="Título de sección"
+                                />
+                              </div>
+                              <div className="col-span-1 flex justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditHighlightRows((prev) =>
+                                      prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                    )
+                                  }
+                                  className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-12 items-center border-b border-gray-200 last:border-b-0"
+                            >
+                              <div className="col-span-5 bg-[#eff2f6] p-1.5 border-r border-gray-200">
+                                <input
+                                  value={row.label}
+                                  onPaste={(e) => {
+                                    const text = e.clipboardData.getData('text');
+                                    if (text.includes('\n') || text.includes('\t')) {
+                                      const parsedRows = parsePastedSpecLines(text);
+                                      if (parsedRows.length > 0) {
+                                        e.preventDefault();
+                                        setEditHighlightRows((prev) => [
+                                          ...prev.slice(0, idx),
+                                          ...parsedRows,
+                                          ...prev.slice(idx + 1),
+                                        ]);
+                                      }
+                                    }
+                                  }}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditHighlightRows((prev) =>
+                                      prev.map((r, i) => (i === idx ? { ...r, label: val } : r))
+                                    );
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-gray-200 bg-white text-xs font-bold text-gray-800"
+                                  placeholder="Característica"
+                                />
+                              </div>
+                              <div className="col-span-6 bg-white p-1.5">
+                                <input
+                                  value={row.value}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditHighlightRows((prev) =>
+                                      prev.map((r, i) => (i === idx ? { ...r, value: val } : r))
+                                    );
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-gray-200 bg-white text-xs text-gray-700"
+                                  placeholder="Detalle / Valor"
+                                />
+                              </div>
+                              <div className="col-span-1 bg-white flex justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditHighlightRows((prev) =>
+                                      prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ label: '', value: '' }]
+                                    )
+                                  }
+                                  className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
                     </div>
                     <div className="space-y-2 bg-gray-50/70 rounded-xl border border-gray-200 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
