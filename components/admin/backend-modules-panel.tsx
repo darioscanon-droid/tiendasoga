@@ -86,6 +86,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { label: '', value: '' },
   ]);
   const [prodDatasheetUrl, setProdDatasheetUrl] = useState('');
+  const [prodImages, setProdImages] = useState<string[]>([]);
   const [prodComponents, setProdComponents] = useState('');
   const [prodWarranty, setProdWarranty] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -122,6 +123,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     { label: string; value: string; isHeader?: boolean }[]
   >([{ label: '', value: '' }]);
   const [editDatasheetUrl, setEditDatasheetUrl] = useState('');
+  const [editProdImages, setEditProdImages] = useState<string[]>([]);
   const [editComponents, setEditComponents] = useState('');
   const [editWarranty, setEditWarranty] = useState('');
   const [editPrice, setEditPrice] = useState('');
@@ -534,33 +536,46 @@ export function BackendModulesPanel({ accessToken }: Props) {
   };
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !accessToken) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0 || !accessToken) return;
     setUploading(true);
     setFeedback(null);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append(
-        'folder',
-        subModule === 'categories' ? 'categories' : subModule === 'services' ? 'services' : 'products'
-      );
-      const res = await fetch('/api/storage/upload', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}` },
-        body: fd,
-      });
-      const json = await res.json();
-      if (res.ok && json.success && json.data?.publicUrl) {
-        setUploadedUrl(json.data.publicUrl);
-        setFeedback('Imagen cargada en Supabase Storage.');
-      } else {
-        setFeedback(json.error || 'No se pudo cargar la imagen.');
+      const folder =
+        subModule === 'categories' ? 'categories' : subModule === 'services' ? 'services' : 'products';
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('folder', folder);
+        const res = await fetch('/api/storage/upload', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}` },
+          body: fd,
+        });
+        const json = await res.json();
+        if (res.ok && json.success && json.data?.publicUrl) {
+          uploadedUrls.push(String(json.data.publicUrl));
+        } else {
+          setFeedback(json.error || `No se pudo cargar ${file.name}.`);
+        }
+      }
+      if (uploadedUrls.length > 0) {
+        setUploadedUrl(uploadedUrls[0]);
+        if (subModule === 'products') {
+          setProdImages((prev) => [...prev, ...uploadedUrls]);
+        }
+        setFeedback(
+          uploadedUrls.length > 1
+            ? `${uploadedUrls.length} imágenes cargadas en Supabase Storage.`
+            : 'Imagen cargada en Supabase Storage.'
+        );
       }
     } catch {
       setFeedback('Error subiendo la imagen.');
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -657,6 +672,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
             )
           : fallbackHighlights;
       const numericPrice = Number(String(f5).replace(/[^0-9]/g, '')) || 0;
+      const cleanProdImages = prodImages.map((u) => u.trim()).filter(Boolean);
+      const primaryCreateImage = cleanProdImages[0] || uploadedUrl || '/images/logo.jpg';
 
       payload = {
         title: f1.trim().slice(0, 290),
@@ -666,11 +683,12 @@ export function BackendModulesPanel({ accessToken }: Props) {
         sku: f4.trim() || null,
         short_desc: (cleanSummary || `${f1.trim() || 'Producto'} — SOGA`).slice(0, 4900),
         full_desc: (cleanSummary || `${f1.trim() || 'Producto'} — Catálogo oficial Tienda SOGA`).slice(0, 19000),
-        image_url: uploadedUrl || '/images/logo.jpg',
+        image_url: primaryCreateImage,
         ficha_tecnica_url: prodDatasheetUrl.trim() || null,
         base_price: numericPrice,
         stock: 10,
         metadata: {
+          images: cleanProdImages.length > 0 ? cleanProdImages : [primaryCreateImage],
           highlights: serializedHighlights,
           highlights_rows: cleanHighlightRows,
           specs: serializedSpecs,
@@ -757,6 +775,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
           { label: '', value: '' },
         ]);
         setProdDatasheetUrl('');
+        setProdImages([]);
         setProdComponents('');
         setProdWarranty('');
         setQuoteItemDesc('');
@@ -787,6 +806,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
     setEditBanners(item.image_url ? [String(item.image_url)] : []);
     setEditFeatured(Boolean(item.is_featured));
     const meta = (item.metadata || {}) as {
+      images?: string[];
       highlights?: string[];
       highlights_rows?: { label?: string; value?: string; isHeader?: boolean }[];
       specs?: string[];
@@ -795,6 +815,22 @@ export function BackendModulesPanel({ accessToken }: Props) {
       components?: string[];
       warranty?: string;
     };
+    const relImages = Array.isArray(item.product_images)
+      ? [...(item.product_images as { url?: string; sort_order?: number }[])]
+          .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+          .map((img) => String(img.url || '').trim())
+          .filter(Boolean)
+      : [];
+    const combinedImages = Array.from(
+      new Set(
+        [
+          ...(Array.isArray(meta.images) ? meta.images.map((u) => String(u || '').trim()) : []),
+          ...relImages,
+          String(item.image_url || '').trim(),
+        ].filter(Boolean)
+      )
+    );
+    setEditProdImages(combinedImages);
     setEditHighlights(Array.isArray(meta.highlights) ? meta.highlights.join('\n') : '');
     if (Array.isArray(meta.highlights_rows) && meta.highlights_rows.length > 0) {
       setEditHighlightRows(
@@ -1083,6 +1119,8 @@ export function BackendModulesPanel({ accessToken }: Props) {
           : r.label
       );
       const numericEditPrice = Number(String(editPrice).replace(/[^0-9]/g, '')) || 0;
+      const cleanEditImages = editProdImages.map((u) => u.trim()).filter(Boolean);
+      const primaryEditImage = cleanEditImages[0] || editImageUrl || '/images/logo.jpg';
       body = {
         title: editTitle.trim().slice(0, 290),
         ...(editSlug ? { slug: editSlug.trim() } : {}),
@@ -1093,7 +1131,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
               category: matchedCat ? String(matchedCat.name) : String(editingItem.category || 'General'),
             }
           : {}),
-        ...(editImageUrl ? { image_url: editImageUrl } : {}),
+        image_url: primaryEditImage,
         ...(editDesc ? { short_desc: editDesc.slice(0, 4900), full_desc: editDesc.slice(0, 19000) } : {}),
         ficha_tecnica_url: editDatasheetUrl.trim() || null,
         base_price: numericEditPrice,
@@ -1101,6 +1139,7 @@ export function BackendModulesPanel({ accessToken }: Props) {
         is_featured: editFeatured,
         is_active: editActive,
         metadata: {
+          images: cleanEditImages.length > 0 ? cleanEditImages : [primaryEditImage],
           highlights: serializedEditHighlights,
           highlights_rows: cleanEditHighlightRows,
           specs: serializedEditSpecs,
@@ -1929,8 +1968,14 @@ export function BackendModulesPanel({ accessToken }: Props) {
               {subModule !== 'customers' && (
                 <label className="cursor-pointer px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-1">
                   <Upload className="w-3.5 h-3.5" />
-                  <span>{uploading ? '...' : 'Foto'}</span>
-                  <input type="file" accept="image/*" className="hidden" onChange={handleUploadImage} />
+                  <span>{uploading ? '...' : subModule === 'products' ? 'Fotos' : 'Foto'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple={subModule === 'products'}
+                    className="hidden"
+                    onChange={handleUploadImage}
+                  />
                 </label>
               )}
               <Button type="submit" size="sm" disabled={savingCreate} className="gap-1 flex-1">
@@ -1940,6 +1985,106 @@ export function BackendModulesPanel({ accessToken }: Props) {
             </div>
             {subModule === 'products' && (
               <div className="md:col-span-6 grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
+                {/* Galería de Fotos e Imágenes del Producto */}
+                <div className="md:col-span-2 bg-gray-50/70 rounded-xl border border-gray-200 p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label className="text-xs font-extrabold text-gray-800 block">
+                        Fotos e Imágenes del Producto ({prodImages.length} cargadas)
+                      </label>
+                      <p className="text-[10px] text-gray-500">
+                        Puede subir varias fotos a la vez. La primera imagen será la foto principal del producto.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setProdImages((prev) => [...prev, ''])}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 text-[10px] font-bold hover:bg-gray-100"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Agregar por URL</span>
+                      </button>
+                      <label className="cursor-pointer inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">
+                        <Upload className="w-3 h-3" />
+                        <span>{uploading ? 'Subiendo...' : 'Subir Fotos (Varias)'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={handleUploadImage}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {prodImages.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-1">
+                      {prodImages.map((imgUrl, idx) => (
+                        <div
+                          key={idx}
+                          className="bg-white rounded-xl border border-gray-200 p-2 flex items-center gap-2.5 shadow-sm"
+                        >
+                          <div className="w-14 h-14 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center">
+                            {imgUrl ? (
+                              <img src={imgUrl} alt={`Foto ${idx + 1}`} className="w-full h-full object-contain" />
+                            ) : (
+                              <span className="text-[10px] text-gray-400">Sin URL</span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center justify-between gap-1">
+                              {idx === 0 ? (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold uppercase">
+                                  Principal
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setProdImages((prev) => {
+                                      const next = [...prev];
+                                      const [picked] = next.splice(idx, 1);
+                                      return [picked, ...next];
+                                    })
+                                  }
+                                  className="text-[10px] font-bold text-emerald-700 hover:underline"
+                                >
+                                  Hacer principal
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setProdImages((prev) => prev.filter((_, i) => i !== idx))
+                                }
+                                className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                title="Eliminar foto"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                            <input
+                              value={imgUrl}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setProdImages((prev) => prev.map((u, i) => (i === idx ? val : u)));
+                              }}
+                              className="w-full px-2 py-1 rounded border border-gray-200 text-[10px] text-gray-600"
+                              placeholder="https://... o /images/..."
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-gray-500 italic">
+                      Aún no se han agregado fotos adicionales. Haga clic en &quot;Subir Fotos (Varias)&quot; para cargar una o más imágenes.
+                    </p>
+                  )}
+                </div>
+
                 <div className="md:col-span-2">
                   <label className="text-[11px] font-bold text-gray-600 block mb-1">
                     Resumen del producto
@@ -4593,6 +4738,151 @@ export function BackendModulesPanel({ accessToken }: Props) {
                         onChange={(e) => setEditStock(e.target.value)}
                         className="w-full px-3 py-2 rounded-lg border border-gray-200"
                       />
+                    </div>
+
+                    {/* Galería de Fotos e Imágenes en Editar Producto */}
+                    <div className="space-y-2.5 bg-gray-50/70 rounded-xl border border-gray-200 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <label className="font-bold text-gray-700 block">
+                            Fotos e Imágenes del Producto ({editProdImages.length})
+                          </label>
+                          <p className="text-[10px] text-gray-500">
+                            La primera foto es la principal. Puede subir varias fotos a la vez.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setEditProdImages((prev) => [...prev, ''])}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-gray-300 text-gray-700 text-[10px] font-bold hover:bg-gray-100"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>URL</span>
+                          </button>
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploading ? 'Subiendo...' : 'Subir Fotos'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              className="hidden"
+                              onChange={async (e) => {
+                                const files = Array.from(e.target.files || []);
+                                if (files.length === 0 || !accessToken) return;
+                                setUploading(true);
+                                try {
+                                  const newUrls: string[] = [];
+                                  for (const file of files) {
+                                    const fd = new FormData();
+                                    fd.append('file', file);
+                                    fd.append('folder', 'products');
+                                    const r = await fetch('/api/storage/upload', {
+                                      method: 'POST',
+                                      headers: { Authorization: `Bearer ${accessToken}` },
+                                      body: fd,
+                                    });
+                                    const j = await r.json();
+                                    if (r.ok && j.success && j.data?.publicUrl) {
+                                      newUrls.push(String(j.data.publicUrl));
+                                    }
+                                  }
+                                  if (newUrls.length > 0) {
+                                    setEditProdImages((prev) => {
+                                      const next = [...prev, ...newUrls];
+                                      if (next[0]) setEditImageUrl(next[0]);
+                                      return next;
+                                    });
+                                  }
+                                } finally {
+                                  setUploading(false);
+                                  e.target.value = '';
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      {editProdImages.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {editProdImages.map((imgUrl, idx) => (
+                            <div
+                              key={idx}
+                              className="bg-white rounded-lg border border-gray-200 p-2 flex items-center gap-2"
+                            >
+                              <div className="w-12 h-12 rounded bg-gray-50 border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center">
+                                {imgUrl ? (
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Foto ${idx + 1}`}
+                                    className="w-full h-full object-contain"
+                                  />
+                                ) : (
+                                  <span className="text-[9px] text-gray-400">URL</span>
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0 space-y-1">
+                                <div className="flex items-center justify-between gap-1">
+                                  {idx === 0 ? (
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold uppercase">
+                                      Principal
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setEditProdImages((prev) => {
+                                          const next = [...prev];
+                                          const [picked] = next.splice(idx, 1);
+                                          const reordered = [picked, ...next];
+                                          setEditImageUrl(reordered[0] || '');
+                                          return reordered;
+                                        })
+                                      }
+                                      className="text-[10px] font-bold text-emerald-700 hover:underline"
+                                    >
+                                      Hacer principal
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setEditProdImages((prev) => {
+                                        const next = prev.filter((_, i) => i !== idx);
+                                        setEditImageUrl(next[0] || '');
+                                        return next;
+                                      })
+                                    }
+                                    className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                    title="Eliminar foto"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                                <input
+                                  value={imgUrl}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditProdImages((prev) => {
+                                      const next = prev.map((u, i) => (i === idx ? val : u));
+                                      if (idx === 0) setEditImageUrl(val);
+                                      return next;
+                                    });
+                                  }}
+                                  className="w-full px-2 py-1 rounded border border-gray-200 text-[10px] text-gray-600"
+                                  placeholder="https://... o /images/..."
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-gray-500 italic">
+                          Sin fotos cargadas. Use &quot;Subir Fotos&quot; para agregar imágenes.
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="font-bold text-gray-700 block mb-1">Resumen del producto</label>

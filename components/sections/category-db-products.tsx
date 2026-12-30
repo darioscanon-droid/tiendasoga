@@ -16,7 +16,9 @@ interface DbProduct {
   image_url?: string;
   ficha_tecnica_url?: string | null;
   base_price?: number;
+  product_images?: { url?: string; sort_order?: number }[];
   metadata?: {
+    images?: string[];
     highlights?: string[];
     highlights_rows?: { label?: string; value?: string; isHeader?: boolean }[];
     specs?: string[];
@@ -25,6 +27,19 @@ interface DbProduct {
     warranty?: string;
     datasheet_url?: string;
   };
+}
+
+function getImagesFromProduct(p: DbProduct): string[] {
+  const rel = Array.isArray(p.product_images)
+    ? [...p.product_images]
+        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        .map((img) => String(img.url || '').trim())
+        .filter(Boolean)
+    : [];
+  const metaImgs = Array.isArray(p.metadata?.images)
+    ? p.metadata!.images!.map((u) => String(u || '').trim()).filter(Boolean)
+    : [];
+  return Array.from(new Set([...metaImgs, ...rel, String(p.image_url || '').trim()].filter(Boolean)));
 }
 
 function getHighlightRowsFromProduct(p: DbProduct): { label: string; value: string; isHeader?: boolean }[] {
@@ -85,6 +100,7 @@ export function CategoryDbProducts({
   categorySlug: string;
 }) {
   const [products, setProducts] = useState<DbProduct[]>([]);
+  const [selectedImgByProd, setSelectedImgByProd] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetch('/api/products?limit=200')
@@ -141,6 +157,8 @@ export function CategoryDbProducts({
 
         <div className="space-y-6">
           {products.map((p) => {
+            const imgs = getImagesFromProduct(p);
+            const activeImg = selectedImgByProd[p.id] || imgs[0];
             const highlightRows = getHighlightRowsFromProduct(p);
             const specRows = getSpecRowsFromProduct(p);
             const datasheet = p.metadata?.datasheet_url || p.ficha_tecnica_url;
@@ -151,13 +169,44 @@ export function CategoryDbProducts({
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-col sm:flex-row gap-5 flex-1">
-                    {p.image_url && (
-                      <div className="relative w-full sm:w-48 h-40 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
-                        <img
-                          src={p.image_url}
-                          alt={p.title}
-                          className="w-full h-full object-contain p-2"
-                        />
+                    {activeImg && (
+                      <div className="w-full sm:w-52 shrink-0 space-y-2">
+                        <div className="relative w-full h-40 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden">
+                          <img
+                            src={activeImg}
+                            alt={p.title}
+                            className="w-full h-full object-contain p-2"
+                          />
+                          {imgs.length > 1 && (
+                            <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold">
+                              {imgs.length} fotos
+                            </span>
+                          )}
+                        </div>
+                        {imgs.length > 1 && (
+                          <div className="flex gap-1.5 overflow-x-auto pb-1">
+                            {imgs.map((url, iIdx) => (
+                              <button
+                                key={iIdx}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedImgByProd((prev) => ({ ...prev, [p.id]: url }))
+                                }
+                                className={`w-11 h-11 rounded-lg border overflow-hidden shrink-0 bg-gray-50 ${
+                                  activeImg === url
+                                    ? 'border-emerald-600 ring-1 ring-emerald-500'
+                                    : 'border-gray-200 opacity-75 hover:opacity-100'
+                                }`}
+                              >
+                                <img
+                                  src={url}
+                                  alt={`${p.title} ${iIdx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                     <div className="space-y-2 flex-1">

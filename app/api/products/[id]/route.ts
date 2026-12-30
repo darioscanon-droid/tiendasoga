@@ -73,6 +73,28 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       return fail(error.message, 400);
     }
 
+    if (Array.isArray(parsed.data.metadata?.images)) {
+      const metaImages = (parsed.data.metadata!.images as unknown[])
+        .map((u) => String(u || '').trim())
+        .filter(Boolean);
+      try {
+        await sb.from('product_images').delete().eq('product_id', params.id);
+        if (metaImages.length > 0) {
+          await sb.from('product_images').insert(
+            metaImages.map((url, idx) => ({
+              product_id: params.id,
+              url,
+              alt_text: data.title || '',
+              is_primary: idx === 0,
+              sort_order: idx,
+            }))
+          );
+        }
+      } catch {
+        // metadata.images remains the source of truth if product_images sync fails
+      }
+    }
+
     await logActivity({
       actorId: auth.actor.user.id,
       actorEmail: auth.actor.user.email,

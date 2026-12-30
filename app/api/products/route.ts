@@ -127,6 +127,27 @@ export async function POST(request: NextRequest) {
       return fail(error.message, 400);
     }
 
+    const metaImages = Array.isArray(parsed.data.metadata?.images)
+      ? (parsed.data.metadata!.images as unknown[])
+          .map((u) => String(u || '').trim())
+          .filter(Boolean)
+      : [];
+    if (metaImages.length > 0) {
+      try {
+        await sb.from('product_images').insert(
+          metaImages.map((url, idx) => ({
+            product_id: data.id,
+            url,
+            alt_text: data.title || '',
+            is_primary: idx === 0,
+            sort_order: idx,
+          }))
+        );
+      } catch {
+        // metadata.images remains the source of truth if product_images insert fails
+      }
+    }
+
     await logActivity({
       actorId: auth.actor.user.id,
       actorEmail: auth.actor.user.email,

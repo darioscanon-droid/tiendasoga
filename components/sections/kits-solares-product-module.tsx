@@ -405,6 +405,34 @@ export const VARIANT_DATA: Record<SolarModuleVariant, VariantData> = {
   },
 };
 
+function extractProductGallery(p: {
+  title?: string;
+  image_url?: string;
+  product_images?: { url?: string; sort_order?: number }[];
+  metadata?: { images?: string[] };
+}): GalleryImg[] {
+  const rel = Array.isArray(p.product_images)
+    ? [...p.product_images]
+        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        .map((img) => String(img.url || '').trim())
+        .filter(Boolean)
+    : [];
+  const metaImgs = Array.isArray(p.metadata?.images)
+    ? p.metadata!.images!.map((u) => String(u || '').trim()).filter(Boolean)
+    : [];
+  const urls = Array.from(
+    new Set([...metaImgs, ...rel, String(p.image_url || '').trim()].filter(Boolean))
+  );
+  if (urls.length === 0) {
+    return [{ id: 1, src: '/images/logo.jpg', alt: p.title || 'Producto SOGA' }];
+  }
+  return urls.map((src, idx) => ({
+    id: idx + 1,
+    src,
+    alt: `${p.title || 'Producto SOGA'} - Foto ${idx + 1}`,
+  }));
+}
+
 function parseDbProductHighlights(p: {
   metadata?: {
     highlights?: string[];
@@ -514,7 +542,9 @@ export function KitsSolaresProductModule({
             full_desc?: string;
             image_url?: string;
             ficha_tecnica_url?: string | null;
+            product_images?: { url?: string; sort_order?: number }[];
             metadata?: {
+              images?: string[];
               highlights?: string[];
               specs?: string[];
               specs_rows?: { label?: string; value?: string; isHeader?: boolean }[];
@@ -523,6 +553,7 @@ export function KitsSolaresProductModule({
               datasheet_url?: string;
             };
           }) => {
+            const galleryImgs = extractProductGallery(p);
             const parsedSpecs = parseDbProductSpecs(p).filter((s) => !s.isHeader);
             const specPreview = parsedSpecs
               .slice(0, 3)
@@ -547,7 +578,8 @@ export function KitsSolaresProductModule({
                 ]
                   .filter(Boolean)
                   .join(' • ') || 'Consultar ficha técnica',
-              image: p.image_url || undefined,
+              image: galleryImgs[0]?.src || p.image_url || undefined,
+              gallery: galleryImgs,
               fichaTecnicaUrl: p.metadata?.datasheet_url || p.ficha_tecnica_url || undefined,
               specs: parseDbProductSpecs(p),
             };
@@ -614,6 +646,11 @@ export function KitsSolaresProductModule({
                       <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold uppercase shadow">
                         {cfg.badge}
                       </span>
+                      {cfg.gallery && cfg.gallery.length > 1 && (
+                        <span className="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">
+                          {cfg.gallery.length} fotos
+                        </span>
+                      )}
                       <Image
                         src={cfg.image || data.gallery[idx % data.gallery.length].src}
                         alt={cfg.label}
@@ -758,7 +795,7 @@ export function SolarProductDetailView({
             (staticLabel && norm(item.title || '') === staticLabel)
         );
         if (!p) return;
-        const imgObj = { id: 1, src: p.image_url || '/images/logo.jpg', alt: p.title };
+        const galleryImgs = extractProductGallery(p);
         const parsedSpecs = parseDbProductSpecs(p);
         setSelectedConfig({
           id: p.id,
@@ -771,12 +808,12 @@ export function SolarProductDetailView({
           uso: p.short_desc || p.title,
           sistema: p.metadata?.highlights?.[0] || 'Catálogo SOGA',
           almacenamiento: p.metadata?.warranty || 'Consultar ficha técnica',
-          image: p.image_url || undefined,
+          image: galleryImgs[0]?.src || p.image_url || undefined,
           fichaTecnicaUrl: p.metadata?.datasheet_url || p.ficha_tecnica_url || undefined,
-          gallery: [imgObj],
+          gallery: galleryImgs,
           specs: parsedSpecs,
         });
-        setSelectedImage(imgObj);
+        setSelectedImage(galleryImgs[0]);
         setDbDetail({
           sku: p.sku || undefined,
           highlights: Array.isArray(p.metadata?.highlights) ? p.metadata.highlights : [],
@@ -858,6 +895,34 @@ export function SolarProductDetailView({
                   quality={100}
                   className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
                 />
+                {activeGallery.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cur = activeGallery.findIndex((g) => g.id === selectedImage.id);
+                        const prev = (cur - 1 + activeGallery.length) % activeGallery.length;
+                        setSelectedImage(activeGallery[prev]);
+                      }}
+                      aria-label="Foto anterior"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-emerald-600 text-gray-800 hover:text-white border border-gray-200 shadow flex items-center justify-center font-bold text-lg transition-all"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cur = activeGallery.findIndex((g) => g.id === selectedImage.id);
+                        const next = (cur + 1) % activeGallery.length;
+                        setSelectedImage(activeGallery[next]);
+                      }}
+                      aria-label="Siguiente foto"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-emerald-600 text-gray-800 hover:text-white border border-gray-200 shadow flex items-center justify-center font-bold text-lg transition-all"
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => setIsZoomOpen(true)}
